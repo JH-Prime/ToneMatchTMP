@@ -38,6 +38,8 @@ This append-only record tracks source scope, verification, and artifact hashes. 
 
 ## v0.1.14 full-mix chord boundaries and evidence
 
+Published 2026-11-29 00:26:26 KST from commit `1d994510846249e02e8f0614e37eae87bf73dcc4`. The unsigned ZIP contains 357,449,440 bytes and 5,512 files listed in its manifest. SHA-256 `f4971aba57ef261040cdde98914eef23e7b5e3843100707dc52001cbe5f0edfc`. All three public download hashes were verified. [Developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.14)
+
 - The CQT path tracks upper-register changes over a sustained bass. Both analyzers report competing thirds, fifths and sevenths with alternatives. Event details preserve fractional seconds.
 - 580 guarded tests passed. Paired measurements cover two annotated full mixes, 180 GuitarSet comping recordings, and fragments from 77 of 78 inspected private scores. The score fragments were rendered in two practice styles. [QA and measurement scope](QA_REPORT_v0.1.14.json)
 

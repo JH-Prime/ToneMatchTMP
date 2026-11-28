@@ -22,3 +22,5 @@ Compare the production entry point before and after on identical PCM. Note where
 2026-11-26 08:04 KST · provisional 30/100. Scope approved and original tag/releases confirmed. Measurements, implementation, package and publication remain outstanding.
 
 2026-11-28 KST · 80/100. Completed the production-path comparisons and 580 guarded tests. The matched sample includes two full-mix recordings, all 180 GuitarSet comping performances and 154 score-derived renders from 77 usable files. Both improvements and regressions are recorded in the QA report. The developer archive and public download checks follow the accepted source commit.
+
+2026-11-29 08:27:24 KST · Approved developer delivery complete. Published the unsigned archive and verified all three public files by downloading their bytes. Existing assets and tag references passed preservation checks. Native UI and listening acceptance remain deferred. [Release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.14)
