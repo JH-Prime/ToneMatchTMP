@@ -1,4 +1,10 @@
-# ToneMatch TMP 0.1.14 · Full-mix chord analysis
+# ToneMatch TMP 0.1.15 · Chords and guitar parts
+
+Analyze the original audio for the band's chord chart. To examine the guitarist's part, prepare the instrument mixer, export the guitar row as WAV and open it in chord analysis. Guitarists can leave the root or seventh to another instrument. The two sources can therefore support different chord symbols in the same passage.
+
+[Developer ZIP](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.15) · [Paired recording results](QA_REPORT_v0.1.15.json)
+
+## v0.1.14 · Full-mix chord analysis
 
 Select **CQT** or **FFT** in chord analysis. Open the chord details to see timing and observed notes. When the evidence for a third, fifth or seventh conflicts, the details show the unresolved chord, competing readings and the reason. Manual edits carry through to the synchronized chart and exports.
 

@@ -93,6 +93,11 @@ def run_music_self_test():
     def tone(midi):
         return np.sin(2 * np.pi * 440 * 2 ** ((midi - 69) / 12) * axis)
 
+    # A quiet seventh in the next octave lost to the unscaled CQT length gain.
+    open_major = .16 * tone(48) + .08 * (tone(52) + tone(55)) + .036 * tone(71)
+    open_events = analyze_song_chords(np.column_stack((open_major, -open_major)), rate)['events']
+    open_major_seconds = sum(row['end_seconds'] - row['start_seconds']
+                             for row in open_events if row['symbol'] == 'Cmaj7')
     seventh = np.where(axis < 1.5, tone(71), tone(70))
     pedal = .55 * tone(36) + .035 * (tone(60) + tone(64) + tone(67) + seventh)
     pedal_events = analyze_song_chords(np.column_stack((pedal, -pedal)), rate)['events']
@@ -256,7 +261,7 @@ def run_music_self_test():
               "fft_harmonic_rejection": bool(harmonic_ok), "omitted_fifth_reopen": bool(omitted_ok),
               "cqt_harmonic_rejection": bool(cqt_harmonic_ok), "cqt_power_preservation": bool(power_ok),
               "uncertain_note_changes_preserved": bool(evidence_ok),
-              "pedal_seventh_change": bool(guide_tones_ok),
+              "pedal_seventh_change": bool(guide_tones_ok), "open_maj7": bool(open_major_seconds > 2.5),
               "invalid_symbol_rejected": bool(invalid_symbol_ok)}
     return {"ok": all(checks.values()), **checks, "audible_output_tested": False,
             "real_song_accuracy_measured": False}

@@ -153,7 +153,57 @@ def _bounded_evidence(center, width, changes, duration):
     return start, min(right, start + width)
 
 
-def _classify_cqt_profile(profile, midi, rms, clip=None, sample_rate=None):
+def _calibrated_cqt_notes(salience, midi, clip, sample_rate, tuning_cents, frames):
+    """Confirm register-corrected CQT notes against independently resolved peaks."""
+    if clip is None or len(clip) < sample_rate * .16:
+        return None
+    # With scale=False, an equal-amplitude sinusoid gives half the CQT response
+    # for each octave up. Compare pitch evidence after removing that length gain.
+    calibrated = salience * np.exp2((midi - midi[0]) / 12)
+    strongest = float(calibrated.max())
+    if strongest <= 0:
+        return None
+    active = np.flatnonzero(calibrated >= .12 * strongest)
+    # A passing melody can occupy half a window and survive its median. Only
+    # boost upper notes with energy throughout the bounded harmonic interval.
+    if frames is not None and frames.shape[1] >= 4:
+        upper = active[active > np.argmax(salience)]
+        energy = frames[3 * upper]
+        last = energy.shape[1] - 1
+        low, high = last // 4, (3 * last) // 4
+        quartiles = np.partition(energy, (low, high), axis=1)
+        fleeting = upper[quartiles[:, low] < .25 * quartiles[:, high]]
+        active = np.setdiff1d(active, fleeting, assume_unique=True)
+    if len(set(midi[active] % 12)) < 3:
+        return None
+    frequencies = _spectral_peak_frequencies(clip, sample_rate, .05)
+    if len(frequencies) < 3:
+        return None
+    # The CQT bins move with the estimated tuning. Use the same reference
+    # when matching physical peaks to those bins, including in split windows.
+    measured = 69 + 12 * np.log2(frequencies / 440) - tuning_cents / 100
+    distances = np.abs(measured[:, None] - midi[active])
+    closest = distances.argmin(axis=0)
+    matched = distances[closest, np.arange(len(active))] < .5
+    active = active[matched]
+    frequencies = frequencies[closest[matched]]
+    if len(active) < 3:
+        return None
+    # An upper pitch corroborated only by an integer multiple of a lower peak
+    # can be an overtone. Keep the tempered twelfth (~1.96 cents off 3:1).
+    ratios = frequencies[:, None] / frequencies[None, :]
+    harmonic = np.rint(ratios)
+    cents = np.abs(1200 * np.log2(ratios / np.maximum(1, harmonic)))
+    independent = ~np.any((harmonic >= 2) & (harmonic <= 24) & (cents < 1), axis=1)
+    active = active[independent]
+    if len(set(midi[active] % 12)) < 3:
+        return None
+    confirmed = np.zeros_like(calibrated)
+    confirmed[active] = calibrated[active]
+    return confirmed
+
+
+def _classify_cqt_profile(profile, midi, rms, clip=None, sample_rate=None, tuning_cents=0.0, frames=None):
     """Require resolved notes before octave folding an aggregate CQT profile."""
     # Check diffuseness before peak picking removes the noise floor: otherwise
     # random maxima can look like a sparse tonal spectrum.
@@ -172,6 +222,10 @@ def _classify_cqt_profile(profile, midi, rms, clip=None, sample_rate=None):
     # Weak onset/edge responses across octaves must not sum to a new pitch
     # class. Apply the classifier's presence floor before octave folding.
     retained = np.where(salience >= .12 * float(np.max(salience)), salience, 0)
+    calibrated = None if diffuse or rms < 1e-5 else _calibrated_cqt_notes(
+        salience, midi, clip, sample_rate, tuning_cents, frames)
+    if calibrated is not None:
+        retained = calibrated
     chroma = np.bincount(midi % 12, weights=retained, minlength=12)
     bass_note = int(midi[np.argmax(retained)])
     if (clip is not None and not diffuse and bass_note < 48 and np.count_nonzero(chroma) == 1
@@ -255,7 +309,7 @@ def _harmonic_fifth_only(clip, sample_rate, root_pc):
     return bool(np.all(np.abs(1200 * np.log2(ratios / partials)) < .02))
 
 
-def _classify_cqt_region(audio, magnitude, midi, sample_rate, region):
+def _classify_cqt_region(audio, magnitude, midi, sample_rate, region, tuning_cents=0.0):
     """Classify a bounded interval without extending sustained notes with a passing tone."""
     region_start, region_end = region
     clip = audio[round(region_start * sample_rate):round(region_end * sample_rate)]
@@ -265,7 +319,7 @@ def _classify_cqt_region(audio, magnitude, midi, sample_rate, region):
         last = min(magnitude.shape[1], max(first + 1, math.ceil(region_end * sample_rate / 512)))
         if first < last:
             frames = magnitude[:, first:last]
-            primary = _classify_cqt_profile(np.median(frames, axis=1), midi, rms, clip, sample_rate)
+            primary = _classify_cqt_profile(np.median(frames, axis=1), midi, rms, clip, sample_rate, tuning_cents, frames)
             evidence = primary['evidence']
             # Transform bleed from neighboring audio must not rescue silence.
             if evidence.get('uncertainty_reason') == 'low_signal':
@@ -312,7 +366,8 @@ def _smooth_cqt_labels(windows, hop_seconds=.05):
     return smoothed
 
 
-def _recover_cqt_window(primary, center, audio, magnitude, midi, changes, sample_rate, cancel_requested=None):
+def _recover_cqt_window(primary, center, audio, magnitude, midi, changes, sample_rate, cancel_requested=None,
+                        tuning_cents=0.0):
     """Retry only plausible abstentions, with two agreeing local evidence widths.
 
     Neither overlapping observations nor alternate windows are independent
@@ -326,7 +381,7 @@ def _recover_cqt_window(primary, center, audio, magnitude, midi, changes, sample
     reviews = []
     for region in regions:
         _check_cancelled(cancel_requested)
-        reviews.append(_classify_cqt_region(audio, magnitude, midi, sample_rate, region))
+        reviews.append(_classify_cqt_region(audio, magnitude, midi, sample_rate, region, tuning_cents))
     label = lambda item: (item['root_pc'], item['chord_type'], item['symbol'])
     if label(reviews[0]) != label(reviews[1]) or reviews[0]['chord_type'] == 'unknown':
         return primary, True
@@ -413,9 +468,9 @@ def analyze_song_chords(
             clip = audio[round(region_start * sample_rate):round(region_end * sample_rate)]
             rms = math.sqrt(float(np.einsum("ij,ij->", clip, clip, dtype=np.float64)) / clip.size)
             active += int(rms >= 1e-5)
-            item = _classify_cqt_region(audio, magnitude, midi, sample_rate, (region_start, region_end))
+            item = _classify_cqt_region(audio, magnitude, midi, sample_rate, (region_start, region_end), tuning_cents)
             item, attempted = _recover_cqt_window(item, center, audio, magnitude, midi, changes,
-                                                  sample_rate, cancel_requested)
+                                                  sample_rate, cancel_requested, tuning_cents)
             reanalysis_attempts += int(attempted)
             item["_start_seconds"] = start / sample_rate
             index = len(windows)

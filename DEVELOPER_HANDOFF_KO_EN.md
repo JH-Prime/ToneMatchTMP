@@ -1,4 +1,8 @@
-# ToneMatch TMP v0.1.14 · 개발 인수인계 / Developer Handoff
+# ToneMatch TMP v0.1.15 · 개발 인수인계 / Developer Handoff
+
+개발 녹음에서 원인을 추적하고 후보 판정기를 고정한 뒤 나머지 녹음을 검증한다. The comparison uses the v0.1.14 tagged detector, byte-identical inputs and the preceding release's interval scorer. The 95 percent target uses supported reference time including abstentions. [v0.1.15 QA](QA_REPORT_v0.1.15.json)
+
+## v0.1.14
 
 코드 변화 위치, 구성음 단서 및 불확실한 후보의 표시를 검증합니다. The release QA separates paired public recording measurements, score-derived controls and guarded software checks. [v0.1.14 QA](QA_REPORT_v0.1.14.json)
 

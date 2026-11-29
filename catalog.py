@@ -8,17 +8,27 @@
 from __future__ import annotations
 
 
-APP_VERSION = "0.1.14"
+APP_VERSION = "0.1.15"
 TARGET_FIRMWARE = "1.8.58"
 MODEL_GUIDE_REVISION = "Rev. J (2026-07)"
-BUILD_DATE = "2026-11-27"
+BUILD_DATE = "2026-11-29"
 
 
 # 앱 내부의 변경 기록 화면과 배포 문서가 함께 사용하는 단일 원본이다.
 # 기능 버전 0.1.01 이후 수정 릴리스는 0.1.02부터 올리며 공개 산출물을 덮어쓰지 않는다.
 CHANGELOG: list[dict] = [
     {
-        "version": "0.1.14", "date": BUILD_DATE,
+        "version": "0.1.15", "date": BUILD_DATE,
+        "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
+        "changes": ["CQT에서 옥타브가 떨어진 구성음과 7음의 근거를 보완",
+                    "동일한 실제 녹음에서 CQT와 FFT의 코드명·7음 일치율을 비교"],
+        "changes_en": ["Improve CQT evidence for widely spaced chord tones and sevenths",
+                       "Compare chord names and sevenths on identical recordings using CQT and FFT"],
+        "known_issues": ["실제 곡의 코드명 일치율은 녹음과 편곡에 따라 달라짐", "실제 창과 청감 검증 보류"],
+        "known_issues_en": ["Chord accuracy varies by recording and arrangement", "Native layout and listening remain unverified"],
+    },
+    {
+        "version": "0.1.14", "date": "2026-11-27",
         "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
         "changes": ["전체 믹스의 코드 전환과 3음·5음·7음 판별을 보완",
                     "해석이 갈리는 음정과 코드 후보를 코드 상세와 내보내기에 표시"],

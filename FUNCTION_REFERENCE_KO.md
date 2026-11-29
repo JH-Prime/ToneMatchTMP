@@ -1,4 +1,4 @@
-# ToneMatch TMP 0.1.14 함수 설명서
+# ToneMatch TMP 0.1.15 함수 설명서
 
 이 문서는 배포 소스의 모든 함수와 한국어 docstring을 자동으로 모은 색인입니다.
 앱의 `개발자 옵션`에서는 처리 순서 블록을 클릭해 같은 함수의 실제 소스와 원본 줄 번호를 볼 수 있습니다.
@@ -170,14 +170,15 @@
 | 94 | `_pitch_profile` | 국소 잡음 바닥을 낮추되 작은 구성음을 평균 문턱으로 삭제하지 않는다. |
 | 104 | `_harmonic_change_times` | Locate spectral changes, independently of their eventual chord names. A short STFT supplies timing only; CQT still supplies all chord pitches. Compare normalized spectra so a level change alone is not a new harmony. |
 | 147 | `_bounded_evidence` | Shift a window inside its harmonic region instead of mixing two chords. |
-| 156 | `_classify_cqt_profile` | Require resolved notes before octave folding an aggregate CQT profile. |
-| 199 | `_spectral_peak_frequencies` | Interpolate resolved spectral peaks without summing opposite-phase channels. |
-| 223 | `_independent_upper_tones` | Require two resolved pitch classes that one bass harmonic series cannot explain. |
-| 239 | `_harmonic_fifth_only` | Withhold a fifth supported only by one precisely coherent partial series. |
-| 258 | `_classify_cqt_region` | Classify a bounded interval without extending sustained notes with a passing tone. |
-| 290 | `_smooth_cqt_labels` | Keep repeated harmonic rejection when smoothing an isolated candidate. Only an already-abstained, temporally unsupported power-chord alternative is affected. Known labels, other alternatives and one-sided evidence stay. |
-| 315 | `_recover_cqt_window` | Retry only plausible abstentions, with two agreeing local evidence widths. Neither overlapping observations nor alternate windows are independent measurements. Agreement is a conservative gate, not a probability boost. |
-| 347 | `analyze_song_chords` | 최대 20분 원본 PCM을 겹치는 구간으로 처리하고 근거·대안을 남긴다. |
+| 156 | `_calibrated_cqt_notes` | Confirm register-corrected CQT notes against independently resolved peaks. |
+| 206 | `_classify_cqt_profile` | Require resolved notes before octave folding an aggregate CQT profile. |
+| 253 | `_spectral_peak_frequencies` | Interpolate resolved spectral peaks without summing opposite-phase channels. |
+| 277 | `_independent_upper_tones` | Require two resolved pitch classes that one bass harmonic series cannot explain. |
+| 293 | `_harmonic_fifth_only` | Withhold a fifth supported only by one precisely coherent partial series. |
+| 312 | `_classify_cqt_region` | Classify a bounded interval without extending sustained notes with a passing tone. |
+| 344 | `_smooth_cqt_labels` | Keep repeated harmonic rejection when smoothing an isolated candidate. Only an already-abstained, temporally unsupported power-chord alternative is affected. Known labels, other alternatives and one-sided evidence stay. |
+| 369 | `_recover_cqt_window` | Retry only plausible abstentions, with two agreeing local evidence widths. Neither overlapping observations nor alternate windows are independent measurements. Agreement is a conservative gate, not a probability boost. |
+| 402 | `analyze_song_chords` | 최대 20분 원본 PCM을 겹치는 구간으로 처리하고 근거·대안을 남긴다. |
 
 ## `playback.py`
 
@@ -330,7 +331,7 @@
 | 20 | `run_practice_self_test` | 합성 반주를 생성하고 프레임·이조·내보내기를 장치 출력 없이 확인한다. |
 | 76 | `run_music_self_test` | CQT·수정·파일 기반 믹싱·한글 PDF·PortAudio 로딩을 실제 실행한다. |
 | 93 | `run_music_self_test.<local>.tone` | 설명 누락 |
-| 99 | `run_music_self_test.<local>.matches_at` | 설명 누락 |
+| 104 | `run_music_self_test.<local>.matches_at` | 설명 누락 |
 
 ## `practice_chart.py`
 
@@ -1646,4 +1647,4 @@
 
 ---
 
-총 함수 수: **1255**
+총 함수 수: **1256**
