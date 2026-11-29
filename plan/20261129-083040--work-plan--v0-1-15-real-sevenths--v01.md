@@ -3,15 +3,15 @@
 Plan Type: Work plan
 Workstream: Whole-mix pitch evidence, seventh chords and release
 Version: v01
-Status: Verified source acceptance
+Status: Developer prerelease published and verified
 Created: 2026-11-29 08:30 KST
 Last Updated: 2026-11-29 20:25 KST
 Related Plan: v0.1.14 harmony evidence, completed
-Current Completion State: Final detector passed the full software suite and both paired recording studies
+Current Completion State: Final detector, archive, update and three public downloads verified
 Completed So Far: Established comparison inputs, authority to publish a validated improvement below the long-term goal, and a fixed source reference
-Remaining Work: Developer archive, update and public download verification
+Remaining Work: None within the approved developer release scope. The longer-term 95 percent target remains open.
 Current Blockers: None identified for this delivery
-Next Step: Build from the accepted source and verify the immutable release.
+Next Step: Use the per-recording errors to prioritize a future patch.
 
 ## Objective and acceptance
 
@@ -54,3 +54,5 @@ Build from a committed source revision whose version, tests and QA agree. Check 
 2026-11-29 20:25 KST · 38/100 provisional. Reproduced the open-voiced seventh failure and a six-decibel-per-octave sensitivity difference. The frozen candidate preserves independent spectral checks before using calibrated notes. Two independent validations are underway: the recording holdout and the user's guitar source comparison with a cached separator on six fixed performances. Whole-mix chord naming and guitar pitch-class estimates are assessed separately.
 
 2026-11-29 20:59 KST · 45/100 provisional. Guarded suite passed. Corrected the tuning reference and rejected transient upper notes following synthetic regressions. The final source hashes match the full 182 recordings and six performance separation study. See the source acceptance QA for full-mix, guitar, holdout and seventh scores.
+
+2026-11-29 21:16:52 KST · Approved developer delivery complete. Published the unsigned archive and verified all three public files by downloading their bytes. Existing assets and tag references passed preservation checks. Native UI and listening acceptance remain deferred. [Release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.15)

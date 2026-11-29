@@ -39,6 +39,8 @@ This append-only record tracks source scope, verification, and artifact hashes. 
 
 ## v0.1.15 CQT pitch evidence and guitar voicings
 
+Published 2026-11-29 21:15:50 KST from commit `ed3089468c5abf44d60cefff8375d5aef521e1a8`. The unsigned ZIP contains 357,459,630 bytes and 5,513 files listed in its manifest. SHA-256 `9733ee6fb356453d525439479d029ae0de8bdfa0599e94eb0a888381ae4a72b8`. All three public download hashes were verified. [Developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.15)
+
 Paired comparison against the v0.1.14 tag on the same 182 recordings, with separate development and evaluation results. [QA report](QA_REPORT_v0.1.15.json)
 
 ## v0.1.14 full-mix chord boundaries and evidence
