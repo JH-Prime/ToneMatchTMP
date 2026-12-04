@@ -8,17 +8,27 @@
 from __future__ import annotations
 
 
-APP_VERSION = "0.1.15"
+APP_VERSION = "0.1.16"
 TARGET_FIRMWARE = "1.8.58"
 MODEL_GUIDE_REVISION = "Rev. J (2026-07)"
-BUILD_DATE = "2026-11-29"
+BUILD_DATE = "2026-12-03"
 
 
 # 앱 내부의 변경 기록 화면과 배포 문서가 함께 사용하는 단일 원본이다.
 # 기능 버전 0.1.01 이후 수정 릴리스는 0.1.02부터 올리며 공개 산출물을 덮어쓰지 않는다.
 CHANGELOG: list[dict] = [
     {
-        "version": "0.1.15", "date": BUILD_DATE,
+        "version": "0.1.16", "date": BUILD_DATE,
+        "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
+        "changes": ["믹서의 분리 기타를 바로 FFT로 분석하고 별도 코드표에서 확인",
+                    "동일 녹음에서 코드 근음과 전체 코드명 일치율을 비교"],
+        "changes_en": ["Analyze the prepared mixer guitar with FFT in a separate chart",
+                       "Measure root and strict chord agreement on matched recordings"],
+        "known_issues": ["근음 생략·전위에서는 여러 코드 해석이 가능", "실제 창과 청감 검증 보류"],
+        "known_issues_en": ["Omitted roots and inversions can have several readings", "Native layout and listening remain unverified"],
+    },
+    {
+        "version": "0.1.15", "date": "2026-11-29",
         "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
         "changes": ["CQT에서 옥타브가 떨어진 구성음과 7음의 근거를 보완",
                     "동일한 실제 녹음에서 CQT와 FFT의 코드명·7음 일치율을 비교"],

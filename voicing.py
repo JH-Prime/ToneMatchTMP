@@ -242,8 +242,8 @@ def _independent_pitch_peaks(
     return amplitudes
 
 
-def _window_pitch_profile(window: np.ndarray, sample_rate: int, tuning_reference_hz: float = 440.0) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
-    """채널 위상을 섞지 않는 스펙트럼에서 독립 기본음 chroma와 실제 RMS를 계산한다."""
+def _fft_fundamentals(window: np.ndarray, sample_rate: int, frequencies: np.ndarray) -> tuple[np.ndarray, float]:
+    """Resolve independent pitches without cancelling opposite-phase stereo channels."""
     channel_samples = window[:, None] if window.ndim == 1 else window
     centered = channel_samples.astype(np.float64, copy=False) - np.mean(channel_samples, axis=0, dtype=np.float64)
     rms = math.sqrt(float(np.mean(centered * centered))) if centered.size else 0.0
@@ -251,15 +251,31 @@ def _window_pitch_profile(window: np.ndarray, sample_rate: int, tuning_reference
     tapered = centered * _analysis_window(len(centered))[:, None]
     spectrum = np.fft.rfft(tapered, n=fft_size, axis=0)
     magnitude = np.sqrt(np.mean(np.abs(spectrum) ** 2, axis=1))
+    return _independent_pitch_peaks(magnitude, frequencies, sample_rate, fft_size), rms
+
+
+def _window_pitch_profile(window: np.ndarray, sample_rate: int, tuning_reference_hz: float = 440.0) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
+    """Combine sustained FFT peaks with pitches repeatedly resolved within the same window."""
     midi, frequencies = _guitar_midi_frequencies(tuning_reference_hz)
-    fundamentals = _independent_pitch_peaks(magnitude, frequencies, sample_rate, fft_size)
-    salience = fundamentals.copy()
+    pitches, rms = _fft_fundamentals(window, sample_rate, frequencies)
+    short_size = max(2048, round(.4 * sample_rate))
+    if rms >= 1e-5 and pitches.any() and len(window) >= 2 * short_size:
+        # Rearticulated notes may cancel across one long FFT. Pool magnitudes
+        # after measuring local fundamentals; a lone short-window peak cannot
+        # introduce a pitch. The long view retains its low-frequency resolution.
+        starts = range(0, len(window) - short_size + 1, short_size // 2)
+        short_peaks = np.stack([_fft_fundamentals(window[start:start + short_size], sample_rate, frequencies)[0]
+                                for start in starts])
+        repeated = short_peaks.mean(axis=0)
+        repeated[np.count_nonzero(short_peaks, axis=0) < 2] = 0.0
+        if repeated.any():
+            pitches = pitches / pitches.max() + repeated / repeated.max()
     chroma = np.zeros(12, dtype=np.float64)
     octave_weights = np.where((midi >= 40) & (midi <= 76), 1.0, 0.72)
-    np.add.at(chroma, midi.astype(np.int64) % 12, salience * octave_weights)
+    np.add.at(chroma, midi.astype(np.int64) % 12, pitches * octave_weights)
     if float(np.sum(chroma)) > 0:
         chroma /= float(np.sum(chroma))
-    return chroma, salience, fundamentals, rms
+    return chroma, pitches, pitches, rms
 
 
 def _score_chord(chroma: np.ndarray, root: int, chord_type: str) -> float:

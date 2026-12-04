@@ -165,6 +165,26 @@ class VoicingAnalysisTests(unittest.TestCase):
         self.assertEqual(event.inversion, "inversion")
         self.assertEqual(event.symbol, "C/E")
 
+    def test_rearticulated_low_root_survives_beneath_a_sustained_upper_triad(self) -> None:
+        # Reversing attack phase reduces the root in a single long spectrum.
+        # When that note is absent, the upper voices really are a minor triad.
+        t = np.arange(round(3.6 * SAMPLE_RATE)) / SAMPLE_RATE
+        attack = t % .30
+        envelope = (1 - np.exp(-attack / .004)) * np.exp(-attack / .30)
+        polarity = (-1.) ** np.floor(t / .30)
+        for root_note in (33, 36):
+            frequency = 440 * 2 ** ((root_note - 69) / 12)
+            upper = sum(np.sin(2 * np.pi * frequency * 2 ** (interval / 12) * t)
+                        for interval in (16, 19, 23))
+            bass = np.sin(2 * np.pi * frequency * t) * envelope * polarity
+            for source, expected in ((upper + bass, (root_note % 12, "maj7")),
+                                     (upper, ((root_note + 4) % 12, "minor"))):
+                with self.subTest(root_note=root_note, expected=expected):
+                    mono = (.15 * source).astype(np.float32)
+                    pcm = np.column_stack((mono, -mono))
+                    analysis = analyze_voicings(pcm, SAMPLE_RATE, include_shapes=False)
+                    self.assertEqual({(event.root_pc, event.chord_type) for event in analysis.events}, {expected})
+
     def test_clear_seventh_chords_preserve_quality(self) -> None:
         """실제로 포함된 장7·단7·도미넌트7 음을 3화음으로 뭉개지 않아야 한다."""
         cases = [((48, 52, 55, 58), 0, "7"), ((48, 52, 55, 59), 0, "maj7"), ((45, 48, 52, 55), 9, "min7")]

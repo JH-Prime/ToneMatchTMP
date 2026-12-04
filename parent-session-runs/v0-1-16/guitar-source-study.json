@@ -1,0 +1,1966 @@
+{
+  "separator": "htdemucs_6s",
+  "device": "cpu",
+  "source_data_url": "https://zenodo.org/records/3371780",
+  "population": "Six preselected development-only GuitarSet microphone performances, two from each of players 00, 01 and 02, covering jazz, rock, funk, singer-songwriter and bossa nova. First 16 seconds per take. Repeated source conditions use the identical recorded performance.",
+  "controlled_accompaniment": "Centered acoustic microphone guitar at original recorded level. A deterministic bass, keys playing third/fifth/ninth and drums follow the instructed lead sheet and tempo, independently of the performed annotations. Accompaniment and guitar have equal stereo RMS. A common clipping-prevention gain is applied to the guitar and mixture. Cached TMP Demucs estimates guitar from the resulting mixture. This controlled remix is not a commercial band performance.",
+  "metrics": "Strict chord and root-plus-seventh use the v0.1.14 performed-chord protocol, unknowns included. Played pitch-class metrics micro-average durations over times with two or more simultaneous pitch classes in independent string-level note_midi annotations. Prediction uses named chord pitch classes plus bass. Precision counts overlap over reported pitch-class-seconds, recall over annotated pitch-class-seconds, F1 is their harmonic mean. Unknowns predict an empty set. Exact set additionally requires every pitch class to match. Octave/duplicates/finger position are not measured.",
+  "schema": "tonematch-guitar-source-study/v2",
+  "detector_tag": "v0.1.15",
+  "paired_recordings": 6,
+  "paired_clip_seconds": 96,
+  "released_baseline_report_sha256": "2eaf7af595a482f8c3a71b635d7844f12a531c6a595bd303826ec631d413e268",
+  "baseline_recomputed_and_matches_v015": true,
+  "source_sha256": {
+    "engine.py": "41a5af27f4a3878b02a9d8161b47cb06bed7ad4187142e561cc11a606732499b",
+    "voicing.py": "655e86149c39aa9ef42d7989fffdb2e6754f87fbd6f2b87309f29cebdc841633",
+    "song_chords.py": "5d5a2d08481371abf159648d9be6b420690a14df5c41961776c84cdbb3f7d6b1",
+    "guitar_shapes.py": "b1a987c9d822c9aee38f7ccd7b99fbefe6ae52420d9da6ab326b40347bd919d5"
+  },
+  "aggregate": {
+    "cqt": {
+      "microphone_guitar": {
+        "tonal_seconds": 96.0,
+        "supported_seconds": 86.8952,
+        "root_correct_pct": 56.2441,
+        "root_wrong_pct": 26.0382,
+        "root_unknown_pct": 17.7177,
+        "exact_correct_pct": 10.8856,
+        "exact_wrong_pct": 70.0096,
+        "exact_unknown_pct": 19.1048,
+        "seventh_evaluated_seconds": 14.7692,
+        "seventh_root_and_degree_correct_pct": 11.1719,
+        "polyphonic_seconds": 76.029,
+        "played_pitch_class_precision_pct": 74.169,
+        "played_pitch_class_recall_pct": 78.861,
+        "played_pitch_class_f1_pct": 76.443,
+        "played_exact_set_pct": 24.726
+      },
+      "controlled_mix": {
+        "tonal_seconds": 96.0,
+        "supported_seconds": 86.8952,
+        "root_correct_pct": 57.2549,
+        "root_wrong_pct": 21.6284,
+        "root_unknown_pct": 21.1167,
+        "exact_correct_pct": 7.2617,
+        "exact_wrong_pct": 70.8926,
+        "exact_unknown_pct": 21.8457,
+        "seventh_evaluated_seconds": 14.7692,
+        "seventh_root_and_degree_correct_pct": 17.7266,
+        "polyphonic_seconds": 76.029,
+        "played_pitch_class_precision_pct": 71.212,
+        "played_pitch_class_recall_pct": 72.815,
+        "played_pitch_class_f1_pct": 72.005,
+        "played_exact_set_pct": 19.876
+      },
+      "demucs_guitar": {
+        "tonal_seconds": 96.0,
+        "supported_seconds": 86.8952,
+        "root_correct_pct": 54.3375,
+        "root_wrong_pct": 24.4562,
+        "root_unknown_pct": 21.2063,
+        "exact_correct_pct": 7.6629,
+        "exact_wrong_pct": 69.7648,
+        "exact_unknown_pct": 22.5723,
+        "seventh_evaluated_seconds": 14.7692,
+        "seventh_root_and_degree_correct_pct": 9.4792,
+        "polyphonic_seconds": 76.029,
+        "played_pitch_class_precision_pct": 74.134,
+        "played_pitch_class_recall_pct": 75.632,
+        "played_pitch_class_f1_pct": 74.875,
+        "played_exact_set_pct": 21.596
+      }
+    },
+    "fft": {
+      "microphone_guitar": {
+        "tonal_seconds": 96.0,
+        "supported_seconds": 86.8952,
+        "root_correct_pct": 59.6648,
+        "root_wrong_pct": 8.356,
+        "root_unknown_pct": 31.9792,
+        "exact_correct_pct": 17.6074,
+        "exact_wrong_pct": 49.7712,
+        "exact_unknown_pct": 32.6214,
+        "seventh_evaluated_seconds": 14.7692,
+        "seventh_root_and_degree_correct_pct": 30.4688,
+        "polyphonic_seconds": 76.029,
+        "played_pitch_class_precision_pct": 86.616,
+        "played_pitch_class_recall_pct": 66.211,
+        "played_pitch_class_f1_pct": 75.051,
+        "played_exact_set_pct": 39.644
+      },
+      "controlled_mix": {
+        "tonal_seconds": 96.0,
+        "supported_seconds": 86.8952,
+        "root_correct_pct": 66.3344,
+        "root_wrong_pct": 8.4573,
+        "root_unknown_pct": 25.2083,
+        "exact_correct_pct": 15.114,
+        "exact_wrong_pct": 58.4895,
+        "exact_unknown_pct": 26.3965,
+        "seventh_evaluated_seconds": 14.7692,
+        "seventh_root_and_degree_correct_pct": 8.125,
+        "polyphonic_seconds": 76.029,
+        "played_pitch_class_precision_pct": 81.491,
+        "played_pitch_class_recall_pct": 70.717,
+        "played_pitch_class_f1_pct": 75.723,
+        "played_exact_set_pct": 37.887
+      },
+      "demucs_guitar": {
+        "tonal_seconds": 96.0,
+        "supported_seconds": 86.8952,
+        "root_correct_pct": 59.6045,
+        "root_wrong_pct": 12.4788,
+        "root_unknown_pct": 27.9167,
+        "exact_correct_pct": 23.2464,
+        "exact_wrong_pct": 47.3336,
+        "exact_unknown_pct": 29.42,
+        "seventh_evaluated_seconds": 14.7692,
+        "seventh_root_and_degree_correct_pct": 12.1875,
+        "polyphonic_seconds": 76.029,
+        "played_pitch_class_precision_pct": 87.477,
+        "played_pitch_class_recall_pct": 69.108,
+        "played_pitch_class_f1_pct": 77.215,
+        "played_exact_set_pct": 42.876
+      }
+    }
+  },
+  "takes": [
+    {
+      "take": "00_Jazz1-130-D_comp",
+      "seconds": 16.0,
+      "input_wav_sha256": {
+        "microphone_guitar": "c1f3eb08a14d3f5605d9e53b6c167aa485db77526b4453dad0bab52f7e62c523",
+        "controlled_mix": "8cc736de74d39b15de432ad92ec4815e8176c5c684f3215ce490bdfbf7740cab",
+        "demucs_guitar": "4806b5e513f1d97cada7c25a9b4a56cbd715046d6882d4d6174553f399348427"
+      },
+      "methods": {
+        "cqt": {
+          "microphone_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 53.5399,
+            "root_wrong_pct": 28.1851,
+            "root_unknown_pct": 18.275,
+            "exact_correct_pct": 5.9375,
+            "exact_wrong_pct": 75.7875,
+            "exact_unknown_pct": 18.275,
+            "seventh_evaluated_seconds": 14.7692,
+            "seventh_root_and_degree_correct_pct": 11.1719,
+            "polyphonic_seconds": 14.496,
+            "played_pitch_class_precision_pct": 72.094,
+            "played_pitch_class_recall_pct": 66.039,
+            "played_pitch_class_f1_pct": 68.934,
+            "played_exact_set_pct": 12.688
+          },
+          "controlled_mix": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 50.8466,
+            "root_wrong_pct": 26.0471,
+            "root_unknown_pct": 23.1062,
+            "exact_correct_pct": 1.25,
+            "exact_wrong_pct": 75.6438,
+            "exact_unknown_pct": 23.1062,
+            "seventh_evaluated_seconds": 14.7692,
+            "seventh_root_and_degree_correct_pct": 17.7266,
+            "polyphonic_seconds": 14.496,
+            "played_pitch_class_precision_pct": 66.75,
+            "played_pitch_class_recall_pct": 61.408,
+            "played_pitch_class_f1_pct": 63.967,
+            "played_exact_set_pct": 5.513
+          },
+          "demucs_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 48.5337,
+            "root_wrong_pct": 24.7601,
+            "root_unknown_pct": 26.7062,
+            "exact_correct_pct": 5.9375,
+            "exact_wrong_pct": 67.3563,
+            "exact_unknown_pct": 26.7062,
+            "seventh_evaluated_seconds": 14.7692,
+            "seventh_root_and_degree_correct_pct": 9.4792,
+            "polyphonic_seconds": 14.496,
+            "played_pitch_class_precision_pct": 77.408,
+            "played_pitch_class_recall_pct": 62.451,
+            "played_pitch_class_f1_pct": 69.129,
+            "played_exact_set_pct": 16.955
+          }
+        },
+        "fft": {
+          "microphone_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 58.7019,
+            "root_wrong_pct": 10.6731,
+            "root_unknown_pct": 30.625,
+            "exact_correct_pct": 11.25,
+            "exact_wrong_pct": 58.125,
+            "exact_unknown_pct": 30.625,
+            "seventh_evaluated_seconds": 14.7692,
+            "seventh_root_and_degree_correct_pct": 30.4688,
+            "polyphonic_seconds": 14.496,
+            "played_pitch_class_precision_pct": 75.949,
+            "played_pitch_class_recall_pct": 58.683,
+            "played_pitch_class_f1_pct": 66.209,
+            "played_exact_set_pct": 17.663
+          },
+          "controlled_mix": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 62.4519,
+            "root_wrong_pct": 3.1731,
+            "root_unknown_pct": 34.375,
+            "exact_correct_pct": 0.0,
+            "exact_wrong_pct": 65.625,
+            "exact_unknown_pct": 34.375,
+            "seventh_evaluated_seconds": 14.7692,
+            "seventh_root_and_degree_correct_pct": 8.125,
+            "polyphonic_seconds": 14.496,
+            "played_pitch_class_precision_pct": 76.029,
+            "played_pitch_class_recall_pct": 53.191,
+            "played_pitch_class_f1_pct": 62.592,
+            "played_exact_set_pct": 11.029
+          },
+          "demucs_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 45.5769,
+            "root_wrong_pct": 18.1731,
+            "root_unknown_pct": 36.25,
+            "exact_correct_pct": 11.25,
+            "exact_wrong_pct": 52.5,
+            "exact_unknown_pct": 36.25,
+            "seventh_evaluated_seconds": 14.7692,
+            "seventh_root_and_degree_correct_pct": 12.1875,
+            "polyphonic_seconds": 14.496,
+            "played_pitch_class_precision_pct": 76.775,
+            "played_pitch_class_recall_pct": 50.558,
+            "played_pitch_class_f1_pct": 60.967,
+            "played_exact_set_pct": 12.502
+          }
+        }
+      },
+      "event_sha256": {
+        "cqt": {
+          "microphone_guitar": "9bec45d7351210ea852c3d9757774fdb5cef3ff38b30f807d04f2479a47d5234",
+          "controlled_mix": "73e893d1f630a954492f6582c71e8141e69a1993577b3228520f3a670aa5119f",
+          "demucs_guitar": "e12e1ca1136f0bc9d82f74aa1e74813f036a1e46f7edaaaafdbd1093b1446b2c"
+        },
+        "fft": {
+          "microphone_guitar": "78f103f41b74976ad785a89029843033bd889f2a630eb32fb67ed61fda1a88eb",
+          "controlled_mix": "d6d0e9ab5c4d4e586ed0efd097ec4f0410e51daf12cdbf9fd368a34a9e6c54ab",
+          "demucs_guitar": "c18c64c3548cf83fb8b4aec0532f0d31187d9843563448f391dad18066c2c205"
+        }
+      }
+    },
+    {
+      "take": "00_Rock1-90-C#_comp",
+      "seconds": 16.0,
+      "input_wav_sha256": {
+        "microphone_guitar": "0b4603b8cb848d5074f2e24fd61bb5aab91f5e35b7deda224caed11026e07290",
+        "controlled_mix": "7b6648cc1b0a9cb18e7f535aff60536c940739bc9e31a2a3748d9ac5b0982350",
+        "demucs_guitar": "099283e3b95ef9f8a907f8e5242676cb420ab134d8a25c862755921520c5c160"
+      },
+      "methods": {
+        "cqt": {
+          "microphone_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 82.3271,
+            "root_wrong_pct": 11.8479,
+            "root_unknown_pct": 5.825,
+            "exact_correct_pct": 16.8896,
+            "exact_wrong_pct": 77.2854,
+            "exact_unknown_pct": 5.825,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 15.787,
+            "played_pitch_class_precision_pct": 72.958,
+            "played_pitch_class_recall_pct": 88.878,
+            "played_pitch_class_f1_pct": 80.135,
+            "played_exact_set_pct": 29.035
+          },
+          "controlled_mix": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 81.7021,
+            "root_wrong_pct": 11.2229,
+            "root_unknown_pct": 7.075,
+            "exact_correct_pct": 25.6333,
+            "exact_wrong_pct": 67.2917,
+            "exact_unknown_pct": 7.075,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 15.787,
+            "played_pitch_class_precision_pct": 76.309,
+            "played_pitch_class_recall_pct": 86.791,
+            "played_pitch_class_f1_pct": 81.213,
+            "played_exact_set_pct": 31.892
+          },
+          "demucs_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 80.4521,
+            "root_wrong_pct": 14.3479,
+            "root_unknown_pct": 5.2,
+            "exact_correct_pct": 4.375,
+            "exact_wrong_pct": 90.425,
+            "exact_unknown_pct": 5.2,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 15.787,
+            "played_pitch_class_precision_pct": 70.737,
+            "played_pitch_class_recall_pct": 88.6,
+            "played_pitch_class_f1_pct": 78.667,
+            "played_exact_set_pct": 20.065
+          }
+        },
+        "fft": {
+          "microphone_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 83.3333,
+            "root_wrong_pct": 1.0417,
+            "root_unknown_pct": 15.625,
+            "exact_correct_pct": 11.25,
+            "exact_wrong_pct": 73.125,
+            "exact_unknown_pct": 15.625,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 15.787,
+            "played_pitch_class_precision_pct": 90.008,
+            "played_pitch_class_recall_pct": 81.009,
+            "played_pitch_class_f1_pct": 85.272,
+            "played_exact_set_pct": 56.499
+          },
+          "controlled_mix": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 77.7083,
+            "root_wrong_pct": 12.9167,
+            "root_unknown_pct": 9.375,
+            "exact_correct_pct": 28.9583,
+            "exact_wrong_pct": 61.6667,
+            "exact_unknown_pct": 9.375,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 15.787,
+            "played_pitch_class_precision_pct": 82.474,
+            "played_pitch_class_recall_pct": 85.45,
+            "played_pitch_class_f1_pct": 83.935,
+            "played_exact_set_pct": 47.727
+          },
+          "demucs_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 83.3333,
+            "root_wrong_pct": 1.0417,
+            "root_unknown_pct": 15.625,
+            "exact_correct_pct": 7.5,
+            "exact_wrong_pct": 76.875,
+            "exact_unknown_pct": 15.625,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 15.787,
+            "played_pitch_class_precision_pct": 90.008,
+            "played_pitch_class_recall_pct": 81.009,
+            "played_pitch_class_f1_pct": 85.272,
+            "played_exact_set_pct": 56.499
+          }
+        }
+      },
+      "event_sha256": {
+        "cqt": {
+          "microphone_guitar": "1ea7b47f0ce7cfbe910d7453f054a03404323a16f9c2f2d03ab21f7c9b0a6dc0",
+          "controlled_mix": "b4325a75380f55fd64aadb15d241067eb9fa8a63c1cea35b6f8c3d777a7abba1",
+          "demucs_guitar": "fe95765844594e7697f7c8f7650710cc45560214992ffaeba26a01028d36b3b8"
+        },
+        "fft": {
+          "microphone_guitar": "7182b1f136b3b0b96d5895fd3606c18942e047f8e8fc7dc02e8dd53cb5829430",
+          "controlled_mix": "65824b7a4446a3d30611af8cfada24de3b38488a8aba675902b2b05ec127c677",
+          "demucs_guitar": "f9e1efcac1571778f52d6f852cd6e3603d59ae85d117b7d9858a986c74b52e8e"
+        }
+      }
+    },
+    {
+      "take": "01_Funk1-97-C_comp",
+      "seconds": 16.0,
+      "input_wav_sha256": {
+        "microphone_guitar": "d88a9118756e721313914b8c160a1a19472fb7fc4653e479f59547fc9b69cd99",
+        "controlled_mix": "8598c8a879e2c845eaa379531e8115383cd7e8afe0ce22c48a439133c30bca89",
+        "demucs_guitar": "37c4111529c56c3b220837557036656d809089f364d731e8232b5509129b579c"
+      },
+      "methods": {
+        "cqt": {
+          "microphone_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 10.7744,
+            "root_wrong_pct": 36.7006,
+            "root_unknown_pct": 52.525,
+            "exact_correct_pct": 1.25,
+            "exact_wrong_pct": 46.225,
+            "exact_unknown_pct": 52.525,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 6.904,
+            "played_pitch_class_precision_pct": 61.6,
+            "played_pitch_class_recall_pct": 54.537,
+            "played_pitch_class_f1_pct": 57.854,
+            "played_exact_set_pct": 1.514
+          },
+          "controlled_mix": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 20.15,
+            "root_wrong_pct": 31.4375,
+            "root_unknown_pct": 48.4125,
+            "exact_correct_pct": 0.0,
+            "exact_wrong_pct": 51.5875,
+            "exact_unknown_pct": 48.4125,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 6.904,
+            "played_pitch_class_precision_pct": 51.661,
+            "played_pitch_class_recall_pct": 53.101,
+            "played_pitch_class_f1_pct": 52.371,
+            "played_exact_set_pct": 0.0
+          },
+          "demucs_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 12.8062,
+            "root_wrong_pct": 27.175,
+            "root_unknown_pct": 60.0187,
+            "exact_correct_pct": 0.0,
+            "exact_wrong_pct": 39.9812,
+            "exact_unknown_pct": 60.0187,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 6.904,
+            "played_pitch_class_precision_pct": 62.004,
+            "played_pitch_class_recall_pct": 50.229,
+            "played_pitch_class_f1_pct": 55.499,
+            "played_exact_set_pct": 0.0
+          }
+        },
+        "fft": {
+          "microphone_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 18.75,
+            "root_wrong_pct": 26.25,
+            "root_unknown_pct": 55.0,
+            "exact_correct_pct": 0.0,
+            "exact_wrong_pct": 45.0,
+            "exact_unknown_pct": 55.0,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 6.904,
+            "played_pitch_class_precision_pct": 77.307,
+            "played_pitch_class_recall_pct": 51.429,
+            "played_pitch_class_f1_pct": 61.767,
+            "played_exact_set_pct": 14.006
+          },
+          "controlled_mix": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 56.2307,
+            "root_wrong_pct": 0.0193,
+            "root_unknown_pct": 43.75,
+            "exact_correct_pct": 0.0,
+            "exact_wrong_pct": 56.25,
+            "exact_unknown_pct": 43.75,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 6.904,
+            "played_pitch_class_precision_pct": 87.888,
+            "played_pitch_class_recall_pct": 61.022,
+            "played_pitch_class_f1_pct": 72.031,
+            "played_exact_set_pct": 37.05
+          },
+          "demucs_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 22.5,
+            "root_wrong_pct": 30.0,
+            "root_unknown_pct": 47.5,
+            "exact_correct_pct": 3.75,
+            "exact_wrong_pct": 48.75,
+            "exact_unknown_pct": 47.5,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 6.904,
+            "played_pitch_class_precision_pct": 78.119,
+            "played_pitch_class_recall_pct": 54.193,
+            "played_pitch_class_f1_pct": 63.993,
+            "played_exact_set_pct": 15.937
+          }
+        }
+      },
+      "event_sha256": {
+        "cqt": {
+          "microphone_guitar": "6ceb7a59f51391d5985d33e0d13804b576085defebaa2a784e29867eba5b8cd9",
+          "controlled_mix": "e696be35432948b456faaf7cda9eefece2aef9668cb1040598fbbed0e53220c3",
+          "demucs_guitar": "419ce604026265c1b338ff68e60abae4360d964ba6a5ad08a8cf7237c37e7510"
+        },
+        "fft": {
+          "microphone_guitar": "535a1b6dce7af2462bd9a82f46af5d9fb3fa63e0d757860c3fb299e732f48491",
+          "controlled_mix": "78a17f10c08fe39f51a36b99c32897637750628971bea570b00fd6dde888eeb3",
+          "demucs_guitar": "51ea47e32d7c66f1ca17e23a80c3f48cc95e6fa5facbe91de2bdd2857be1e8ac"
+        }
+      }
+    },
+    {
+      "take": "01_SS1-100-C#_comp",
+      "seconds": 16.0,
+      "input_wav_sha256": {
+        "microphone_guitar": "932616dc3f131bad371cf0f7d983fed1527fe4e78e0d5e1b11514418d9feca32",
+        "controlled_mix": "e0ce287f33bcc67803a7173e64854c452295746a42d1a6930e242ca8f9d1033d",
+        "demucs_guitar": "fc553a817438287dd5dce6008cee76db5c6f80c08d3f665e5b282bf12dbfbd9c"
+      },
+      "methods": {
+        "cqt": {
+          "microphone_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 58.0687,
+            "root_wrong_pct": 30.0563,
+            "root_unknown_pct": 11.875,
+            "exact_correct_pct": 7.4937,
+            "exact_wrong_pct": 80.6312,
+            "exact_unknown_pct": 11.875,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 11.585,
+            "played_pitch_class_precision_pct": 71.681,
+            "played_pitch_class_recall_pct": 86.823,
+            "played_pitch_class_f1_pct": 78.529,
+            "played_exact_set_pct": 15.165
+          },
+          "controlled_mix": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 56.6938,
+            "root_wrong_pct": 21.7562,
+            "root_unknown_pct": 21.55,
+            "exact_correct_pct": 4.0562,
+            "exact_wrong_pct": 74.3937,
+            "exact_unknown_pct": 21.55,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 11.585,
+            "played_pitch_class_precision_pct": 72.439,
+            "played_pitch_class_recall_pct": 71.667,
+            "played_pitch_class_f1_pct": 72.051,
+            "played_exact_set_pct": 22.282
+          },
+          "demucs_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 54.0062,
+            "root_wrong_pct": 31.3063,
+            "root_unknown_pct": 14.6875,
+            "exact_correct_pct": 9.6875,
+            "exact_wrong_pct": 75.625,
+            "exact_unknown_pct": 14.6875,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 11.585,
+            "played_pitch_class_precision_pct": 67.717,
+            "played_pitch_class_recall_pct": 78.512,
+            "played_pitch_class_f1_pct": 72.716,
+            "played_exact_set_pct": 15.212
+          }
+        },
+        "fft": {
+          "microphone_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 94.375,
+            "root_wrong_pct": 1.875,
+            "root_unknown_pct": 3.75,
+            "exact_correct_pct": 52.5,
+            "exact_wrong_pct": 43.75,
+            "exact_unknown_pct": 3.75,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 11.585,
+            "played_pitch_class_precision_pct": 93.057,
+            "played_pitch_class_recall_pct": 97.795,
+            "played_pitch_class_f1_pct": 95.367,
+            "played_exact_set_pct": 77.992
+          },
+          "controlled_mix": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 96.25,
+            "root_wrong_pct": 3.75,
+            "root_unknown_pct": 0.0,
+            "exact_correct_pct": 42.5,
+            "exact_wrong_pct": 57.5,
+            "exact_unknown_pct": 0.0,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 11.585,
+            "played_pitch_class_precision_pct": 92.866,
+            "played_pitch_class_recall_pct": 99.442,
+            "played_pitch_class_f1_pct": 96.042,
+            "played_exact_set_pct": 79.769
+          },
+          "demucs_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 16.0,
+            "root_correct_pct": 86.875,
+            "root_wrong_pct": 9.375,
+            "root_unknown_pct": 3.75,
+            "exact_correct_pct": 71.875,
+            "exact_wrong_pct": 24.375,
+            "exact_unknown_pct": 3.75,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 11.585,
+            "played_pitch_class_precision_pct": 93.908,
+            "played_pitch_class_recall_pct": 97.795,
+            "played_pitch_class_f1_pct": 95.812,
+            "played_exact_set_pct": 80.045
+          }
+        }
+      },
+      "event_sha256": {
+        "cqt": {
+          "microphone_guitar": "1c8d220bc7d9ab3f13ef8ee948faa0268f09f54577e2ab317b11685585179136",
+          "controlled_mix": "f08b6d8d67e760a9092a54fa9d241aaba9675c1b5747b56172f9cbf601a90f22",
+          "demucs_guitar": "8fc943bf2906c03af5f6a25e77c98dd558c87c729c5a88456418f72aedd35631"
+        },
+        "fft": {
+          "microphone_guitar": "cb7c84734566f83fbb595f1d3f80dfdbf0695b976fe49ab01f688856c2212ac4",
+          "controlled_mix": "e998b42c4acc6c848f58bc27342447c05c6548996016320fd567fabb480e5517",
+          "demucs_guitar": "47224043a39c3b4d9c0e9d631610ffc5b24a1ee698b502fe83bf198f92cb5742"
+        }
+      }
+    },
+    {
+      "take": "02_BN2-131-B_comp",
+      "seconds": 16.0,
+      "input_wav_sha256": {
+        "microphone_guitar": "2c5edc413e9ab0b863c04da29186f848add417fe33ddef7577e7ad8e7a9bb7a5",
+        "controlled_mix": "8245ba50d9debc7ffc763c3681a3f0fe0ef08d8d7c069bd7112c4eabd4d9e2b5",
+        "demucs_guitar": "f9885ad674da4de365dfcf5541880db4280eac021fb7a54fc171bb5c42ce6ec5"
+      },
+      "methods": {
+        "cqt": {
+          "microphone_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 14.1679,
+            "root_correct_pct": 61.0396,
+            "root_wrong_pct": 30.5292,
+            "root_unknown_pct": 8.4313,
+            "exact_correct_pct": 15.5964,
+            "exact_wrong_pct": 74.8821,
+            "exact_unknown_pct": 9.5215,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 14.05,
+            "played_pitch_class_precision_pct": 73.499,
+            "played_pitch_class_recall_pct": 81.362,
+            "played_pitch_class_f1_pct": 77.231,
+            "played_exact_set_pct": 37.54
+          },
+          "controlled_mix": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 14.1679,
+            "root_correct_pct": 68.9456,
+            "root_wrong_pct": 17.3107,
+            "root_unknown_pct": 13.7438,
+            "exact_correct_pct": 2.8988,
+            "exact_wrong_pct": 84.7565,
+            "exact_unknown_pct": 12.3448,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 14.05,
+            "played_pitch_class_precision_pct": 69.046,
+            "played_pitch_class_recall_pct": 76.088,
+            "played_pitch_class_f1_pct": 72.396,
+            "played_exact_set_pct": 22.827
+          },
+          "demucs_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 14.1679,
+            "root_correct_pct": 62.6236,
+            "root_wrong_pct": 30.8139,
+            "root_unknown_pct": 6.5625,
+            "exact_correct_pct": 16.3023,
+            "exact_wrong_pct": 76.2866,
+            "exact_unknown_pct": 7.4111,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 14.05,
+            "played_pitch_class_precision_pct": 75.264,
+            "played_pitch_class_recall_pct": 80.026,
+            "played_pitch_class_f1_pct": 77.572,
+            "played_exact_set_pct": 32.939
+          }
+        },
+        "fft": {
+          "microphone_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 14.1679,
+            "root_correct_pct": 47.1469,
+            "root_wrong_pct": 7.2281,
+            "root_unknown_pct": 45.625,
+            "exact_correct_pct": 19.0571,
+            "exact_wrong_pct": 30.6304,
+            "exact_unknown_pct": 50.3125,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 14.05,
+            "played_pitch_class_precision_pct": 92.802,
+            "played_pitch_class_recall_pct": 45.347,
+            "played_pitch_class_f1_pct": 60.924,
+            "played_exact_set_pct": 29.678
+          },
+          "controlled_mix": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 14.1679,
+            "root_correct_pct": 45.0811,
+            "root_wrong_pct": 21.1689,
+            "root_unknown_pct": 33.75,
+            "exact_correct_pct": 11.9989,
+            "exact_wrong_pct": 55.3341,
+            "exact_unknown_pct": 32.667,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 14.05,
+            "played_pitch_class_precision_pct": 71.62,
+            "played_pitch_class_recall_pct": 59.004,
+            "played_pitch_class_f1_pct": 64.703,
+            "played_exact_set_pct": 22.222
+          },
+          "demucs_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 14.1679,
+            "root_correct_pct": 44.3989,
+            "root_wrong_pct": 13.7261,
+            "root_unknown_pct": 41.875,
+            "exact_correct_pct": 19.0571,
+            "exact_wrong_pct": 34.8653,
+            "exact_unknown_pct": 46.0776,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 14.05,
+            "played_pitch_class_precision_pct": 85.752,
+            "played_pitch_class_recall_pct": 50.13,
+            "played_pitch_class_f1_pct": 63.272,
+            "played_exact_set_pct": 29.594
+          }
+        }
+      },
+      "event_sha256": {
+        "cqt": {
+          "microphone_guitar": "327b115c82d8f6e85aca2385d8a98ae8429d4fea6a827b55383015b7fbe533a5",
+          "controlled_mix": "eb7686be917dc4b6fd1917d33d35c2a78f36f1a4c42fd91e24738e34da480baf",
+          "demucs_guitar": "de5a7906a76f0fc0c9426270f8273f49568ee696d2e2d5d6af2fdecf835dcb01"
+        },
+        "fft": {
+          "microphone_guitar": "c28672065a2e32d117b4929d22e621facdf61f1081db98f755369e5fc811991e",
+          "controlled_mix": "037f7552f216c6d34e1375492f6c0c5445c75704c439d1a41b40f41642247309",
+          "demucs_guitar": "5e106e2bf76364d140b06e0c04983f77370428b6e3bd21d7c8ad99aadc633d50"
+        }
+      }
+    },
+    {
+      "take": "02_Jazz2-110-Bb_comp",
+      "seconds": 16.0,
+      "input_wav_sha256": {
+        "microphone_guitar": "25a5a93c56674b981bdb54fcdf7a5f7ec5bceb2285de9a7749f55f6e4c58f82b",
+        "controlled_mix": "f9590e09a91489adb2b60d0c02d60305c683a5c3dbd3944c1f2975399a763a48",
+        "demucs_guitar": "a493b75b40209c126778e6e19f8c79382690c687542fc2ccf0e83f793133b5fa"
+      },
+      "methods": {
+        "cqt": {
+          "microphone_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 8.7273,
+            "root_correct_pct": 71.7148,
+            "root_wrong_pct": 18.9102,
+            "root_unknown_pct": 9.375,
+            "exact_correct_pct": 25.1854,
+            "exact_wrong_pct": 62.3,
+            "exact_unknown_pct": 12.5146,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 13.206,
+            "played_pitch_class_precision_pct": 87.204,
+            "played_pitch_class_recall_pct": 86.295,
+            "played_pitch_class_f1_pct": 86.747,
+            "played_exact_set_pct": 39.677
+          },
+          "controlled_mix": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 8.7273,
+            "root_correct_pct": 65.1915,
+            "root_wrong_pct": 21.996,
+            "root_unknown_pct": 12.8125,
+            "exact_correct_pct": 10.874,
+            "exact_wrong_pct": 75.251,
+            "exact_unknown_pct": 13.875,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 13.206,
+            "played_pitch_class_precision_pct": 81.051,
+            "played_pitch_class_recall_pct": 78.721,
+            "played_pitch_class_f1_pct": 79.869,
+            "played_exact_set_pct": 26.42
+          },
+          "demucs_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 8.7273,
+            "root_correct_pct": 67.6034,
+            "root_wrong_pct": 18.3341,
+            "root_unknown_pct": 14.0625,
+            "exact_correct_pct": 13.1656,
+            "exact_wrong_pct": 69.575,
+            "exact_unknown_pct": 17.2594,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 13.206,
+            "played_pitch_class_precision_pct": 86.238,
+            "played_pitch_class_recall_pct": 83.234,
+            "played_pitch_class_f1_pct": 84.709,
+            "played_exact_set_pct": 33.341
+          }
+        },
+        "fft": {
+          "microphone_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 8.7273,
+            "root_correct_pct": 55.6818,
+            "root_wrong_pct": 3.0682,
+            "root_unknown_pct": 41.25,
+            "exact_correct_pct": 6.875,
+            "exact_wrong_pct": 42.5,
+            "exact_unknown_pct": 50.625,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 13.206,
+            "played_pitch_class_precision_pct": 88.636,
+            "played_pitch_class_recall_pct": 58.225,
+            "played_pitch_class_f1_pct": 70.282,
+            "played_exact_set_pct": 33.985
+          },
+          "controlled_mix": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 8.7273,
+            "root_correct_pct": 60.2841,
+            "root_wrong_pct": 9.7159,
+            "root_unknown_pct": 30.0,
+            "exact_correct_pct": 0.0,
+            "exact_wrong_pct": 50.625,
+            "exact_unknown_pct": 49.375,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 13.206,
+            "played_pitch_class_precision_pct": 79.882,
+            "played_pitch_class_recall_pct": 66.946,
+            "played_pitch_class_f1_pct": 72.844,
+            "played_exact_set_pct": 35.964
+          },
+          "demucs_guitar": {
+            "tonal_seconds": 16.0,
+            "supported_seconds": 8.7273,
+            "root_correct_pct": 74.9432,
+            "root_wrong_pct": 2.5568,
+            "root_unknown_pct": 22.5,
+            "exact_correct_pct": 27.5,
+            "exact_wrong_pct": 43.4375,
+            "exact_unknown_pct": 29.0625,
+            "seventh_root_and_degree_correct_pct": null,
+            "polyphonic_seconds": 13.206,
+            "played_pitch_class_precision_pct": 92.987,
+            "played_pitch_class_recall_pct": 79.358,
+            "played_pitch_class_f1_pct": 85.634,
+            "played_exact_set_pct": 55.537
+          }
+        }
+      },
+      "event_sha256": {
+        "cqt": {
+          "microphone_guitar": "eb945468c7adc6db1be86e6f09d578106bed15a3ea82ca953795b33167a6397c",
+          "controlled_mix": "8858cf43344c3c5ce56353b4fda90593c95f6112d3a71852b8ae34208bfd74fe",
+          "demucs_guitar": "19a3b037949fbeb7d9082ff269e6d5e651c22d6b0dd60c1008b8376433cb9351"
+        },
+        "fft": {
+          "microphone_guitar": "0c7a23e31bd849250e4a50f6e7f84ada76e63df9f42162673671cccc89fe2449",
+          "controlled_mix": "20407e8c8434977ba0a2ab615e80b5cc0439132211c1a5381f7647478f3ff7da",
+          "demucs_guitar": "b82efb286542ab93d1af7fa21efec5606128982f1dc61bb90d36d242242fc43d"
+        }
+      }
+    }
+  ],
+  "paired_candidate": {
+    "source_sha256": {
+      "engine.py": "41a5af27f4a3878b02a9d8161b47cb06bed7ad4187142e561cc11a606732499b",
+      "voicing.py": "ed0c45f0edfab9bed48df86f79daab736e1ad67d2e063e1a8511c3f40745425e",
+      "song_chords.py": "5d5a2d08481371abf159648d9be6b420690a14df5c41961776c84cdbb3f7d6b1",
+      "guitar_shapes.py": "b1a987c9d822c9aee38f7ccd7b99fbefe6ae52420d9da6ab326b40347bd919d5"
+    },
+    "takes": [
+      {
+        "take": "00_Jazz1-130-D_comp",
+        "seconds": 16.0,
+        "input_wav_sha256": {
+          "microphone_guitar": "c1f3eb08a14d3f5605d9e53b6c167aa485db77526b4453dad0bab52f7e62c523",
+          "controlled_mix": "8cc736de74d39b15de432ad92ec4815e8176c5c684f3215ce490bdfbf7740cab",
+          "demucs_guitar": "4806b5e513f1d97cada7c25a9b4a56cbd715046d6882d4d6174553f399348427"
+        },
+        "methods": {
+          "cqt": {
+            "microphone_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 53.5399,
+              "root_wrong_pct": 28.1851,
+              "root_unknown_pct": 18.275,
+              "exact_correct_pct": 5.9375,
+              "exact_wrong_pct": 75.7875,
+              "exact_unknown_pct": 18.275,
+              "seventh_evaluated_seconds": 14.7692,
+              "seventh_root_and_degree_correct_pct": 11.1719,
+              "polyphonic_seconds": 14.496,
+              "played_pitch_class_precision_pct": 72.094,
+              "played_pitch_class_recall_pct": 66.039,
+              "played_pitch_class_f1_pct": 68.934,
+              "played_exact_set_pct": 12.688
+            },
+            "controlled_mix": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 50.8466,
+              "root_wrong_pct": 26.0471,
+              "root_unknown_pct": 23.1062,
+              "exact_correct_pct": 1.25,
+              "exact_wrong_pct": 75.6438,
+              "exact_unknown_pct": 23.1062,
+              "seventh_evaluated_seconds": 14.7692,
+              "seventh_root_and_degree_correct_pct": 17.7266,
+              "polyphonic_seconds": 14.496,
+              "played_pitch_class_precision_pct": 66.75,
+              "played_pitch_class_recall_pct": 61.408,
+              "played_pitch_class_f1_pct": 63.967,
+              "played_exact_set_pct": 5.513
+            },
+            "demucs_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 48.5337,
+              "root_wrong_pct": 24.7601,
+              "root_unknown_pct": 26.7062,
+              "exact_correct_pct": 5.9375,
+              "exact_wrong_pct": 67.3563,
+              "exact_unknown_pct": 26.7062,
+              "seventh_evaluated_seconds": 14.7692,
+              "seventh_root_and_degree_correct_pct": 9.4792,
+              "polyphonic_seconds": 14.496,
+              "played_pitch_class_precision_pct": 77.408,
+              "played_pitch_class_recall_pct": 62.451,
+              "played_pitch_class_f1_pct": 69.129,
+              "played_exact_set_pct": 16.955
+            }
+          },
+          "fft": {
+            "microphone_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 56.9712,
+              "root_wrong_pct": 19.9038,
+              "root_unknown_pct": 23.125,
+              "exact_correct_pct": 11.25,
+              "exact_wrong_pct": 65.625,
+              "exact_unknown_pct": 23.125,
+              "seventh_evaluated_seconds": 14.7692,
+              "seventh_root_and_degree_correct_pct": 28.4375,
+              "polyphonic_seconds": 14.496,
+              "played_pitch_class_precision_pct": 77.095,
+              "played_pitch_class_recall_pct": 66.653,
+              "played_pitch_class_f1_pct": 71.495,
+              "played_exact_set_pct": 11.312
+            },
+            "controlled_mix": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 60.7212,
+              "root_wrong_pct": 9.9038,
+              "root_unknown_pct": 29.375,
+              "exact_correct_pct": 0.0,
+              "exact_wrong_pct": 70.625,
+              "exact_unknown_pct": 29.375,
+              "seventh_evaluated_seconds": 14.7692,
+              "seventh_root_and_degree_correct_pct": 16.25,
+              "polyphonic_seconds": 14.496,
+              "played_pitch_class_precision_pct": 66.759,
+              "played_pitch_class_recall_pct": 57.709,
+              "played_pitch_class_f1_pct": 61.905,
+              "played_exact_set_pct": 0.0
+            },
+            "demucs_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 53.2212,
+              "root_wrong_pct": 18.0288,
+              "root_unknown_pct": 28.75,
+              "exact_correct_pct": 11.25,
+              "exact_wrong_pct": 60.0,
+              "exact_unknown_pct": 28.75,
+              "seventh_evaluated_seconds": 14.7692,
+              "seventh_root_and_degree_correct_pct": 20.3125,
+              "polyphonic_seconds": 14.496,
+              "played_pitch_class_precision_pct": 74.912,
+              "played_pitch_class_recall_pct": 61.012,
+              "played_pitch_class_f1_pct": 67.251,
+              "played_exact_set_pct": 11.327
+            }
+          }
+        },
+        "event_sha256": {
+          "cqt": {
+            "microphone_guitar": "9bec45d7351210ea852c3d9757774fdb5cef3ff38b30f807d04f2479a47d5234",
+            "controlled_mix": "73e893d1f630a954492f6582c71e8141e69a1993577b3228520f3a670aa5119f",
+            "demucs_guitar": "e12e1ca1136f0bc9d82f74aa1e74813f036a1e46f7edaaaafdbd1093b1446b2c"
+          },
+          "fft": {
+            "microphone_guitar": "390dd25cf344f67d5bb04a92d2bd9b8638de92eb37eef456272359ff37c28802",
+            "controlled_mix": "c27497eb45b9adfdc6b8577c06f67c0d4dc5a27a67149795638f6232945dbc7c",
+            "demucs_guitar": "c77346404a06972953c916c4b6e3b4c4927fbad12c205c221154a46badf387e6"
+          }
+        }
+      },
+      {
+        "take": "00_Rock1-90-C#_comp",
+        "seconds": 16.0,
+        "input_wav_sha256": {
+          "microphone_guitar": "0b4603b8cb848d5074f2e24fd61bb5aab91f5e35b7deda224caed11026e07290",
+          "controlled_mix": "7b6648cc1b0a9cb18e7f535aff60536c940739bc9e31a2a3748d9ac5b0982350",
+          "demucs_guitar": "099283e3b95ef9f8a907f8e5242676cb420ab134d8a25c862755921520c5c160"
+        },
+        "methods": {
+          "cqt": {
+            "microphone_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 82.3271,
+              "root_wrong_pct": 11.8479,
+              "root_unknown_pct": 5.825,
+              "exact_correct_pct": 16.8896,
+              "exact_wrong_pct": 77.2854,
+              "exact_unknown_pct": 5.825,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 15.787,
+              "played_pitch_class_precision_pct": 72.958,
+              "played_pitch_class_recall_pct": 88.878,
+              "played_pitch_class_f1_pct": 80.135,
+              "played_exact_set_pct": 29.035
+            },
+            "controlled_mix": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 81.7021,
+              "root_wrong_pct": 11.2229,
+              "root_unknown_pct": 7.075,
+              "exact_correct_pct": 25.6333,
+              "exact_wrong_pct": 67.2917,
+              "exact_unknown_pct": 7.075,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 15.787,
+              "played_pitch_class_precision_pct": 76.309,
+              "played_pitch_class_recall_pct": 86.791,
+              "played_pitch_class_f1_pct": 81.213,
+              "played_exact_set_pct": 31.892
+            },
+            "demucs_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 80.4521,
+              "root_wrong_pct": 14.3479,
+              "root_unknown_pct": 5.2,
+              "exact_correct_pct": 4.375,
+              "exact_wrong_pct": 90.425,
+              "exact_unknown_pct": 5.2,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 15.787,
+              "played_pitch_class_precision_pct": 70.737,
+              "played_pitch_class_recall_pct": 88.6,
+              "played_pitch_class_f1_pct": 78.667,
+              "played_exact_set_pct": 20.065
+            }
+          },
+          "fft": {
+            "microphone_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 79.5833,
+              "root_wrong_pct": 1.0417,
+              "root_unknown_pct": 19.375,
+              "exact_correct_pct": 7.5,
+              "exact_wrong_pct": 73.125,
+              "exact_unknown_pct": 19.375,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 15.787,
+              "played_pitch_class_precision_pct": 82.303,
+              "played_pitch_class_recall_pct": 77.336,
+              "played_pitch_class_f1_pct": 79.742,
+              "played_exact_set_pct": 44.048
+            },
+            "controlled_mix": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 77.7083,
+              "root_wrong_pct": 12.9167,
+              "root_unknown_pct": 9.375,
+              "exact_correct_pct": 13.9583,
+              "exact_wrong_pct": 76.6667,
+              "exact_unknown_pct": 9.375,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 15.787,
+              "played_pitch_class_precision_pct": 74.116,
+              "played_pitch_class_recall_pct": 85.664,
+              "played_pitch_class_f1_pct": 79.473,
+              "played_exact_set_pct": 26.372
+            },
+            "demucs_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 79.5833,
+              "root_wrong_pct": 1.0417,
+              "root_unknown_pct": 19.375,
+              "exact_correct_pct": 7.5,
+              "exact_wrong_pct": 73.125,
+              "exact_unknown_pct": 19.375,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 15.787,
+              "played_pitch_class_precision_pct": 82.303,
+              "played_pitch_class_recall_pct": 77.336,
+              "played_pitch_class_f1_pct": 79.742,
+              "played_exact_set_pct": 44.048
+            }
+          }
+        },
+        "event_sha256": {
+          "cqt": {
+            "microphone_guitar": "1ea7b47f0ce7cfbe910d7453f054a03404323a16f9c2f2d03ab21f7c9b0a6dc0",
+            "controlled_mix": "b4325a75380f55fd64aadb15d241067eb9fa8a63c1cea35b6f8c3d777a7abba1",
+            "demucs_guitar": "fe95765844594e7697f7c8f7650710cc45560214992ffaeba26a01028d36b3b8"
+          },
+          "fft": {
+            "microphone_guitar": "eb5e6a110f056346ccdd978bf38c57cb93a3362d680c433215dac6068071c299",
+            "controlled_mix": "022f6317f8270ca62a71e915d51df802c6258af88ae3bf9d8fe8c8cb376db7c7",
+            "demucs_guitar": "9ff6eab90ee5fd53ac608130b166b37f13abb59be4a6a8430717ea438de3d555"
+          }
+        }
+      },
+      {
+        "take": "01_Funk1-97-C_comp",
+        "seconds": 16.0,
+        "input_wav_sha256": {
+          "microphone_guitar": "d88a9118756e721313914b8c160a1a19472fb7fc4653e479f59547fc9b69cd99",
+          "controlled_mix": "8598c8a879e2c845eaa379531e8115383cd7e8afe0ce22c48a439133c30bca89",
+          "demucs_guitar": "37c4111529c56c3b220837557036656d809089f364d731e8232b5509129b579c"
+        },
+        "methods": {
+          "cqt": {
+            "microphone_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 10.7744,
+              "root_wrong_pct": 36.7006,
+              "root_unknown_pct": 52.525,
+              "exact_correct_pct": 1.25,
+              "exact_wrong_pct": 46.225,
+              "exact_unknown_pct": 52.525,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 6.904,
+              "played_pitch_class_precision_pct": 61.6,
+              "played_pitch_class_recall_pct": 54.537,
+              "played_pitch_class_f1_pct": 57.854,
+              "played_exact_set_pct": 1.514
+            },
+            "controlled_mix": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 20.15,
+              "root_wrong_pct": 31.4375,
+              "root_unknown_pct": 48.4125,
+              "exact_correct_pct": 0.0,
+              "exact_wrong_pct": 51.5875,
+              "exact_unknown_pct": 48.4125,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 6.904,
+              "played_pitch_class_precision_pct": 51.661,
+              "played_pitch_class_recall_pct": 53.101,
+              "played_pitch_class_f1_pct": 52.371,
+              "played_exact_set_pct": 0.0
+            },
+            "demucs_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 12.8062,
+              "root_wrong_pct": 27.175,
+              "root_unknown_pct": 60.0187,
+              "exact_correct_pct": 0.0,
+              "exact_wrong_pct": 39.9812,
+              "exact_unknown_pct": 60.0187,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 6.904,
+              "played_pitch_class_precision_pct": 62.004,
+              "played_pitch_class_recall_pct": 50.229,
+              "played_pitch_class_f1_pct": 55.499,
+              "played_exact_set_pct": 0.0
+            }
+          },
+          "fft": {
+            "microphone_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 33.75,
+              "root_wrong_pct": 22.5,
+              "root_unknown_pct": 43.75,
+              "exact_correct_pct": 7.5,
+              "exact_wrong_pct": 48.75,
+              "exact_unknown_pct": 43.75,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 6.904,
+              "played_pitch_class_precision_pct": 79.4,
+              "played_pitch_class_recall_pct": 58.563,
+              "played_pitch_class_f1_pct": 67.408,
+              "played_exact_set_pct": 19.817
+            },
+            "controlled_mix": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 76.8557,
+              "root_wrong_pct": 0.0193,
+              "root_unknown_pct": 23.125,
+              "exact_correct_pct": 0.0,
+              "exact_wrong_pct": 76.875,
+              "exact_unknown_pct": 23.125,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 6.904,
+              "played_pitch_class_precision_pct": 69.309,
+              "played_pitch_class_recall_pct": 78.237,
+              "played_pitch_class_f1_pct": 73.503,
+              "played_exact_set_pct": 0.0
+            },
+            "demucs_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 26.25,
+              "root_wrong_pct": 30.0,
+              "root_unknown_pct": 43.75,
+              "exact_correct_pct": 7.5,
+              "exact_wrong_pct": 48.75,
+              "exact_unknown_pct": 43.75,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 6.904,
+              "played_pitch_class_precision_pct": 77.974,
+              "played_pitch_class_recall_pct": 55.913,
+              "played_pitch_class_f1_pct": 65.126,
+              "played_exact_set_pct": 15.937
+            }
+          }
+        },
+        "event_sha256": {
+          "cqt": {
+            "microphone_guitar": "6ceb7a59f51391d5985d33e0d13804b576085defebaa2a784e29867eba5b8cd9",
+            "controlled_mix": "e696be35432948b456faaf7cda9eefece2aef9668cb1040598fbbed0e53220c3",
+            "demucs_guitar": "419ce604026265c1b338ff68e60abae4360d964ba6a5ad08a8cf7237c37e7510"
+          },
+          "fft": {
+            "microphone_guitar": "d609efea5f675b37342e00680aeb74d403a8bb7c11492d1e6b74e5daefcefa8b",
+            "controlled_mix": "648272e50fdd55087e681ba2dcde9456f0e9f27daab303cfba3aeb6e20ad80d1",
+            "demucs_guitar": "ec13039f8275b5ebe6d4eada6fb756b6cadc308b365aebbfbc47ce61c7e0359b"
+          }
+        }
+      },
+      {
+        "take": "01_SS1-100-C#_comp",
+        "seconds": 16.0,
+        "input_wav_sha256": {
+          "microphone_guitar": "932616dc3f131bad371cf0f7d983fed1527fe4e78e0d5e1b11514418d9feca32",
+          "controlled_mix": "e0ce287f33bcc67803a7173e64854c452295746a42d1a6930e242ca8f9d1033d",
+          "demucs_guitar": "fc553a817438287dd5dce6008cee76db5c6f80c08d3f665e5b282bf12dbfbd9c"
+        },
+        "methods": {
+          "cqt": {
+            "microphone_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 58.0687,
+              "root_wrong_pct": 30.0563,
+              "root_unknown_pct": 11.875,
+              "exact_correct_pct": 7.4937,
+              "exact_wrong_pct": 80.6312,
+              "exact_unknown_pct": 11.875,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 11.585,
+              "played_pitch_class_precision_pct": 71.681,
+              "played_pitch_class_recall_pct": 86.823,
+              "played_pitch_class_f1_pct": 78.529,
+              "played_exact_set_pct": 15.165
+            },
+            "controlled_mix": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 56.6938,
+              "root_wrong_pct": 21.7562,
+              "root_unknown_pct": 21.55,
+              "exact_correct_pct": 4.0562,
+              "exact_wrong_pct": 74.3937,
+              "exact_unknown_pct": 21.55,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 11.585,
+              "played_pitch_class_precision_pct": 72.439,
+              "played_pitch_class_recall_pct": 71.667,
+              "played_pitch_class_f1_pct": 72.051,
+              "played_exact_set_pct": 22.282
+            },
+            "demucs_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 54.0062,
+              "root_wrong_pct": 31.3063,
+              "root_unknown_pct": 14.6875,
+              "exact_correct_pct": 9.6875,
+              "exact_wrong_pct": 75.625,
+              "exact_unknown_pct": 14.6875,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 11.585,
+              "played_pitch_class_precision_pct": 67.717,
+              "played_pitch_class_recall_pct": 78.512,
+              "played_pitch_class_f1_pct": 72.716,
+              "played_exact_set_pct": 15.212
+            }
+          },
+          "fft": {
+            "microphone_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 96.25,
+              "root_wrong_pct": 3.75,
+              "root_unknown_pct": 0.0,
+              "exact_correct_pct": 46.875,
+              "exact_wrong_pct": 53.125,
+              "exact_unknown_pct": 0.0,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 11.585,
+              "played_pitch_class_precision_pct": 92.083,
+              "played_pitch_class_recall_pct": 99.442,
+              "played_pitch_class_f1_pct": 95.621,
+              "played_exact_set_pct": 77.992
+            },
+            "controlled_mix": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 92.5,
+              "root_wrong_pct": 3.75,
+              "root_unknown_pct": 3.75,
+              "exact_correct_pct": 22.5,
+              "exact_wrong_pct": 73.75,
+              "exact_unknown_pct": 3.75,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 11.585,
+              "played_pitch_class_precision_pct": 82.383,
+              "played_pitch_class_recall_pct": 95.807,
+              "played_pitch_class_f1_pct": 88.589,
+              "played_exact_set_pct": 47.595
+            },
+            "demucs_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 94.375,
+              "root_wrong_pct": 1.875,
+              "root_unknown_pct": 3.75,
+              "exact_correct_pct": 79.375,
+              "exact_wrong_pct": 16.875,
+              "exact_unknown_pct": 3.75,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 11.585,
+              "played_pitch_class_precision_pct": 96.311,
+              "played_pitch_class_recall_pct": 97.795,
+              "played_pitch_class_f1_pct": 97.047,
+              "played_exact_set_pct": 87.1
+            }
+          }
+        },
+        "event_sha256": {
+          "cqt": {
+            "microphone_guitar": "1c8d220bc7d9ab3f13ef8ee948faa0268f09f54577e2ab317b11685585179136",
+            "controlled_mix": "f08b6d8d67e760a9092a54fa9d241aaba9675c1b5747b56172f9cbf601a90f22",
+            "demucs_guitar": "8fc943bf2906c03af5f6a25e77c98dd558c87c729c5a88456418f72aedd35631"
+          },
+          "fft": {
+            "microphone_guitar": "ea2bc526c03506ca3fccc52ae77437e682a6cbc6caf8082d38fab34f79afd75d",
+            "controlled_mix": "0c98fa9342c10be8fed5cc4b32aea9a510eab0b147a2f87df8a040c6e5a97c9f",
+            "demucs_guitar": "1775b254980db3b89805a34b574d4b165c7f328113893e8aa914418445917b5b"
+          }
+        }
+      },
+      {
+        "take": "02_BN2-131-B_comp",
+        "seconds": 16.0,
+        "input_wav_sha256": {
+          "microphone_guitar": "2c5edc413e9ab0b863c04da29186f848add417fe33ddef7577e7ad8e7a9bb7a5",
+          "controlled_mix": "8245ba50d9debc7ffc763c3681a3f0fe0ef08d8d7c069bd7112c4eabd4d9e2b5",
+          "demucs_guitar": "f9885ad674da4de365dfcf5541880db4280eac021fb7a54fc171bb5c42ce6ec5"
+        },
+        "methods": {
+          "cqt": {
+            "microphone_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 14.1679,
+              "root_correct_pct": 61.0396,
+              "root_wrong_pct": 30.5292,
+              "root_unknown_pct": 8.4313,
+              "exact_correct_pct": 15.5964,
+              "exact_wrong_pct": 74.8821,
+              "exact_unknown_pct": 9.5215,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 14.05,
+              "played_pitch_class_precision_pct": 73.499,
+              "played_pitch_class_recall_pct": 81.362,
+              "played_pitch_class_f1_pct": 77.231,
+              "played_exact_set_pct": 37.54
+            },
+            "controlled_mix": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 14.1679,
+              "root_correct_pct": 68.9456,
+              "root_wrong_pct": 17.3107,
+              "root_unknown_pct": 13.7438,
+              "exact_correct_pct": 2.8988,
+              "exact_wrong_pct": 84.7565,
+              "exact_unknown_pct": 12.3448,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 14.05,
+              "played_pitch_class_precision_pct": 69.046,
+              "played_pitch_class_recall_pct": 76.088,
+              "played_pitch_class_f1_pct": 72.396,
+              "played_exact_set_pct": 22.827
+            },
+            "demucs_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 14.1679,
+              "root_correct_pct": 62.6236,
+              "root_wrong_pct": 30.8139,
+              "root_unknown_pct": 6.5625,
+              "exact_correct_pct": 16.3023,
+              "exact_wrong_pct": 76.2866,
+              "exact_unknown_pct": 7.4111,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 14.05,
+              "played_pitch_class_precision_pct": 75.264,
+              "played_pitch_class_recall_pct": 80.026,
+              "played_pitch_class_f1_pct": 77.572,
+              "played_exact_set_pct": 32.939
+            }
+          },
+          "fft": {
+            "microphone_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 14.1679,
+              "root_correct_pct": 62.1469,
+              "root_wrong_pct": 14.7281,
+              "root_unknown_pct": 23.125,
+              "exact_correct_pct": 27.5269,
+              "exact_wrong_pct": 47.57,
+              "exact_unknown_pct": 24.903,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 14.05,
+              "played_pitch_class_precision_pct": 90.686,
+              "played_pitch_class_recall_pct": 63.933,
+              "played_pitch_class_f1_pct": 74.995,
+              "played_exact_set_pct": 39.088
+            },
+            "controlled_mix": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 14.1679,
+              "root_correct_pct": 62.6288,
+              "root_wrong_pct": 7.3712,
+              "root_unknown_pct": 30.0,
+              "exact_correct_pct": 18.3513,
+              "exact_wrong_pct": 57.4515,
+              "exact_unknown_pct": 24.1972,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 14.05,
+              "played_pitch_class_precision_pct": 68.837,
+              "played_pitch_class_recall_pct": 65.0,
+              "played_pitch_class_f1_pct": 66.863,
+              "played_exact_set_pct": 17.27
+            },
+            "demucs_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 14.1679,
+              "root_correct_pct": 65.2958,
+              "root_wrong_pct": 11.5792,
+              "root_unknown_pct": 23.125,
+              "exact_correct_pct": 27.5269,
+              "exact_wrong_pct": 47.57,
+              "exact_unknown_pct": 24.903,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 14.05,
+              "played_pitch_class_precision_pct": 88.362,
+              "played_pitch_class_recall_pct": 64.012,
+              "played_pitch_class_f1_pct": 74.242,
+              "played_exact_set_pct": 42.847
+            }
+          }
+        },
+        "event_sha256": {
+          "cqt": {
+            "microphone_guitar": "327b115c82d8f6e85aca2385d8a98ae8429d4fea6a827b55383015b7fbe533a5",
+            "controlled_mix": "eb7686be917dc4b6fd1917d33d35c2a78f36f1a4c42fd91e24738e34da480baf",
+            "demucs_guitar": "de5a7906a76f0fc0c9426270f8273f49568ee696d2e2d5d6af2fdecf835dcb01"
+          },
+          "fft": {
+            "microphone_guitar": "0998497e9f40f4331edb9c2fba80b3bb97517a9b8ca7c6a97ad6ae77ca8a52d2",
+            "controlled_mix": "b169b22a4e58872b6d8d9cf5b5a5325c89e1c727029e0f33977738be208391bc",
+            "demucs_guitar": "ed033e6d8786e06b17a5421ae4fa7f8e1793f3087d6a0417f97fa9ab2f8ee383"
+          }
+        }
+      },
+      {
+        "take": "02_Jazz2-110-Bb_comp",
+        "seconds": 16.0,
+        "input_wav_sha256": {
+          "microphone_guitar": "25a5a93c56674b981bdb54fcdf7a5f7ec5bceb2285de9a7749f55f6e4c58f82b",
+          "controlled_mix": "f9590e09a91489adb2b60d0c02d60305c683a5c3dbd3944c1f2975399a763a48",
+          "demucs_guitar": "a493b75b40209c126778e6e19f8c79382690c687542fc2ccf0e83f793133b5fa"
+        },
+        "methods": {
+          "cqt": {
+            "microphone_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 8.7273,
+              "root_correct_pct": 71.7148,
+              "root_wrong_pct": 18.9102,
+              "root_unknown_pct": 9.375,
+              "exact_correct_pct": 25.1854,
+              "exact_wrong_pct": 62.3,
+              "exact_unknown_pct": 12.5146,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 13.206,
+              "played_pitch_class_precision_pct": 87.204,
+              "played_pitch_class_recall_pct": 86.295,
+              "played_pitch_class_f1_pct": 86.747,
+              "played_exact_set_pct": 39.677
+            },
+            "controlled_mix": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 8.7273,
+              "root_correct_pct": 65.1915,
+              "root_wrong_pct": 21.996,
+              "root_unknown_pct": 12.8125,
+              "exact_correct_pct": 10.874,
+              "exact_wrong_pct": 75.251,
+              "exact_unknown_pct": 13.875,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 13.206,
+              "played_pitch_class_precision_pct": 81.051,
+              "played_pitch_class_recall_pct": 78.721,
+              "played_pitch_class_f1_pct": 79.869,
+              "played_exact_set_pct": 26.42
+            },
+            "demucs_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 8.7273,
+              "root_correct_pct": 67.6034,
+              "root_wrong_pct": 18.3341,
+              "root_unknown_pct": 14.0625,
+              "exact_correct_pct": 13.1656,
+              "exact_wrong_pct": 69.575,
+              "exact_unknown_pct": 17.2594,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 13.206,
+              "played_pitch_class_precision_pct": 86.238,
+              "played_pitch_class_recall_pct": 83.234,
+              "played_pitch_class_f1_pct": 84.709,
+              "played_exact_set_pct": 33.341
+            }
+          },
+          "fft": {
+            "microphone_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 8.7273,
+              "root_correct_pct": 78.1818,
+              "root_wrong_pct": 3.0682,
+              "root_unknown_pct": 18.75,
+              "exact_correct_pct": 27.5,
+              "exact_wrong_pct": 55.3125,
+              "exact_unknown_pct": 17.1875,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 13.206,
+              "played_pitch_class_precision_pct": 92.922,
+              "played_pitch_class_recall_pct": 80.658,
+              "played_pitch_class_f1_pct": 86.357,
+              "played_exact_set_pct": 54.501
+            },
+            "controlled_mix": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 8.7273,
+              "root_correct_pct": 69.4886,
+              "root_wrong_pct": 4.2614,
+              "root_unknown_pct": 26.25,
+              "exact_correct_pct": 0.0,
+              "exact_wrong_pct": 57.5,
+              "exact_unknown_pct": 42.5,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 13.206,
+              "played_pitch_class_precision_pct": 74.885,
+              "played_pitch_class_recall_pct": 74.167,
+              "played_pitch_class_f1_pct": 74.524,
+              "played_exact_set_pct": 18.764
+            },
+            "demucs_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 8.7273,
+              "root_correct_pct": 78.1818,
+              "root_wrong_pct": 3.0682,
+              "root_unknown_pct": 18.75,
+              "exact_correct_pct": 34.375,
+              "exact_wrong_pct": 41.5625,
+              "exact_unknown_pct": 24.0625,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 13.206,
+              "played_pitch_class_precision_pct": 95.861,
+              "played_pitch_class_recall_pct": 82.729,
+              "played_pitch_class_f1_pct": 88.812,
+              "played_exact_set_pct": 61.834
+            }
+          }
+        },
+        "event_sha256": {
+          "cqt": {
+            "microphone_guitar": "eb945468c7adc6db1be86e6f09d578106bed15a3ea82ca953795b33167a6397c",
+            "controlled_mix": "8858cf43344c3c5ce56353b4fda90593c95f6112d3a71852b8ae34208bfd74fe",
+            "demucs_guitar": "19a3b037949fbeb7d9082ff269e6d5e651c22d6b0dd60c1008b8376433cb9351"
+          },
+          "fft": {
+            "microphone_guitar": "1404f760b9001d5206ab439835984b2c612cc89bcb3b98a82bbf7cd3b9be75aa",
+            "controlled_mix": "c7a380fc2f49bf07f42e9e6613d61bc950cc330963191cc55798faa510efabe7",
+            "demucs_guitar": "401d0f54f6dc95302d63f5729a01548f5b13400959d611f8ae1efb9bdaf9b97a"
+          }
+        }
+      }
+    ],
+    "aggregate": {
+      "cqt": {
+        "microphone_guitar": {
+          "tonal_seconds": 96.0,
+          "supported_seconds": 86.8952,
+          "root_correct_pct": 56.2441,
+          "root_wrong_pct": 26.0382,
+          "root_unknown_pct": 17.7177,
+          "exact_correct_pct": 10.8856,
+          "exact_wrong_pct": 70.0096,
+          "exact_unknown_pct": 19.1048,
+          "seventh_evaluated_seconds": 14.7692,
+          "seventh_root_and_degree_correct_pct": 11.1719,
+          "polyphonic_seconds": 76.029,
+          "played_pitch_class_precision_pct": 74.169,
+          "played_pitch_class_recall_pct": 78.861,
+          "played_pitch_class_f1_pct": 76.443,
+          "played_exact_set_pct": 24.726
+        },
+        "controlled_mix": {
+          "tonal_seconds": 96.0,
+          "supported_seconds": 86.8952,
+          "root_correct_pct": 57.2549,
+          "root_wrong_pct": 21.6284,
+          "root_unknown_pct": 21.1167,
+          "exact_correct_pct": 7.2617,
+          "exact_wrong_pct": 70.8926,
+          "exact_unknown_pct": 21.8457,
+          "seventh_evaluated_seconds": 14.7692,
+          "seventh_root_and_degree_correct_pct": 17.7266,
+          "polyphonic_seconds": 76.029,
+          "played_pitch_class_precision_pct": 71.212,
+          "played_pitch_class_recall_pct": 72.815,
+          "played_pitch_class_f1_pct": 72.005,
+          "played_exact_set_pct": 19.876
+        },
+        "demucs_guitar": {
+          "tonal_seconds": 96.0,
+          "supported_seconds": 86.8952,
+          "root_correct_pct": 54.3375,
+          "root_wrong_pct": 24.4562,
+          "root_unknown_pct": 21.2063,
+          "exact_correct_pct": 7.6629,
+          "exact_wrong_pct": 69.7648,
+          "exact_unknown_pct": 22.5723,
+          "seventh_evaluated_seconds": 14.7692,
+          "seventh_root_and_degree_correct_pct": 9.4792,
+          "polyphonic_seconds": 76.029,
+          "played_pitch_class_precision_pct": 74.134,
+          "played_pitch_class_recall_pct": 75.632,
+          "played_pitch_class_f1_pct": 74.875,
+          "played_exact_set_pct": 21.596
+        }
+      },
+      "fft": {
+        "microphone_guitar": {
+          "tonal_seconds": 96.0,
+          "supported_seconds": 86.8952,
+          "root_correct_pct": 67.8139,
+          "root_wrong_pct": 10.832,
+          "root_unknown_pct": 21.3542,
+          "exact_correct_pct": 20.7146,
+          "exact_wrong_pct": 57.6176,
+          "exact_unknown_pct": 21.6678,
+          "seventh_evaluated_seconds": 14.7692,
+          "seventh_root_and_degree_correct_pct": 28.4375,
+          "polyphonic_seconds": 76.029,
+          "played_pitch_class_precision_pct": 85.707,
+          "played_pitch_class_recall_pct": 75.061,
+          "played_pitch_class_f1_pct": 80.031,
+          "played_exact_set_pct": 41.678
+        },
+        "controlled_mix": {
+          "tonal_seconds": 96.0,
+          "supported_seconds": 86.8952,
+          "root_correct_pct": 73.3171,
+          "root_wrong_pct": 6.3704,
+          "root_unknown_pct": 20.3125,
+          "exact_correct_pct": 9.7052,
+          "exact_wrong_pct": 69.9976,
+          "exact_unknown_pct": 20.2972,
+          "seventh_evaluated_seconds": 14.7692,
+          "seventh_root_and_degree_correct_pct": 16.25,
+          "polyphonic_seconds": 76.029,
+          "played_pitch_class_precision_pct": 73.027,
+          "played_pitch_class_recall_pct": 74.935,
+          "played_pitch_class_f1_pct": 73.969,
+          "played_exact_set_pct": 19.179
+        },
+        "demucs_guitar": {
+          "tonal_seconds": 96.0,
+          "supported_seconds": 86.8952,
+          "root_correct_pct": 66.1512,
+          "root_wrong_pct": 10.9321,
+          "root_unknown_pct": 22.9167,
+          "exact_correct_pct": 27.3893,
+          "exact_wrong_pct": 48.5262,
+          "exact_unknown_pct": 24.0845,
+          "seventh_evaluated_seconds": 14.7692,
+          "seventh_root_and_degree_correct_pct": 20.3125,
+          "polyphonic_seconds": 76.029,
+          "played_pitch_class_precision_pct": 86.156,
+          "played_pitch_class_recall_pct": 73.704,
+          "played_pitch_class_f1_pct": 79.445,
+          "played_exact_set_pct": 44.684
+        }
+      }
+    },
+    "version": "0.1.16",
+    "same_wav_hashes_verified": true
+  },
+  "direct_mixer_fft": {
+    "source_sha256": {
+      "engine.py": "41a5af27f4a3878b02a9d8161b47cb06bed7ad4187142e561cc11a606732499b",
+      "voicing.py": "ed0c45f0edfab9bed48df86f79daab736e1ad67d2e063e1a8511c3f40745425e",
+      "song_chords.py": "5d5a2d08481371abf159648d9be6b420690a14df5c41961776c84cdbb3f7d6b1",
+      "guitar_shapes.py": "b1a987c9d822c9aee38f7ccd7b99fbefe6ae52420d9da6ab326b40347bd919d5",
+      "stem_mixer.py": "1af2f0ca43d3d1a2e99df0f69f96861e44c4c82167986d9a4c73d9fcc8ec20a3"
+    },
+    "takes": [
+      {
+        "take": "00_Jazz1-130-D_comp",
+        "seconds": 16.0,
+        "input_wav_sha256": {
+          "demucs_guitar": "4806b5e513f1d97cada7c25a9b4a56cbd715046d6882d4d6174553f399348427"
+        },
+        "methods": {
+          "fft": {
+            "demucs_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 53.2212,
+              "root_wrong_pct": 18.0288,
+              "root_unknown_pct": 28.75,
+              "exact_correct_pct": 11.25,
+              "exact_wrong_pct": 60.0,
+              "exact_unknown_pct": 28.75,
+              "seventh_evaluated_seconds": 14.7692,
+              "seventh_root_and_degree_correct_pct": 20.3125,
+              "polyphonic_seconds": 14.496,
+              "played_pitch_class_precision_pct": 74.912,
+              "played_pitch_class_recall_pct": 61.012,
+              "played_pitch_class_f1_pct": 67.251,
+              "played_exact_set_pct": 11.327
+            }
+          }
+        },
+        "event_sha256": {
+          "fft": {
+            "demucs_guitar": "c77346404a06972953c916c4b6e3b4c4927fbad12c205c221154a46badf387e6"
+          }
+        }
+      },
+      {
+        "take": "00_Rock1-90-C#_comp",
+        "seconds": 16.0,
+        "input_wav_sha256": {
+          "demucs_guitar": "099283e3b95ef9f8a907f8e5242676cb420ab134d8a25c862755921520c5c160"
+        },
+        "methods": {
+          "fft": {
+            "demucs_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 79.5833,
+              "root_wrong_pct": 1.0417,
+              "root_unknown_pct": 19.375,
+              "exact_correct_pct": 7.5,
+              "exact_wrong_pct": 73.125,
+              "exact_unknown_pct": 19.375,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 15.787,
+              "played_pitch_class_precision_pct": 82.303,
+              "played_pitch_class_recall_pct": 77.336,
+              "played_pitch_class_f1_pct": 79.742,
+              "played_exact_set_pct": 44.048
+            }
+          }
+        },
+        "event_sha256": {
+          "fft": {
+            "demucs_guitar": "9ff6eab90ee5fd53ac608130b166b37f13abb59be4a6a8430717ea438de3d555"
+          }
+        }
+      },
+      {
+        "take": "01_Funk1-97-C_comp",
+        "seconds": 16.0,
+        "input_wav_sha256": {
+          "demucs_guitar": "37c4111529c56c3b220837557036656d809089f364d731e8232b5509129b579c"
+        },
+        "methods": {
+          "fft": {
+            "demucs_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 26.25,
+              "root_wrong_pct": 30.0,
+              "root_unknown_pct": 43.75,
+              "exact_correct_pct": 7.5,
+              "exact_wrong_pct": 48.75,
+              "exact_unknown_pct": 43.75,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 6.904,
+              "played_pitch_class_precision_pct": 77.974,
+              "played_pitch_class_recall_pct": 55.913,
+              "played_pitch_class_f1_pct": 65.126,
+              "played_exact_set_pct": 15.937
+            }
+          }
+        },
+        "event_sha256": {
+          "fft": {
+            "demucs_guitar": "ec13039f8275b5ebe6d4eada6fb756b6cadc308b365aebbfbc47ce61c7e0359b"
+          }
+        }
+      },
+      {
+        "take": "01_SS1-100-C#_comp",
+        "seconds": 16.0,
+        "input_wav_sha256": {
+          "demucs_guitar": "fc553a817438287dd5dce6008cee76db5c6f80c08d3f665e5b282bf12dbfbd9c"
+        },
+        "methods": {
+          "fft": {
+            "demucs_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 16.0,
+              "root_correct_pct": 94.375,
+              "root_wrong_pct": 1.875,
+              "root_unknown_pct": 3.75,
+              "exact_correct_pct": 79.375,
+              "exact_wrong_pct": 16.875,
+              "exact_unknown_pct": 3.75,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 11.585,
+              "played_pitch_class_precision_pct": 96.311,
+              "played_pitch_class_recall_pct": 97.795,
+              "played_pitch_class_f1_pct": 97.047,
+              "played_exact_set_pct": 87.1
+            }
+          }
+        },
+        "event_sha256": {
+          "fft": {
+            "demucs_guitar": "1775b254980db3b89805a34b574d4b165c7f328113893e8aa914418445917b5b"
+          }
+        }
+      },
+      {
+        "take": "02_BN2-131-B_comp",
+        "seconds": 16.0,
+        "input_wav_sha256": {
+          "demucs_guitar": "f9885ad674da4de365dfcf5541880db4280eac021fb7a54fc171bb5c42ce6ec5"
+        },
+        "methods": {
+          "fft": {
+            "demucs_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 14.1679,
+              "root_correct_pct": 65.2958,
+              "root_wrong_pct": 11.5792,
+              "root_unknown_pct": 23.125,
+              "exact_correct_pct": 27.5269,
+              "exact_wrong_pct": 47.57,
+              "exact_unknown_pct": 24.903,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 14.05,
+              "played_pitch_class_precision_pct": 88.362,
+              "played_pitch_class_recall_pct": 64.012,
+              "played_pitch_class_f1_pct": 74.242,
+              "played_exact_set_pct": 42.847
+            }
+          }
+        },
+        "event_sha256": {
+          "fft": {
+            "demucs_guitar": "ed033e6d8786e06b17a5421ae4fa7f8e1793f3087d6a0417f97fa9ab2f8ee383"
+          }
+        }
+      },
+      {
+        "take": "02_Jazz2-110-Bb_comp",
+        "seconds": 16.0,
+        "input_wav_sha256": {
+          "demucs_guitar": "a493b75b40209c126778e6e19f8c79382690c687542fc2ccf0e83f793133b5fa"
+        },
+        "methods": {
+          "fft": {
+            "demucs_guitar": {
+              "tonal_seconds": 16.0,
+              "supported_seconds": 8.7273,
+              "root_correct_pct": 78.1818,
+              "root_wrong_pct": 3.0682,
+              "root_unknown_pct": 18.75,
+              "exact_correct_pct": 34.375,
+              "exact_wrong_pct": 41.5625,
+              "exact_unknown_pct": 24.0625,
+              "seventh_root_and_degree_correct_pct": null,
+              "polyphonic_seconds": 13.206,
+              "played_pitch_class_precision_pct": 95.861,
+              "played_pitch_class_recall_pct": 82.729,
+              "played_pitch_class_f1_pct": 88.812,
+              "played_exact_set_pct": 61.834
+            }
+          }
+        },
+        "event_sha256": {
+          "fft": {
+            "demucs_guitar": "401d0f54f6dc95302d63f5729a01548f5b13400959d611f8ae1efb9bdaf9b97a"
+          }
+        }
+      }
+    ],
+    "aggregate": {
+      "fft": {
+        "demucs_guitar": {
+          "tonal_seconds": 96.0,
+          "supported_seconds": 86.8952,
+          "root_correct_pct": 66.1512,
+          "root_wrong_pct": 10.9321,
+          "root_unknown_pct": 22.9167,
+          "exact_correct_pct": 27.3893,
+          "exact_wrong_pct": 48.5262,
+          "exact_unknown_pct": 24.0845,
+          "seventh_evaluated_seconds": 14.7692,
+          "seventh_root_and_degree_correct_pct": 20.3125,
+          "polyphonic_seconds": 76.029,
+          "played_pitch_class_precision_pct": 86.156,
+          "played_pitch_class_recall_pct": 73.704,
+          "played_pitch_class_f1_pct": 79.445,
+          "played_exact_set_pct": 44.684
+        }
+      }
+    },
+    "identical_fft_events_clips": 6,
+    "method": "The recorded samples from each cached Demucs guitar estimate were placed in the prepared mixer's native float32 PCM format. The new StemBank.analyze_guitar entry point was invoked independently and every FFT start, end and chord symbol was compared with the corresponding 22.05 kHz detector input. These inputs reconstruct a prepared bank from the previous study's stored estimate; this does not exercise the GUI."
+  },
+  "note": "One 16-second fixed excerpt per development take; six acoustic guitar recordings with a generated backing. No new separation or model download in this matched comparison. The acoustic take and each backing / stem audio file are identical across revisions. Guitar note scores use pitch class; they do not score octave, string, fret or the entire band's harmony."
+}

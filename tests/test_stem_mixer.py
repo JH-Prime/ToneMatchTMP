@@ -5,10 +5,10 @@ import tempfile
 import unittest
 import wave
 import threading
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import numpy as np
-from stem_mixer import StemBank, MixState, MixReader
+from stem_mixer import StemBank, MixState, MixReader, MixerSession
 from separator import SEPARATOR_STEMS
 
 
@@ -29,6 +29,163 @@ def fake_separate(source, stems, consume, *args, **kwargs):
 
 
 class StemMixerTests(unittest.TestCase):
+    def test_guitar_fft_uses_only_prepared_stereo_and_preserves_original_times(self):
+        """직접 분석은 분리·저장·출력을 재시작하지 않고 구간 시작점을 한 번만 더한다."""
+        from scipy.signal import resample_poly
+        from tests.test_playback import wait_for
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "source.mp3"
+            source.touch()
+            session = MixerSession()
+            try:
+                with (patch("stem_mixer._decode_input", side_effect=fake_decode),
+                      patch("stem_mixer.separate_stem_chunks", side_effect=fake_separate) as separation):
+                    session.prepare(source, 37.25, 40.25)
+                    wait_for(lambda: (session.poll(), not session.busy)[1])
+                    bank = session.bank
+                    # Cross the resampling block boundary; preserve anti-phase stereo.
+                    rng = np.random.default_rng(101)
+                    channel = rng.normal(0, .1, bank.frames - 1).astype("<f4")
+                    guitar = np.column_stack((channel, -channel))
+                    bank.frames = len(guitar)
+                    guitar.tofile(bank.paths["guitar"])
+                    files = set(bank.directory.iterdir())
+                    session.state.update({"guitar": {"mute": True, "gain": 0}}, original=True)
+                    reference = resample_poly(guitar, 1, 2, axis=0)
+                    event = {"symbol": "Dm", "start_seconds": .25, "end_seconds": 1.5}
+                    with (patch("stem_mixer.analyze_song_chords", return_value={"events": [event]}) as fft,
+                          patch.object(bank, "export", side_effect=AssertionError("unexpected export")),
+                          patch("stem_mixer.WavPlayer", side_effect=AssertionError("unexpected player"))):
+                        session.analyze_guitar(language="en")
+                        wait_for(lambda: (session.poll(), not session.busy)[1])
+                    self.assertEqual(session.error, "")
+                    audio, rate = fft.call_args.args
+                    self.assertEqual((rate, fft.call_args.kwargs["method"]), (22050, "fft"))
+                    np.testing.assert_array_equal(reference, audio)
+                    self.assertEqual(session.guitar_analysis["analysis_source"], "guitar_stem")
+                    self.assertEqual(session.guitar_analysis["source_start_seconds"], 37.25)
+                    self.assertEqual(session.guitar_analysis["events"], [event])
+                    self.assertEqual(set(bank.directory.iterdir()), files)
+                    self.assertEqual(separation.call_count, 1)
+                    self.assertIsNone(session.saved_path)
+            finally:
+                session.clear()
+                wait_for(session.is_closed)
+
+    def test_guitar_fft_cancel_clear_and_late_completion(self):
+        """늦은 결과를 무시하고 작업자가 임시 파일을 놓은 뒤에만 회수한다."""
+        from tests.test_playback import wait_for
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "source.mp3"
+            source.touch()
+            for clear in (False, True):
+                with self.subTest(clear=clear):
+                    bank, session = self.prepare(source), MixerSession()
+                    session.bank = bank
+                    entered, finish = threading.Event(), threading.Event()
+                    def late(**kwargs):
+                        entered.set()
+                        if not finish.wait(2):
+                            raise TimeoutError("test blocked")
+                        return {"events": []}
+                    try:
+                        with patch.object(bank, "analyze_guitar", side_effect=late):
+                            session.analyze_guitar()
+                            self.assertTrue(entered.wait(2))
+                            with self.assertRaises(RuntimeError):
+                                session.analyze_guitar()
+                            if clear:
+                                session.clear()
+                            else:
+                                session.cancel()
+                            self.assertTrue(bank.directory.exists())
+                            finish.set()
+                            wait_for(lambda: (session.poll(), not session.busy)[1])
+                        self.assertIsNone(session.guitar_analysis)
+                        self.assertEqual(session.bank is None, clear)
+                        self.assertEqual(bank.directory.exists(), not clear)
+                    finally:
+                        finish.set()
+                        session.clear()
+                        wait_for(session.is_closed)
+
+    def test_unavailable_or_truncated_guitar_leaves_bank_reusable(self):
+        """파일이 잘리면 명시적 실패를 남기고 같은 세션에서 재시도할 수 있다."""
+        from tests.test_playback import wait_for
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "source.mp3"
+            source.touch()
+            session = MixerSession()
+            with self.assertRaises(RuntimeError):
+                session.analyze_guitar()
+            session.bank = bank = self.prepare(source)
+            try:
+                with bank.paths["guitar"].open("r+b") as stream:
+                    stream.truncate(4)
+                session.analyze_guitar(language="en")
+                wait_for(lambda: (session.poll(), not session.busy)[1])
+                self.assertIn("PCM", session.error)
+                self.assertIsNone(session.guitar_analysis)
+                np.zeros((bank.frames, 2), "<f4").tofile(bank.paths["guitar"])
+                session.analyze_guitar(language="en")
+                wait_for(lambda: (session.poll(), not session.busy)[1])
+                self.assertEqual(session.error, "")
+                self.assertEqual(session.guitar_analysis["method_id"], "fft")
+                self.assertEqual(session.guitar_analysis["diagnostics"]["reliable_frame_count"], 0)
+                self.assertIs(session.bank, bank)
+            finally:
+                session.clear()
+                wait_for(session.is_closed)
+
+    def test_mixer_button_displays_independent_timed_chart_and_reuses_it(self):
+        """가짜 위젯으로 실제 버튼·표시 콜백을 호출하고 새 창·원본 차트 쓰기를 막는다."""
+        import importlib.util
+        from types import SimpleNamespace
+        from tests.test_playback import wait_for
+
+        # Load the same callbacks with an inert window base, even when the
+        # suite has guarded tkinter.Toplevel before importing this module.
+        path = Path(__file__).resolve().parents[1] / "stem_mixer_ui.py"
+        spec = importlib.util.spec_from_file_location("guarded_mixer_ui", path)
+        module = importlib.util.module_from_spec(spec)
+        with patch("tkinter.Toplevel", object):
+            spec.loader.exec_module(module)
+        session = MixerSession()
+        view = SimpleNamespace(session=session, language="en", can_start=Mock(return_value=True),
+                               displayed_guitar=None, guitar_table=Mock(), guitar_panel=Mock(),
+                               guitar_detail=Mock(), status_var=Mock(), canvas=Mock(), refresh=Mock())
+        view.show_guitar_evidence = lambda: module.MixerWindow.show_guitar_evidence(view)
+        view.guitar_table.selection.return_value = ("0",)
+        view.guitar_table.get_children.return_value = ()
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "source.mp3"
+            source.touch()
+            session.bank = bank = self.prepare(source)
+            bank.start_seconds = 17.5
+            chart = {"analysis_source": "guitar_stem", "source_start_seconds": bank.start_seconds,
+                     "events": [{"start_seconds": .25, "end_seconds": 2, "chord_type": "unknown", "symbol": "?",
+                                 "evidence": {"observed_pitch_classes": (0, 4, 7), "uncertainty_reason": "weak_match"},
+                                 "alternatives": ({"symbol": "C"}, {"symbol": "Am7/C"})}]}
+            try:
+                with patch.object(bank, "analyze_guitar", return_value=chart) as fft:
+                    module.MixerWindow.analyze_guitar(view)
+                    wait_for(lambda: (session.poll(), not session.busy)[1])
+                    module.MixerWindow.render_guitar_result(view, session.guitar_analysis)
+                    self.assertIn("undetermined", view.guitar_table.insert.call_args.kwargs["values"][0])
+                    self.assertEqual(view.guitar_table.insert.call_args.kwargs["values"][1], "17.750 – 19.500")
+                    detail = view.guitar_detail.set.call_args.args[0]
+                    for expected in ("C · E · G", "C, Am7/C", "weak or competing"):
+                        self.assertIn(expected, detail)
+                    module.MixerWindow.analyze_guitar(view)
+                    fft.assert_called_once()
+                    view.guitar_table.focus_set.assert_called_once()
+                session.clear()
+                module.MixerWindow.render_guitar_result(view, session.guitar_analysis)
+                view.guitar_panel.grid_remove.assert_called_once()
+            finally:
+                session.clear()
+                wait_for(session.is_closed)
+
     def test_separator_cancellation_is_normalized_and_temp_files_cleaned(self):
         """실제 모델의 취소 예외를 UI가 오류로 오인하지 않고 임시 파일도 회수한다."""
         from separator import SeparationCancelled

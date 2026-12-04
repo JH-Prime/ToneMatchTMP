@@ -1,4 +1,4 @@
-# ToneMatch TMP 0.1.15 함수 설명서
+# ToneMatch TMP 0.1.16 함수 설명서
 
 이 문서는 배포 소스의 모든 함수와 한국어 docstring을 자동으로 모은 색인입니다.
 앱의 `개발자 옵션`에서는 처리 순서 블록을 클릭해 같은 함수의 실제 소스와 원본 줄 번호를 볼 수 있습니다.
@@ -264,50 +264,55 @@
 
 | 줄 | 함수 | 설명 |
 |---:|---|---|
-| 25 | `MixState.__init__` | 기본값은 모든 분리음의 원래 상대 레벨이다. |
-| 31 | `MixState.update` | 유효한 변경을 한 번에 적용하며 실패하면 이전 상태를 보존한다. |
-| 50 | `MixState.snapshot` | 한 블록에 적용할 레벨과 원본 비교 선택을 일관되게 반환한다. |
-| 58 | `MixState.controls` | 창을 다시 열 때 음소거·솔로 이전의 fader 값도 복원한다. |
-| 67 | `StemBank.__init__` | 전용 임시 폴더만 소유하고 사용자 경로를 쓰기 대상으로 쓰지 않는다. |
-| 81 | `StemBank.prepare` | 한 번만 분리하고 조각별로 저장해 긴 곡의 메모리 사용을 제한한다. |
-| 131 | `StemBank.close` | 재생·저장이 끝난 뒤 직접 만든 임시 파일만 회수한다. |
-| 135 | `StemBank.export` | 레벨 사본을 새 WAV에 기록하고 취소·이름 충돌 시 기존 파일을 보호한다. |
-| 165 | `MixReader.__init__` | 파일 핸들을 한 재생 작업자에 한정하고 배열은 블록만 할당한다. |
-| 176 | `MixReader.__enter__` | 읽기 범위 동안 핸들을 소유한다. |
-| 180 | `MixReader.__exit__` | 모든 파일 핸들을 닫은 뒤 임시 폴더 정리를 허용한다. |
-| 184 | `MixReader.getnframes` | 원본과 정렬된 전체 길이를 반환한다. |
-| 188 | `MixReader.getframerate` | 분리 모델과 같은 샘플레이트를 반환한다. |
-| 192 | `MixReader.getnchannels` | 출력은 스테레오이다. |
-| 196 | `MixReader.getsampwidth` | 공통 헤드룸이 적용된 PCM16을 출력한다. |
-| 200 | `MixReader.setpos` | 읽기 위치만 검증해 바꾸며 fader 상태는 유지한다. |
-| 206 | `MixReader.readframes` | 동일 시점의 분리음을 더하고 모든 채널에 같은 헤드룸을 적용한다. |
-| 237 | `MixerSession.__init__` | 파일과 출력 장치를 열지 않는 빈 세션을 만든다. |
-| 252 | `MixerSession.busy` | 완료 큐 처리 전이나 취소 후 정리 중에도 중복 작업을 막는다. |
-| 256 | `MixerSession._start` | 작업자는 Tk에 접근하지 않고 세대가 붙은 이벤트만 전달한다. |
-| 265 | `MixerSession._start.<local>.report` | 설명 누락 |
-| 268 | `MixerSession._start.<local>.run` | 설명 누락 |
-| 281 | `MixerSession.prepare` | 이전 자원을 회수하고 새 로컬 구간을 한 번만 분리한다. |
-| 292 | `MixerSession.export` | 저장 시점 레벨을 고정하고 내보내기를 백그라운드에서 실행한다. |
-| 305 | `MixerSession.toggle` | 명시적인 재생 클릭 때만 장치를 열고 같은 분리음 파일을 사용한다. |
-| 317 | `MixerSession.stop` | 준비된 분리음을 유지하며 오디오 출력만 멈춘다. |
-| 322 | `MixerSession.cancel` | 현재 파일 작업만 취소하며 이미 준비된 분리음을 보존한다. |
-| 326 | `MixerSession.clear` | 새 세대로 바꾸고 작업자 종료 후에만 임시 파일을 정리한다. |
-| 340 | `MixerSession.poll` | 오래된 완료는 버리고 파일과 출력 작업자 종료를 확인해 회수한다. |
-| 376 | `MixerSession.suspend` | 캡처·AI 시작 전에 출력 해제와 파일 작업 종료 여부를 확인한다. |
-| 382 | `MixerSession.is_closed` | 종료 시 마지막 작업자와 임시 파일이 모두 회수되었는지 확인한다. |
+| 27 | `MixState.__init__` | 기본값은 모든 분리음의 원래 상대 레벨이다. |
+| 33 | `MixState.update` | 유효한 변경을 한 번에 적용하며 실패하면 이전 상태를 보존한다. |
+| 52 | `MixState.snapshot` | 한 블록에 적용할 레벨과 원본 비교 선택을 일관되게 반환한다. |
+| 60 | `MixState.controls` | 창을 다시 열 때 음소거·솔로 이전의 fader 값도 복원한다. |
+| 69 | `StemBank.__init__` | 전용 임시 폴더만 소유하고 사용자 경로를 쓰기 대상으로 쓰지 않는다. |
+| 84 | `StemBank.prepare` | 한 번만 분리하고 조각별로 저장해 긴 곡의 메모리 사용을 제한한다. |
+| 135 | `StemBank.close` | 재생·저장이 끝난 뒤 직접 만든 임시 파일만 회수한다. |
+| 139 | `StemBank.analyze_guitar` | 준비된 스테레오 기타를 원래 레벨로 읽어 선택 구간의 FFT 코드표를 만든다. |
+| 178 | `StemBank.export` | 레벨 사본을 새 WAV에 기록하고 취소·이름 충돌 시 기존 파일을 보호한다. |
+| 208 | `MixReader.__init__` | 파일 핸들을 한 재생 작업자에 한정하고 배열은 블록만 할당한다. |
+| 219 | `MixReader.__enter__` | 읽기 범위 동안 핸들을 소유한다. |
+| 223 | `MixReader.__exit__` | 모든 파일 핸들을 닫은 뒤 임시 폴더 정리를 허용한다. |
+| 227 | `MixReader.getnframes` | 원본과 정렬된 전체 길이를 반환한다. |
+| 231 | `MixReader.getframerate` | 분리 모델과 같은 샘플레이트를 반환한다. |
+| 235 | `MixReader.getnchannels` | 출력은 스테레오이다. |
+| 239 | `MixReader.getsampwidth` | 공통 헤드룸이 적용된 PCM16을 출력한다. |
+| 243 | `MixReader.setpos` | 읽기 위치만 검증해 바꾸며 fader 상태는 유지한다. |
+| 249 | `MixReader.readframes` | 동일 시점의 분리음을 더하고 모든 채널에 같은 헤드룸을 적용한다. |
+| 280 | `MixerSession.__init__` | 파일과 출력 장치를 열지 않는 빈 세션을 만든다. |
+| 296 | `MixerSession.busy` | 완료 큐 처리 전이나 취소 후 정리 중에도 중복 작업을 막는다. |
+| 300 | `MixerSession._start` | 작업자는 Tk에 접근하지 않고 세대가 붙은 이벤트만 전달한다. |
+| 309 | `MixerSession._start.<local>.report` | 설명 누락 |
+| 312 | `MixerSession._start.<local>.run` | 설명 누락 |
+| 325 | `MixerSession.prepare` | 이전 자원을 회수하고 새 로컬 구간을 한 번만 분리한다. |
+| 336 | `MixerSession.export` | 저장 시점 레벨을 고정하고 내보내기를 백그라운드에서 실행한다. |
+| 349 | `MixerSession.analyze_guitar` | 분리된 기타를 작업자에게 빌려주고 세션의 별도 코드 결과만 갱신한다. |
+| 358 | `MixerSession.toggle` | 명시적인 재생 클릭 때만 장치를 열고 같은 분리음 파일을 사용한다. |
+| 370 | `MixerSession.stop` | 준비된 분리음을 유지하며 오디오 출력만 멈춘다. |
+| 375 | `MixerSession.cancel` | 현재 파일 작업만 취소하며 이미 준비된 분리음을 보존한다. |
+| 379 | `MixerSession.clear` | 새 세대로 바꾸고 작업자 종료 후에만 임시 파일을 정리한다. |
+| 394 | `MixerSession.poll` | 오래된 완료는 버리고 파일과 출력 작업자 종료를 확인해 회수한다. |
+| 433 | `MixerSession.suspend` | 캡처·AI 시작 전에 출력 해제와 파일 작업 종료 여부를 확인한다. |
+| 439 | `MixerSession.is_closed` | 종료 시 마지막 작업자와 임시 파일이 모두 회수되었는지 확인한다. |
 
 ## `stem_mixer_ui.py`
 
 | 줄 | 함수 | 설명 |
 |---:|---|---|
-| 14 | `MixerWindow.__init__` | 창을 여는 것만으로 추론하거나 오디오 장치를 열지 않는다. |
-| 103 | `MixerWindow.prepare` | 명시적인 버튼으로만 선택한 로컬 구간을 분리한다. |
-| 121 | `MixerWindow.change_mix` | fader만 바꾸며 분리 모델을 호출하지 않는다. |
-| 129 | `MixerWindow.toggle` | 사용자가 누른 재생만 허용하며 다른 오디오 작업과 겹치지 않게 한다. |
-| 139 | `MixerWindow.seek_audio` | 스케일의 명시적 마우스·키보드 조작만 재생 위치를 바꾼다. |
-| 144 | `MixerWindow.export` | 기존 파일을 덮어쓰지 않는 새 WAV 경로를 사용자에게 받는다. |
-| 159 | `MixerWindow.refresh` | 메인 앱 타이머에서 상태를 읽고 정지·오류·저장 완료를 표시한다. |
-| 190 | `MixerWindow.close` | 창을 닫으면 진행 작업·재생을 멈추고 준비된 분리음은 앱 종료까지 유지한다. |
+| 16 | `MixerWindow.__init__` | 창을 여는 것만으로 추론하거나 오디오 장치를 열지 않는다. |
+| 124 | `MixerWindow.prepare` | 명시적인 버튼으로만 선택한 로컬 구간을 분리한다. |
+| 142 | `MixerWindow.change_mix` | fader만 바꾸며 분리 모델을 호출하지 않는다. |
+| 150 | `MixerWindow.toggle` | 사용자가 누른 재생만 허용하며 다른 오디오 작업과 겹치지 않게 한다. |
+| 160 | `MixerWindow.seek_audio` | 스케일의 명시적 마우스·키보드 조작만 재생 위치를 바꾼다. |
+| 165 | `MixerWindow.analyze_guitar` | 완료된 기타 코드표를 다시 열거나 같은 분리음에서 FFT를 시작한다. |
+| 180 | `MixerWindow.render_guitar_result` | 현재 믹서의 결과가 바뀔 때만 읽기 전용 구간 목록을 채운다. |
+| 204 | `MixerWindow.show_guitar_evidence` | 기타 코드 아래에 선택 구간의 실제 관측음·후보·미확정 이유를 표시한다. |
+| 224 | `MixerWindow.export` | 기존 파일을 덮어쓰지 않는 새 WAV 경로를 사용자에게 받는다. |
+| 239 | `MixerWindow.refresh` | 메인 앱 타이머에서 상태를 읽고 정지·오류·저장 완료를 표시한다. |
+| 274 | `MixerWindow.close` | 창을 닫으면 진행 작업·재생을 멈추고 준비된 분리음은 앱 종료까지 유지한다. |
 
 ## `chart_pdf.py`
 
@@ -329,9 +334,10 @@
 | 줄 | 함수 | 설명 |
 |---:|---|---|
 | 20 | `run_practice_self_test` | 합성 반주를 생성하고 프레임·이조·내보내기를 장치 출력 없이 확인한다. |
-| 76 | `run_music_self_test` | CQT·수정·파일 기반 믹싱·한글 PDF·PortAudio 로딩을 실제 실행한다. |
-| 93 | `run_music_self_test.<local>.tone` | 설명 누락 |
-| 104 | `run_music_self_test.<local>.matches_at` | 설명 누락 |
+| 76 | `_check_mixer_guitar_fft` | 기타 PCM 하나만으로 FFT 코드와 원본 구간 시점을 배포 환경에서 확인한다. |
+| 96 | `run_music_self_test` | CQT·수정·파일 기반 믹싱·한글 PDF·PortAudio 로딩을 실제 실행한다. |
+| 113 | `run_music_self_test.<local>.tone` | 설명 누락 |
+| 124 | `run_music_self_test.<local>.matches_at` | 설명 누락 |
 
 ## `practice_chart.py`
 
@@ -527,15 +533,19 @@
 |---:|---|---|
 | 15 | `fake_decode` | 입력 대신 3초 PCM을 만들어 분리 경계 밖을 재현한다. |
 | 23 | `fake_separate` | 서로 다른 고정값의 정렬된 6 stem을 두 조각으로 전달한다. |
-| 32 | `StemMixerTests.test_separator_cancellation_is_normalized_and_temp_files_cleaned` | 실제 모델의 취소 예외를 UI가 오류로 오인하지 않고 임시 파일도 회수한다. |
-| 38 | `StemMixerTests.test_separator_cancellation_is_normalized_and_temp_files_cleaned.<local>.close` | 실제 정리 뒤 경로만 남겨 파일 수명을 검사한다. |
-| 53 | `StemMixerTests.test_session_prepares_once_exports_and_retires_resources` | 비동기 세션은 fader마다 재추론하지 않고 내보내기와 종료를 기다린다. |
-| 82 | `StemMixerTests.test_session_cancelled_late_preparation_cannot_replace_state` | 취소 후 도착한 모델 결과는 표시하거나 재생하지 않고 회수한다. |
-| 111 | `StemMixerTests.test_player_uses_mixer_pcm_without_an_extra_wav` | 실제 재생 작업자가 믹서 reader를 소비하고 명시적 요청 전 출력하지 않는다. |
-| 139 | `StemMixerTests.prepare` | 모델 실행만 대체하고 임시 파일·믹싱·내보내기는 실제 구현을 쓴다. |
-| 145 | `StemMixerTests.test_gain_mute_solo_and_reader_reuse` | 분리 한 번 이후 상태 변경만으로 같은 파일의 믹스를 바꾼다. |
-| 167 | `StemMixerTests.test_export_is_aligned_and_does_not_overwrite` | 개별·믹스 WAV 길이와 기존 파일·원본 보호를 확인한다. |
-| 189 | `StemMixerTests.test_invalid_levels_and_stem_alignment_are_rejected` | 범위를 벗어난 gain과 모델의 누락·길이 불일치는 즉시 거절한다. |
+| 32 | `StemMixerTests.test_guitar_fft_uses_only_prepared_stereo_and_preserves_original_times` | 직접 분석은 분리·저장·출력을 재시작하지 않고 구간 시작점을 한 번만 더한다. |
+| 75 | `StemMixerTests.test_guitar_fft_cancel_clear_and_late_completion` | 늦은 결과를 무시하고 작업자가 임시 파일을 놓은 뒤에만 회수한다. |
+| 112 | `StemMixerTests.test_unavailable_or_truncated_guitar_leaves_bank_reusable` | 파일이 잘리면 명시적 실패를 남기고 같은 세션에서 재시도할 수 있다. |
+| 140 | `StemMixerTests.test_mixer_button_displays_independent_timed_chart_and_reuses_it` | 가짜 위젯으로 실제 버튼·표시 콜백을 호출하고 새 창·원본 차트 쓰기를 막는다. |
+| 189 | `StemMixerTests.test_separator_cancellation_is_normalized_and_temp_files_cleaned` | 실제 모델의 취소 예외를 UI가 오류로 오인하지 않고 임시 파일도 회수한다. |
+| 195 | `StemMixerTests.test_separator_cancellation_is_normalized_and_temp_files_cleaned.<local>.close` | 실제 정리 뒤 경로만 남겨 파일 수명을 검사한다. |
+| 210 | `StemMixerTests.test_session_prepares_once_exports_and_retires_resources` | 비동기 세션은 fader마다 재추론하지 않고 내보내기와 종료를 기다린다. |
+| 239 | `StemMixerTests.test_session_cancelled_late_preparation_cannot_replace_state` | 취소 후 도착한 모델 결과는 표시하거나 재생하지 않고 회수한다. |
+| 268 | `StemMixerTests.test_player_uses_mixer_pcm_without_an_extra_wav` | 실제 재생 작업자가 믹서 reader를 소비하고 명시적 요청 전 출력하지 않는다. |
+| 296 | `StemMixerTests.prepare` | 모델 실행만 대체하고 임시 파일·믹싱·내보내기는 실제 구현을 쓴다. |
+| 302 | `StemMixerTests.test_gain_mute_solo_and_reader_reuse` | 분리 한 번 이후 상태 변경만으로 같은 파일의 믹스를 바꾼다. |
+| 324 | `StemMixerTests.test_export_is_aligned_and_does_not_overwrite` | 개별·믹스 WAV 길이와 기존 파일·원본 보호를 확인한다. |
+| 346 | `StemMixerTests.test_invalid_levels_and_stem_alignment_are_rejected` | 범위를 벗어난 gain과 모델의 누락·길이 불일치는 즉시 거절한다. |
 
 ## `tests/test_stem_mixer_ui.py`
 
@@ -843,12 +853,12 @@
 
 | 줄 | 함수 | 설명 |
 |---:|---|---|
-| 491 | `tr` | 문자열 키를 선택 언어로 번역하고 선택적인 자리표시자를 채운다. |
-| 502 | `voicing_context_lines` | GUI와 HTML에서 코드의 분석 출처·근거·보조 분석·실패 안내를 일관되게 만든다. |
-| 535 | `choice_label` | 안정적인 선택 코드에 대응하는 현재 언어의 콤보박스 라벨을 만든다. |
-| 540 | `choice_values` | 한 선택 그룹에 속한 모든 현재 언어 라벨을 정의 순서대로 반환한다. |
-| 545 | `choice_code` | 한국어 또는 영어 라벨을 언어 독립적인 선택 코드로 되돌린다. |
-| 559 | `language_code` | 언어 콤보박스 라벨을 ``ko`` 또는 ``en`` 코드로 변환한다. |
+| 497 | `tr` | 문자열 키를 선택 언어로 번역하고 선택적인 자리표시자를 채운다. |
+| 508 | `voicing_context_lines` | GUI와 HTML에서 코드의 분석 출처·근거·보조 분석·실패 안내를 일관되게 만든다. |
+| 541 | `choice_label` | 안정적인 선택 코드에 대응하는 현재 언어의 콤보박스 라벨을 만든다. |
+| 546 | `choice_values` | 한 선택 그룹에 속한 모든 현재 언어 라벨을 정의 순서대로 반환한다. |
+| 551 | `choice_code` | 한국어 또는 영어 라벨을 언어 독립적인 선택 코드로 되돌린다. |
+| 565 | `language_code` | 언어 콤보박스 라벨을 ``ko`` 또는 ``en`` 코드로 변환한다. |
 
 ## `native_dsp.py`
 
@@ -1016,25 +1026,26 @@
 | 171 | `_local_spectral_peak` | 목표 주파수 부근 세 FFT bin 중 가장 큰 크기를 반환한다. |
 | 179 | `_spectral_peaks` | 여러 목표 주파수 주변의 세 FFT bin 최댓값을 네이티브 NumPy 연산으로 함께 구한다. |
 | 193 | `_independent_pitch_peaks` | 국소 잡음보다 뚜렷한 기본음만 남기고 낮은 음의 정수배 배음 중복을 억제한다. |
-| 245 | `_window_pitch_profile` | 채널 위상을 섞지 않는 스펙트럼에서 독립 기본음 chroma와 실제 RMS를 계산한다. |
-| 265 | `_score_chord` | 구성음 보상과 비구성음 벌점을 조합해 한 코드 템플릿 점수를 만든다. |
-| 287 | `_template_groups` | Same-sized templates share array operations, not new scoring rules. |
-| 301 | `_template_scores` | Vectorized equivalent of _score_chord, including tone and power gates. |
-| 319 | `_infer_bass_pc` | 충분히 강한 가장 낮은 기타 음을 찾아 베이스 pitch class로 사용한다. |
-| 328 | `_voicing_profile` | 활성 음들의 pitch class, 평균 음역과 음 간격 폭을 보수적으로 분류한다. |
-| 349 | `_barre_shape` | 검출값과 별개로 연주해 볼 수 있는 E형 또는 A형 바레 후보를 만든다. |
-| 379 | `candidate_guitar_shapes` | 코드 이름을 실제로 시험할 수 있는 최대 두 개의 일반 운지 후보로 바꾼다. |
-| 397 | `_classify_window` | 한 분석창을 코드, 베이스/역위, 음역, 간격과 신뢰도로 분류한다. |
-| 502 | `_unknown_window` | Abstain from a chord claim while retaining bounded local observations. |
-| 526 | `_smooth_labels` | 각 창의 직접 근거와 인접 창의 반복 근거가 있는 후보만 시간 경로에 사용한다. |
-| 599 | `_merge_events` | 연속해서 같은 코드로 분류된 시간창을 하나의 타임라인 이벤트로 합친다. |
-| 606 | `_merge_events.<local>.identity` | 설명 누락 |
-| 687 | `_limit_timeline_events` | 표시 상한을 넘는 약한 후보는 미확정으로 합치되 전체 시간대와 무음 간격을 보존한다. |
-| 692 | `_limit_timeline_events.<local>.retained_timeline` | 선택하지 않은 후보와 기존 미확정 구간을 연속 미확정 구간으로 모은다. |
-| 724 | `analyze_voicings` | guitar stem 전체에서 시간대별 코드와 보이싱 프로필을 결정론적으로 추정한다. |
-| 831 | `voicing_analysis_dict` | 불변 보이싱 분석 객체와 이벤트를 JSON 직렬화 가능한 사전으로 바꾼다. |
-| 836 | `pitch_class_names` | pitch class 정수 모음을 사람이 읽는 음이름 문자열로 바꾼다. |
-| 841 | `without_bass_note` | 끝에 붙은 역위 베이스 음이름만 제거하고 6/9 같은 코드 유형 표기는 보존한다. |
+| 245 | `_fft_fundamentals` | Resolve independent pitches without cancelling opposite-phase stereo channels. |
+| 257 | `_window_pitch_profile` | Combine sustained FFT peaks with pitches repeatedly resolved within the same window. |
+| 281 | `_score_chord` | 구성음 보상과 비구성음 벌점을 조합해 한 코드 템플릿 점수를 만든다. |
+| 303 | `_template_groups` | Same-sized templates share array operations, not new scoring rules. |
+| 317 | `_template_scores` | Vectorized equivalent of _score_chord, including tone and power gates. |
+| 335 | `_infer_bass_pc` | 충분히 강한 가장 낮은 기타 음을 찾아 베이스 pitch class로 사용한다. |
+| 344 | `_voicing_profile` | 활성 음들의 pitch class, 평균 음역과 음 간격 폭을 보수적으로 분류한다. |
+| 365 | `_barre_shape` | 검출값과 별개로 연주해 볼 수 있는 E형 또는 A형 바레 후보를 만든다. |
+| 395 | `candidate_guitar_shapes` | 코드 이름을 실제로 시험할 수 있는 최대 두 개의 일반 운지 후보로 바꾼다. |
+| 413 | `_classify_window` | 한 분석창을 코드, 베이스/역위, 음역, 간격과 신뢰도로 분류한다. |
+| 518 | `_unknown_window` | Abstain from a chord claim while retaining bounded local observations. |
+| 542 | `_smooth_labels` | 각 창의 직접 근거와 인접 창의 반복 근거가 있는 후보만 시간 경로에 사용한다. |
+| 615 | `_merge_events` | 연속해서 같은 코드로 분류된 시간창을 하나의 타임라인 이벤트로 합친다. |
+| 622 | `_merge_events.<local>.identity` | 설명 누락 |
+| 703 | `_limit_timeline_events` | 표시 상한을 넘는 약한 후보는 미확정으로 합치되 전체 시간대와 무음 간격을 보존한다. |
+| 708 | `_limit_timeline_events.<local>.retained_timeline` | 선택하지 않은 후보와 기존 미확정 구간을 연속 미확정 구간으로 모은다. |
+| 740 | `analyze_voicings` | guitar stem 전체에서 시간대별 코드와 보이싱 프로필을 결정론적으로 추정한다. |
+| 847 | `voicing_analysis_dict` | 불변 보이싱 분석 객체와 이벤트를 JSON 직렬화 가능한 사전으로 바꾼다. |
+| 852 | `pitch_class_names` | pitch class 정수 모음을 사람이 읽는 음이름 문자열로 바꾼다. |
+| 857 | `without_bass_note` | 끝에 붙은 역위 베이스 음이름만 제거하고 6/9 같은 코드 유형 표기는 보존한다. |
 
 ## `harmony_reference.py`
 
@@ -1561,37 +1572,38 @@
 | 124 | `VoicingAnalysisTests.test_dense_chromatic_and_random_nonchord_sets_stay_unknown` | 균일한 12음과 코드 템플릿이 없는 무작위 3음은 시간 풀 확장으로 화음이 되지 않는다. |
 | 143 | `VoicingAnalysisTests.test_major_minor_and_power_chords` | C, Am, E5의 코드 유형과 근음이 예상값으로 판정되어야 한다. |
 | 159 | `VoicingAnalysisTests.test_inversion_uses_lowest_audible_pitch` | 낮은 E가 포함된 C 코드는 C/E 역위 후보로 표시되어야 한다. |
-| 168 | `VoicingAnalysisTests.test_clear_seventh_chords_preserve_quality` | 실제로 포함된 장7·단7·도미넌트7 음을 3화음으로 뭉개지 않아야 한다. |
-| 178 | `VoicingAnalysisTests.test_extended_chords_preserve_all_heard_tones` | 분명히 들리는 6·9·감7·반감7·서스펜디드 음을 더 작은 코드로 버리지 않는다. |
-| 194 | `VoicingAnalysisTests.test_all_templates_transpose_across_twelve_roots` | 41종 코드의 12개 근음 합성 입력 모두가 단순 전조에 같은 판정을 유지한다. |
-| 204 | `VoicingAnalysisTests.test_templates_require_all_tones_except_selected_extended_perfect_fifths` | 선택된 7·9화음의 완전5도만 생략 가능하며 근음·3도·확장음은 필수다. |
-| 225 | `VoicingAnalysisTests.test_bass_suffix_removal_preserves_six_nine_chord_names` | 역위 베이스를 숨길 때 6/9 코드의 본래 슬래시나 다른 본문은 지우지 않는다. |
-| 234 | `VoicingAnalysisTests.test_dense_extensions_preserve_seven_required_pitch_classes` | 7음 13화음은 구성음 표시를 여섯 음으로 자르거나 임의의 기타 운지를 만들지 않는다. |
-| 245 | `VoicingAnalysisTests.test_new_extensions_work_above_the_root_octave` | 추가된 9·11·13 및 변화음이 근음보다 높은 옥타브에 있어도 같은 코드를 보존한다. |
-| 255 | `VoicingAnalysisTests.test_missing_tones_in_new_audio_do_not_create_complete_extensions` | 새 확장 화음의 근음이나 끝 구성음을 뺀 음원에서 빠진 음을 추측으로 채우지 않는다. |
-| 272 | `VoicingAnalysisTests.test_extended_picked_chords_keep_their_extensions` | 스트럼과 아르페지오에서도 반복해서 들리는 9음과 반감7을 보존한다. |
-| 282 | `VoicingAnalysisTests.test_identical_pitch_sets_expose_other_harmonic_interpretations` | C6·Am7과 감7·증화음의 동음 구성 해석을 하나의 확정 답처럼 숨기지 않는다. |
-| 301 | `VoicingAnalysisTests.test_absent_extension_and_missing_root_are_not_invented` | 7화음에 9음을 추가하거나 근음 없는 음집합에 들리지 않은 C를 만들어내지 않는다. |
-| 316 | `VoicingAnalysisTests.test_same_chord_with_new_bass_keeps_separate_inversion_events` | C에서 C/E로 바뀌는 실제 베이스 변화는 같은 코드 이름 때문에 합쳐지지 않는다. |
-| 325 | `VoicingAnalysisTests.test_event_evidence_is_serializable_and_has_local_window_support` | 표시 근거는 실제 관측음·템플릿 음·창 개수를 포함하고 확률 주장 없이 직렬화된다. |
-| 338 | `VoicingAnalysisTests.test_weak_clean_chords_keep_pitch_identity` | 작지만 잡음과 구분되는 같은 화음은 음량 정규화 없이 같은 이름을 유지해야 한다. |
-| 350 | `VoicingAnalysisTests.test_plucked_strums_and_arpeggios_keep_stable_harmony` | 현별 발음 시차와 작은 잡음이 있어도 지속되는 명확한 C·Am·G7의 정체를 유지한다. |
-| 362 | `VoicingAnalysisTests.test_missing_template_competitors_do_not_imply_perfect_confidence` | 대안이 없는 분명한 2음 코드에도 거부 점수 센티널에서 만들어진 100%를 주지 않는다. |
-| 368 | `VoicingAnalysisTests.test_temporal_smoothing_rejects_isolated_label_without_copying_neighbors` | 단발 B와 미확정 창을 이웃 C로 복사하지 않고 각각 미확정으로 유지한다. |
-| 382 | `VoicingAnalysisTests.test_antiphase_stereo_does_not_cancel_chords` | 완전히 반대 위상의 좌우 채널도 평균 소거되지 않고 코드를 검출해야 한다. |
-| 394 | `VoicingAnalysisTests.test_single_note_harmonics_do_not_invent_power_chord` | 한 음의 배음을 여러 실제 음으로 오인해 E5 또는 C5를 만들어서는 안 된다. |
-| 408 | `VoicingAnalysisTests.test_noise_and_nonchord_dyad_remain_unknown` | 광대역 잡음과 C-D 두 음은 필요한 코드 구성음이 없는 상태로 남아야 한다. |
-| 422 | `VoicingAnalysisTests.test_tuning_reference_is_actually_used` | A=432 Hz 음원을 해당 기준으로 분석하면 올바른 C 코드를 유지해야 한다. |
-| 428 | `VoicingAnalysisTests.test_common_sample_rates_keep_clear_chord_identity` | 8·44.1·48 kHz에서도 같은 명확한 Cmaj7이 샘플레이트에 따라 바뀌지 않아야 한다. |
-| 437 | `VoicingAnalysisTests.test_smoothing_does_not_fill_silent_gap_with_chord` | 같은 코드 사이 무음은 이웃 라벨 복사로 가짜 코드 구간이 되어서는 안 된다. |
-| 445 | `VoicingAnalysisTests.test_diagnostics_explain_silence_and_consistent_frame_counts` | 실패 이유와 실제 입력 레벨 및 창 개수는 JSON에서 확인할 수 있어야 한다. |
-| 458 | `VoicingAnalysisTests.test_timeline_preserves_three_chord_order` | C→G→Am 연결은 시간 순서가 유지된 세 대표 화음으로 나타나야 한다. |
-| 481 | `VoicingAnalysisTests.test_event_limit_keeps_unknown_time_gaps_and_complete_timeline` | 상한으로 후보가 생략되어도 전체 길이와 실제 미확정 시간대는 삭제되지 않는다. |
-| 505 | `VoicingAnalysisTests.test_candidate_shapes_are_explicitly_not_detected` | 연주 후보 운지는 실제 음원에서 검출한 것처럼 표시되면 안 된다. |
-| 512 | `VoicingAnalysisTests.test_default_timeline_keeps_more_than_96_events` | 페이지 표시를 위해 기본 분석 결과는 예전 96개 상한 이상을 보존해야 한다. |
-| 525 | `VoicingAnalysisTests.test_extended_shapes_are_integrated_without_omitted_tones` | 확장 코드에도 모든 구성음이 있는 이론 운지를 연결하며 7음 화음은 꾸미지 않는다. |
-| 533 | `VoicingAnalysisTests.test_silence_is_unknown_and_result_is_deterministic` | 무음은 unknown이며 같은 입력은 직렬화 결과까지 완전히 같아야 한다. |
-| 544 | `VoicingAnalysisTests.test_invalid_pcm_is_rejected` | 채널 차원이 없거나 지나치게 낮은 샘플레이트 입력은 거부해야 한다. |
+| 168 | `VoicingAnalysisTests.test_rearticulated_low_root_survives_beneath_a_sustained_upper_triad` | 설명 누락 |
+| 188 | `VoicingAnalysisTests.test_clear_seventh_chords_preserve_quality` | 실제로 포함된 장7·단7·도미넌트7 음을 3화음으로 뭉개지 않아야 한다. |
+| 198 | `VoicingAnalysisTests.test_extended_chords_preserve_all_heard_tones` | 분명히 들리는 6·9·감7·반감7·서스펜디드 음을 더 작은 코드로 버리지 않는다. |
+| 214 | `VoicingAnalysisTests.test_all_templates_transpose_across_twelve_roots` | 41종 코드의 12개 근음 합성 입력 모두가 단순 전조에 같은 판정을 유지한다. |
+| 224 | `VoicingAnalysisTests.test_templates_require_all_tones_except_selected_extended_perfect_fifths` | 선택된 7·9화음의 완전5도만 생략 가능하며 근음·3도·확장음은 필수다. |
+| 245 | `VoicingAnalysisTests.test_bass_suffix_removal_preserves_six_nine_chord_names` | 역위 베이스를 숨길 때 6/9 코드의 본래 슬래시나 다른 본문은 지우지 않는다. |
+| 254 | `VoicingAnalysisTests.test_dense_extensions_preserve_seven_required_pitch_classes` | 7음 13화음은 구성음 표시를 여섯 음으로 자르거나 임의의 기타 운지를 만들지 않는다. |
+| 265 | `VoicingAnalysisTests.test_new_extensions_work_above_the_root_octave` | 추가된 9·11·13 및 변화음이 근음보다 높은 옥타브에 있어도 같은 코드를 보존한다. |
+| 275 | `VoicingAnalysisTests.test_missing_tones_in_new_audio_do_not_create_complete_extensions` | 새 확장 화음의 근음이나 끝 구성음을 뺀 음원에서 빠진 음을 추측으로 채우지 않는다. |
+| 292 | `VoicingAnalysisTests.test_extended_picked_chords_keep_their_extensions` | 스트럼과 아르페지오에서도 반복해서 들리는 9음과 반감7을 보존한다. |
+| 302 | `VoicingAnalysisTests.test_identical_pitch_sets_expose_other_harmonic_interpretations` | C6·Am7과 감7·증화음의 동음 구성 해석을 하나의 확정 답처럼 숨기지 않는다. |
+| 321 | `VoicingAnalysisTests.test_absent_extension_and_missing_root_are_not_invented` | 7화음에 9음을 추가하거나 근음 없는 음집합에 들리지 않은 C를 만들어내지 않는다. |
+| 336 | `VoicingAnalysisTests.test_same_chord_with_new_bass_keeps_separate_inversion_events` | C에서 C/E로 바뀌는 실제 베이스 변화는 같은 코드 이름 때문에 합쳐지지 않는다. |
+| 345 | `VoicingAnalysisTests.test_event_evidence_is_serializable_and_has_local_window_support` | 표시 근거는 실제 관측음·템플릿 음·창 개수를 포함하고 확률 주장 없이 직렬화된다. |
+| 358 | `VoicingAnalysisTests.test_weak_clean_chords_keep_pitch_identity` | 작지만 잡음과 구분되는 같은 화음은 음량 정규화 없이 같은 이름을 유지해야 한다. |
+| 370 | `VoicingAnalysisTests.test_plucked_strums_and_arpeggios_keep_stable_harmony` | 현별 발음 시차와 작은 잡음이 있어도 지속되는 명확한 C·Am·G7의 정체를 유지한다. |
+| 382 | `VoicingAnalysisTests.test_missing_template_competitors_do_not_imply_perfect_confidence` | 대안이 없는 분명한 2음 코드에도 거부 점수 센티널에서 만들어진 100%를 주지 않는다. |
+| 388 | `VoicingAnalysisTests.test_temporal_smoothing_rejects_isolated_label_without_copying_neighbors` | 단발 B와 미확정 창을 이웃 C로 복사하지 않고 각각 미확정으로 유지한다. |
+| 402 | `VoicingAnalysisTests.test_antiphase_stereo_does_not_cancel_chords` | 완전히 반대 위상의 좌우 채널도 평균 소거되지 않고 코드를 검출해야 한다. |
+| 414 | `VoicingAnalysisTests.test_single_note_harmonics_do_not_invent_power_chord` | 한 음의 배음을 여러 실제 음으로 오인해 E5 또는 C5를 만들어서는 안 된다. |
+| 428 | `VoicingAnalysisTests.test_noise_and_nonchord_dyad_remain_unknown` | 광대역 잡음과 C-D 두 음은 필요한 코드 구성음이 없는 상태로 남아야 한다. |
+| 442 | `VoicingAnalysisTests.test_tuning_reference_is_actually_used` | A=432 Hz 음원을 해당 기준으로 분석하면 올바른 C 코드를 유지해야 한다. |
+| 448 | `VoicingAnalysisTests.test_common_sample_rates_keep_clear_chord_identity` | 8·44.1·48 kHz에서도 같은 명확한 Cmaj7이 샘플레이트에 따라 바뀌지 않아야 한다. |
+| 457 | `VoicingAnalysisTests.test_smoothing_does_not_fill_silent_gap_with_chord` | 같은 코드 사이 무음은 이웃 라벨 복사로 가짜 코드 구간이 되어서는 안 된다. |
+| 465 | `VoicingAnalysisTests.test_diagnostics_explain_silence_and_consistent_frame_counts` | 실패 이유와 실제 입력 레벨 및 창 개수는 JSON에서 확인할 수 있어야 한다. |
+| 478 | `VoicingAnalysisTests.test_timeline_preserves_three_chord_order` | C→G→Am 연결은 시간 순서가 유지된 세 대표 화음으로 나타나야 한다. |
+| 501 | `VoicingAnalysisTests.test_event_limit_keeps_unknown_time_gaps_and_complete_timeline` | 상한으로 후보가 생략되어도 전체 길이와 실제 미확정 시간대는 삭제되지 않는다. |
+| 525 | `VoicingAnalysisTests.test_candidate_shapes_are_explicitly_not_detected` | 연주 후보 운지는 실제 음원에서 검출한 것처럼 표시되면 안 된다. |
+| 532 | `VoicingAnalysisTests.test_default_timeline_keeps_more_than_96_events` | 페이지 표시를 위해 기본 분석 결과는 예전 96개 상한 이상을 보존해야 한다. |
+| 545 | `VoicingAnalysisTests.test_extended_shapes_are_integrated_without_omitted_tones` | 확장 코드에도 모든 구성음이 있는 이론 운지를 연결하며 7음 화음은 꾸미지 않는다. |
+| 553 | `VoicingAnalysisTests.test_silence_is_unknown_and_result_is_deterministic` | 무음은 unknown이며 같은 입력은 직렬화 결과까지 완전히 같아야 한다. |
+| 564 | `VoicingAnalysisTests.test_invalid_pcm_is_rejected` | 채널 차원이 없거나 지나치게 낮은 샘플레이트 입력은 거부해야 한다. |
 
 ## `tools/collect_licenses.py`
 
@@ -1647,4 +1659,4 @@
 
 ---
 
-총 함수 수: **1256**
+총 함수 수: **1268**

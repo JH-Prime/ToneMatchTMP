@@ -1,4 +1,12 @@
-# ToneMatch TMP 0.1.15 · Chords and guitar parts
+# ToneMatch TMP 0.1.16 · Analyze the guitar inside the mixer
+
+1. For the band's harmony, open the original recording in chord analysis and choose **CQT** or **FFT**.
+2. For the guitar part, choose **Open instrument mixer…**, then **Separate current input / prepare again**. Once the stems are ready, choose **Analyze guitar stem (FFT)**. This reads the prepared guitar directly.
+3. Select an interval in the mixer's **Guitar stem chord (FFT)** chart to see observed notes, alternatives and reasons for uncertain readings. Times refer to the original recording. Use **Show guitar FFT chart** to revisit the result in the same mixer session. The main chart retains its edits and export controls.
+
+On two matched full songs, FFT root agreement rose from 43.18% to 51.17%. Strict agreement including chord tones and bass rose from 20.19% to 21.55%. On 180 GuitarSet accompaniment recordings, strict agreement rose from 24.55% to 27.97%. The guitar part and the whole band can imply different symbols when another instrument supplies a root or seventh. [Unsigned Windows developer ZIP](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.16) · [Paired results](parent-session-runs/v0-1-16/real-summary.json)
+
+## v0.1.15 · Chords and guitar parts
 
 Analyze the original audio for the band's chord chart. To examine the guitarist's part, prepare the instrument mixer, export the guitar row as WAV and open it in chord analysis. Guitarists can leave the root or seventh to another instrument. The two sources can therefore support different chord symbols in the same passage.
 

@@ -73,6 +73,26 @@ def run_practice_self_test():
     return {'ok': all(checks.values()), **checks, 'audible_output_tested': False}
 
 
+def _check_mixer_guitar_fft(source):
+    """기타 PCM 하나만으로 FFT 코드와 원본 구간 시점을 배포 환경에서 확인한다."""
+    bank = StemBank(source)
+    try:
+        bank.frames = 3 * bank.sample_rate
+        bank.start_seconds = 12.25
+        axis = np.arange(bank.frames, dtype=np.float64) / bank.sample_rate
+        signal = sum(.1 * np.sin(2 * np.pi * 440 * 2 ** ((note - 69) / 12) * axis)
+                     for note in (50, 53, 57))
+        np.column_stack((signal, -signal)).astype("<f4").tofile(bank.paths["guitar"])
+        chart = bank.analyze_guitar(language="en")
+        return (chart["analysis_source"] == "guitar_stem" and chart["method_id"] == "fft"
+                and chart["source_start_seconds"] == bank.start_seconds
+                and [(row["symbol"], row["start_seconds"], row["end_seconds"]) for row in chart["events"]]
+                == [("Dm", 0.0, 3.0)]
+                and set(bank.directory.iterdir()) == {bank.paths["guitar"]})
+    finally:
+        bank.close()
+
+
 def run_music_self_test():
     """CQT·수정·파일 기반 믹싱·한글 PDF·PortAudio 로딩을 실제 실행한다."""
     import sounddevice
@@ -223,6 +243,7 @@ def run_music_self_test():
                           and restored_event['evidence']['uncertainty_reason'] == 'temporal_instability'
                           and 'adjacent observations' in (root / 'uncertain.html').read_text(encoding='utf-8')
                           and uncertainty_pdf['chart_pages'] == 1)
+        guitar_fft_ok = _check_mixer_guitar_fft(source)
         bank = StemBank(source)
         player = None
         try:
@@ -253,6 +274,7 @@ def run_music_self_test():
             bank.close()
     portaudio_ok = bool(sounddevice.get_portaudio_version()[0])
     checks = {"cqt": bool(cqt_ok), "manual_edit": bool(edit_ok), "pcm_reader": bool(pcm_ok),
+              "mixer_guitar_fft": guitar_fft_ok,
               "mixer_export": bool(export_ok), "pdf_font": bool(pdf_ok), "portaudio_runtime": portaudio_ok,
               "qc_catalog": bool(catalog_ok), "qc_recipes": bool(recipes_ok),
               "chords_only_reopen": bool(reopen_ok), "cqt_detuned": bool(detuned_ok),

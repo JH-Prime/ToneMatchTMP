@@ -1,4 +1,10 @@
-# ToneMatch TMP v0.1.15 · 개발 인수인계 / Developer Handoff
+# ToneMatch TMP v0.1.16 · 개발 인수인계 / Developer Handoff
+
+믹서에서 분석할 때는 `StemBank.analyze_guitar`가 기존 기타 PCM을 읽고, `MixerSession`이 결과를 보관합니다. 이벤트의 구간 상대 시각에 원본 선택 시작 시각을 한 번 합산해 표시합니다. 메인 코드표의 데이터와 사용자 수정은 메인 창에서 관리합니다. [직접 FFT 경로 검증](parent-session-runs/v0-1-16/guitar-source-study.json)
+
+FFT now combines a 1.2-second spectrum with repeated independent peaks from 0.4-second subwindows. Regression coverage includes a rearticulated bass under a sustained triad, its absent-root control, inversions, noise and single-note harmonics. Compare against the tagged v0.1.15 detector using identical decoded PCM. Reserve *You were a puppet master* and GuitarSet players 03–05 when interpreting this patch's tuning results. The two full songs reached 51.17% root agreement and 21.55% strict agreement. Future precision work should record both wrong and abstained time, particularly when fallback methods add more labels. [Paired recording metrics](parent-session-runs/v0-1-16/real-summary.json) · [Standalone and hybrid evaluation](parent-session-runs/v0-1-16/method-comparison.json)
+
+## v0.1.15
 
 개발 녹음에서 원인을 추적하고 후보 판정기를 고정한 뒤 나머지 녹음을 검증한다. The comparison uses the v0.1.14 tagged detector, byte-identical inputs and the preceding release's interval scorer. The 95 percent target uses supported reference time including abstentions. [v0.1.15 QA](QA_REPORT_v0.1.15.json)
 

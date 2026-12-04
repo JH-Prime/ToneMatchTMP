@@ -12,9 +12,11 @@ import wave
 
 import numpy as np
 
-from separator import SEPARATOR_STEMS, SeparationCancelled, separate_stem_chunks
+from i18n import tr
+from separator import SEPARATOR_SAMPLE_RATE, SEPARATOR_STEMS, SeparationCancelled, separate_stem_chunks
+from song_chords import ChordAnalysisCancelled, analyze_song_chords
 from playback import WavPlayer
-from stem_removal import StemRemovalCancelled
+from stem_removal import MAX_REMOVAL_SECONDS, StemRemovalCancelled
 from stem_removal import (_decode_input, _segment_request, _check_cancelled,
                           _normalized_paths, _commit_new_output)
 
@@ -74,7 +76,8 @@ class StemBank:
         self.original_path = self.directory / "original.wav"
         self.paths = {name: self.directory / (name + ".f32") for name in SEPARATOR_STEMS}
         self.frames = 0
-        self.sample_rate = 44100
+        self.sample_rate = SEPARATOR_SAMPLE_RATE
+        self.start_seconds = 0.0
         self.headroom = 1.0
 
     @classmethod
@@ -83,6 +86,7 @@ class StemBank:
         """한 번만 분리하고 조각별로 저장해 긴 곡의 메모리 사용을 제한한다."""
         start, duration = _segment_request(start, end)
         bank = cls(source)
+        bank.start_seconds = start
         try:
             _decode_input(bank.source, bank.original_path, start, duration, progress, cancel_requested, language)
             with wave.open(str(bank.original_path)) as original:
@@ -131,6 +135,45 @@ class StemBank:
     def close(self):
         """재생·저장이 끝난 뒤 직접 만든 임시 파일만 회수한다."""
         self._temporary.cleanup()
+
+    def analyze_guitar(self, *, language="ko", progress=None, cancel_requested=None):
+        """준비된 스테레오 기타를 원래 레벨로 읽어 선택 구간의 FFT 코드표를 만든다."""
+        from scipy.signal import firwin, resample_poly
+
+        _check_cancelled(cancel_requested, language)
+        rate = self.sample_rate // 2
+        message = tr("mixer.analyzing_guitar", language)
+        with self.paths["guitar"].open("rb") as stream:
+            if (self.sample_rate != SEPARATOR_SAMPLE_RATE or not 0 < self.frames <= self.sample_rate * MAX_REMOVAL_SECONDS
+                    or os.fstat(stream.fileno()).st_size != self.frames * 8):
+                raise ValueError(tr("mixer.invalid_guitar_pcm", language))
+            # Match the 44.1 → 22.05 kHz polyphase FIR used in the paired study.
+            # Carry both sides of the 41-tap filter and stay on even input frames.
+            half_width = 20
+            kernel = firwin(2 * half_width + 1, .5, window=("kaiser", 5.)).astype(np.float32)
+            samples = np.empty(((self.frames + 1) // 2, 2), dtype=np.float32)
+            block_frames = 131072
+            for start in range(0, self.frames, block_frames):
+                _check_cancelled(cancel_requested, language)
+                stop = min(start + block_frames, self.frames)
+                left, right = max(0, start - half_width), min(self.frames, stop + half_width)
+                stream.seek(left * 8)
+                raw = stream.read((right - left) * 8)
+                if len(raw) != (right - left) * 8:
+                    raise ValueError(tr("mixer.invalid_guitar_pcm", language))
+                stereo = np.frombuffer(raw, "<f4").reshape(-1, 2)
+                if not np.isfinite(stereo).all():
+                    raise ValueError(tr("mixer.invalid_guitar_pcm", language))
+                filtered = resample_poly(stereo, 1, 2, axis=0, window=kernel)
+                samples[start // 2:(stop + 1) // 2] = filtered[(start - left) // 2:(stop - left + 1) // 2]
+                if progress:
+                    progress(10 * stop / self.frames, message)
+        result = analyze_song_chords(
+            samples, rate, method="fft", cancel_requested=cancel_requested,
+            progress=(lambda fraction: progress(10 + 90 * fraction, message)) if progress else None)
+        _check_cancelled(cancel_requested, language)
+        result.update(analysis_source="guitar_stem", source_start_seconds=self.start_seconds)
+        return result
 
     def export(self, destination, state, *, stem=None, cancel_requested=None, language="ko"):
         """레벨 사본을 새 WAV에 기록하고 취소·이름 충돌 시 기존 파일을 보호한다."""
@@ -240,6 +283,7 @@ class MixerSession:
         self.state = MixState()
         self.error = self.message = ""
         self.saved_path = None
+        self.guitar_analysis = None
         self.progress = 0.0
         self.operation = ""
         self._generation = 0
@@ -269,7 +313,7 @@ class MixerSession:
             try:
                 value = action(cancel.is_set, report)
                 self._events.put((generation, operation, value))
-            except StemRemovalCancelled:
+            except (StemRemovalCancelled, ChordAnalysisCancelled):
                 self._events.put((generation, "cancelled", None))
             except Exception as exc:
                 self._events.put((generation, "error", str(exc)))
@@ -302,6 +346,15 @@ class MixerSession:
         self._start("export", lambda cancel, progress: bank.export(
             destination, frozen, stem=stem, language=language, cancel_requested=cancel))
 
+    def analyze_guitar(self, *, language="ko"):
+        """분리된 기타를 작업자에게 빌려주고 세션의 별도 코드 결과만 갱신한다."""
+        self.poll()
+        if self.busy or self.bank is None:
+            raise RuntimeError("Mixer is not ready")
+        bank = self.bank
+        self._start("guitar_fft", lambda cancel, progress: bank.analyze_guitar(
+            language=language, cancel_requested=cancel, progress=progress))
+
     def toggle(self):
         """명시적인 재생 클릭 때만 장치를 열고 같은 분리음 파일을 사용한다."""
         if self.busy or self.bank is None:
@@ -333,6 +386,7 @@ class MixerSession:
         if self.bank or self.player:
             self._retired.append((self.player, self.bank))
         self.player = self.bank = None
+        self.guitar_analysis = None
         self.error = self.message = ""
         self.saved_path = None
         self.poll()
@@ -344,7 +398,7 @@ class MixerSession:
                 generation, kind, value = self._events.get_nowait()
             except queue.Empty:
                 break
-            if generation != self._generation or (self._cancel.is_set() and kind == "prepare"):
+            if generation != self._generation or (self._cancel.is_set() and kind in ("prepare", "guitar_fft")):
                 if kind == "prepare":
                     self._retired.append((None, value))
                 if generation == self._generation:
@@ -360,6 +414,9 @@ class MixerSession:
                 self.progress = 100.0
             elif kind == "export":
                 self.saved_path = value
+                self.progress = 100.0
+            elif kind == "guitar_fft":
+                self.guitar_analysis = value
                 self.progress = 100.0
             elif kind == "error":
                 self.error = value
