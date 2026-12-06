@@ -1,4 +1,4 @@
-ToneMatch TMP 0.1.01 - Third-Party Notices
+ToneMatch TMP - Third-Party Notices
 ===========================================
 
 ToneMatch TMP application source
@@ -18,6 +18,39 @@ Nanum Gothic Regular is redistributed unmodified under SIL Open Font License 1.1
 Font notice: licenses/NanumGothic-OFL.txt.
 Font source: https://github.com/google/fonts/tree/main/ofl/nanumgothic
 No code from the Reddit-linked GPL chordid project was copied.
+
+Optional madmom DeepChroma and chord CRF
+----------------------------------------
+Filip Korzeniowski and Gerhard Widmer, Feature Learning for Chord Recognition:
+The Deep Chroma Extractor (ISMIR 2016). ToneMatch TMP adapts the upstream
+DeepChroma and CRF inference for NumPy/SciPy. madmom source is published
+under a BSD license. See licenses/madmom-LICENSE.txt for the upstream notice.
+Upstream implementation:
+https://github.com/CPJKU/madmom/blob/v0.16.1/madmom/features/chords.py
+
+The unmodified chroma_dnn.pkl and chords_dccrf.pkl model files are downloaded
+from CPJKU on first use and are licensed under CC BY-NC-SA 4.0. Commercial
+use requires separate permission from the rights holders. The developer ZIP
+includes the adapter and attribution. It retrieves the model bytes separately.
+Model source and terms:
+https://github.com/CPJKU/madmom_models/tree/31fe6ce52affb794c2e3511908fbeccfd68f6925
+https://github.com/CPJKU/madmom_models/blob/31fe6ce52affb794c2e3511908fbeccfd68f6925/LICENSE
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Optional Chordino plugin and Sonic Annotator host
+-------------------------------------------------
+Chordino is part of NNLS Chroma by Matthias Mauch and contributors, under the
+GNU General Public License version 2 or later. ToneMatch TMP runs the Vamp
+plugin in the separate Sonic Annotator 1.7 process. Sonic Annotator is also
+licensed under GPL version 2 or later. Its archive includes COPYING.txt,
+README.txt and component notices. The host is obtained from the Sonic
+Visualiser project's Windows release. The x64 plugin DLL is obtained from
+jotapemj's community build of NNLS Chroma v1.1. Both downloads are pinned by
+byte length and SHA-256 and take place on demand on the user's PC.
+NNLS Chroma source and license: https://github.com/c4dm/nnls-chroma
+Windows plugin release: https://github.com/jotapemj/nnls-chroma-win64/releases/tag/v1.1-win64
+Sonic Annotator source and notices: https://github.com/sonic-visualiser/sonic-annotator/tree/sonic-annotator-1.7
+Sonic Annotator release: https://github.com/sonic-visualiser/sonic-annotator/releases/tag/sonic-annotator-1.7
 
 C++ live DSP build/runtime components
 -------------------------------------

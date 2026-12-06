@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 from engine import human_feature_rows
 from chord_edits import effective_voicing
-from i18n import tr, voicing_context_lines
+from i18n import chord_display_labels, engine_evidence_line, tr, voicing_context_lines
 from chord_chart import uncertainty_description
 from voicing import pitch_class_names
 
@@ -279,17 +279,20 @@ def save_html(result: dict, path: str | Path) -> None:
             required = pitch_class_names(evidence.get("required_pitch_classes", event.get("pitch_classes", ()))) or "—"
             notes_html = (f"{html.escape(tr('ui.voicing_observed_notes', language))}: {notes_html}<br>"
                           f"{html.escape(tr('ui.voicing_template_notes', language))}: {html.escape(required)}")
-        symbol = "?" if unknown else str(event["symbol"])
+        primary, secondary = chord_display_labels(event, voicing_analysis.get('priority', 'chord'), language)
         confidence = "—"
         if not unknown:
             try:
-                value = float(event.get("confidence", 0.0))
+                value = float(event.get("confidence"))
             except (TypeError, ValueError):
                 value = math.nan
             if math.isfinite(value):
                 confidence = f"{int(round(max(0.0, min(1.0, value)) * 100))}/100"
             confidence = f"{html.escape(tr('ui.voicing_confidence', language))} {confidence}"
         evidence_lines = []
+        engine_line = engine_evidence_line(event, language)
+        if engine_line:
+            evidence_lines.append(engine_line)
         if event.get('manual_edit'):
             evidence_lines.append(tr('edit.manual', language))
         reason = uncertainty_description(event, language)
@@ -308,7 +311,7 @@ def save_html(result: dict, path: str | Path) -> None:
         voicing_rows.append(
             "<tr>"
             f"<td>{event['start_seconds'] + voicing_offset:.1f}s–{event['end_seconds'] + voicing_offset:.1f}s</td>"
-            f"<td><b>{html.escape(symbol)}</b><br>{confidence}{unknown_label}<br>{notes_html}{evidence_html}</td>"
+            f"<td><b>{html.escape(primary)}</b><br>{confidence}{unknown_label}<br>{html.escape(secondary)}<br>{notes_html}{evidence_html}</td>"
             "</tr>"
         )
     voicing_body = "".join(voicing_rows) or f"<tr><td colspan='2'>{html.escape(tr('ui.voicing_empty', language))}</td></tr>"

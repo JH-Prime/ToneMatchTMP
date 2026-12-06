@@ -49,10 +49,53 @@ def pdf_detail_text(result):
     _font()
     analysis = effective_voicing(result)
     chart = build_chord_chart(analysis, bpm=120, duration_seconds=1.)
-    return "\n".join(_detail_lines(chart["pages"][0], analysis["events"], result["language"]))
+    return "\n".join(_detail_lines(chart["pages"][0], analysis["events"], result["language"], chart["priority"]))
 
 
 class UncertaintyDisplayTests(unittest.TestCase):
+    def test_hybrid_root_and_chord_views_preserve_attribution_after_reopen_and_edit(self):
+        from pathlib import Path
+        import tempfile
+        from chord_edits import load_result, parse_symbol
+        from engine import ANALYSIS_SCHEMA, save_json
+        from chart_pdf import save_chart_pdf
+        from pypdf import PdfReader
+        data = uncertain_result()
+        data['schema'] = ANALYSIS_SCHEMA
+        analysis = data['chord_voicing']
+        analysis.update(priority='root', method_id='madmom_chordino')
+        event = analysis['events'][0]
+        event.update(parse_symbol('Cmaj7/E'))
+        event.pop('confidence')
+        event['evidence'] = {'engine_labels': {'madmom': 'Am', 'chordino': 'Cmaj7/E'}, 'label_source': 'chordino',
+                             'observed_pitch_classes': []}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'root.json'
+            save_json(data, path)
+            restored = load_result(path, 'en')
+            for render in (ui_text, html_text, pdf_detail_text):
+                output = render(restored)
+                for text in ('Chord name · Cmaj7/E', 'madmom Am', 'Chordino Cmaj7/E', 'Label source · Chordino'):
+                    self.assertIn(text, output)
+                self.assertNotIn('0/100', output)
+            self.assertIn('<b>C</b>', html_text(restored))
+            pdf = Path(folder) / 'chart.pdf'
+            save_chart_pdf(restored, pdf)
+            text = PdfReader(pdf).pages[0].extract_text()
+            self.assertIn('Root first', text)
+            self.assertIn('madmom + Chordino', text)
+            self.assertIn('Chord name · Cmaj7/E', text)
+            edited = set_correction(restored, 0, 'Bb7/D')
+            self.assertIn('<b>Bb</b>', html_text(edited))
+            self.assertNotIn('Label source · Chordino', html_text(edited))
+            restored['chord_voicing']['priority'] = 'chord'
+            self.assertIn('<b>Cmaj7/E</b>', html_text(restored))
+            self.assertIn('Root · C', ui_text(restored))
+            restored['chord_voicing']['priority'] = 'guess'
+            save_json(restored, path)
+            with self.assertRaisesRegex(ValueError, 'priority'):
+                load_result(path)
+
     def setUp(self):
         self.enterContext(patch("tkinter.Tk", side_effect=AssertionError("No windows allowed")))
         self.enterContext(patch("tkinter.Toplevel", side_effect=AssertionError("No windows allowed")))

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import re
 
 
 LANGUAGE_LABELS = {"ko": "한국어", "en": "English"}
@@ -12,8 +13,18 @@ TEXT: dict[str, dict[str, str]] = {
     "practice.open": {"ko": "연습 반주…", "en": "Practice backing…"},
     "analysis.method": {"ko": "코드 분석 방식", "en": "Chord analysis method"},
     "analysis.method_used": {"ko": "분석 방식: {method}", "en": "Analysis method: {method}"},
+    "analysis.priority": {"ko": "분석 기준", "en": "Analysis priority"},
+    "analysis.priority_root": {"ko": "근음 중심", "en": "Root first"},
+    "analysis.priority_chord": {"ko": "코드명 중심", "en": "Chord name first"},
+    "analysis.root": {"ko": "근음", "en": "Root"},
+    "analysis.chord_name": {"ko": "코드명", "en": "Chord name"},
+    "analysis.engine_estimates": {"ko": "엔진별 후보", "en": "Engine estimates"},
+    "analysis.label_source": {"ko": "채택한 엔진", "en": "Label source"},
+    "analysis.legacy_method": {"ko": "이전 결과 · 방식 미기록", "en": "Legacy result · method not recorded"},
+    "analysis.external_hint": {"ko": "처음 사용할 때 필요한 파일을 내려받아 SHA-256을 확인합니다. 음원은 PC에서만 처리합니다.", "en": "First use downloads the required files and verifies their SHA-256. Audio stays on your PC."},
+    "analysis.madmom_hint": {"ko": "madmom 모델은 비상업용(CC BY-NC-SA 4.0)입니다.", "en": "The madmom models are for noncommercial use (CC BY-NC-SA 4.0)."},
     "analysis.method_hint": {"ko": "CQT: 로그 음높이 · FFT: 기존 방식. 곡에 따라 결과가 다를 수 있습니다.", "en": "CQT: logarithmic pitches · FFT: legacy method. Results depend on the recording."},
-    "progress.chord_method": {"ko": "전체 음원 {method}·크로마·코드 흐름 분석 중…", "en": "Analyzing full-recording {method}, chroma and chord sequence…"},
+    "progress.chord_method": {"ko": "전체 음원의 코드 분석 중 · {method}", "en": "Analyzing chords in the full recording · {method}"},
     "analysis.chords": {"ko": "코드만 분석", "en": "Chords only"},
     "analysis.tone": {"ko": "톤 + 코드 분석", "en": "Tone + chords"},
     "analysis.chords_notice": {"ko": "원본 전체 음원의 {method} 코드 추정입니다. 기타 분리·톤 추천 없이 분석하며 코드의 정답을 보장하지 않습니다.", "en": "Original-mixture {method} chord estimate without guitar separation or tone matching. Chord correctness is not guaranteed."},
@@ -505,6 +516,42 @@ def tr(key: str, language: str = "ko", **values: object) -> str:
         return localized
 
 
+def chord_display_labels(event: dict, priority: str, language: str) -> tuple[str, str]:
+    """현재 유효 이벤트의 근음과 코드명을 선택한 우선순위로 표시한다."""
+    from voicing import NOTE_NAMES
+    symbol = event.get('symbol', event.get('label', '?')) or '?'
+    if event.get('chord_type') == 'unknown':
+        symbol = '?'
+    pc = event.get('root_pc')
+    root = NOTE_NAMES[pc] if type(pc) is int and 0 <= pc < 12 else '?'
+    # Older results can retain a full symbol without a root field. Keep the
+    # spelling of the selected chord, including a user's enharmonic choice.
+    match = re.match(r'([A-G])([#♯b♭]?)', symbol)
+    if match:
+        step = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}[match[1]]
+        adjustment = {'#': 1, '♯': 1, 'b': -1, '♭': -1, '': 0}[match[2]]
+        if pc is None or (step + adjustment) % 12 == pc:
+            root = match[0]
+    if priority == 'root':
+        return root, tr('analysis.chord_name', language) + ' · ' + symbol
+    return symbol, tr('analysis.root', language) + ' · ' + root
+
+
+def engine_evidence_line(event: dict, language: str) -> str:
+    """구간마다 실제로 사용한 엔진별 후보와 최종 기호의 출처를 설명한다."""
+    from chord_methods import method_label
+    evidence = event.get('evidence') or {}
+    labels = evidence.get('engine_labels') or {}
+    if not labels:
+        return ''
+    estimates = ', '.join(method_label(engine, language) + ' ' + symbol for engine, symbol in labels.items())
+    line = tr('analysis.engine_estimates', language) + ' · ' + estimates
+    source = evidence.get('label_source')
+    if source in labels:
+        line += ' | ' + tr('analysis.label_source', language) + ' · ' + method_label(source, language)
+    return line
+
+
 def voicing_context_lines(analysis: dict, language: str = "ko") -> list[str]:
     """GUI와 HTML에서 코드의 분석 출처·근거·보조 분석·실패 안내를 일관되게 만든다."""
     source = analysis.get("analysis_source", "guitar_stem")
@@ -512,9 +559,11 @@ def voicing_context_lines(analysis: dict, language: str = "ko") -> list[str]:
         source = "provided_audio"
     lines = [tr(f"ui.voicing_source_{source}", language)]
     from song_chords import chord_method_id
+    from chord_methods import method_label
     method = chord_method_id(analysis)
-    label = method.upper() if method != 'legacy' else ('이전 결과 · 방식 미기록' if language == 'ko' else 'Legacy result · method not recorded')
-    lines.append(tr('analysis.method_used', language, method=label))
+    label = method_label(method, language) if method != 'legacy' else tr('analysis.legacy_method', language)
+    lines.append(tr('analysis.method_used', language, method=label) + ' · '
+                 + tr('analysis.priority_' + analysis.get('priority', 'chord'), language))
     diagnostics = analysis.get("diagnostics", {})
     fallback = analysis.get("fallback", {})
     if fallback.get("selected"):
@@ -524,7 +573,7 @@ def voicing_context_lines(analysis: dict, language: str = "ko") -> list[str]:
         lines.append(tr(key, language))
     if float(fallback.get("primary_input_rms_dbfs", 0.0)) < -50.0 and source == "guitar_stem":
         lines.append(tr("ui.voicing_weak_stem", language))
-    if diagnostics:
+    if diagnostics and (method in ('legacy', 'cqt', 'fft') or 'input_rms_dbfs' in diagnostics):
         level = float(diagnostics.get("input_rms_dbfs", -240.0))
         rms = f"{level:.1f}" if math.isfinite(level) else "—"
         lines.append(tr("ui.voicing_diagnostics", language, reliable=diagnostics.get("reliable_frame_count", 0),

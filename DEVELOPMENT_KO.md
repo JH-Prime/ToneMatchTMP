@@ -1,10 +1,16 @@
 # ToneMatch TMP 개발자 안내서 · 0.1.16
 
+## 전체 음원 분석 방식
+
+`engine.analyze_file`은 `chord_method`와 `chord_priority`를 입력으로 받습니다. 기본값은 각각 `cqt`, `chord`입니다. `song_chords`는 내장 CQT·FFT를 직접 실행하고, 여섯 외부·조합 방식은 `chord_methods`에 전달합니다. 선택된 엔진을 한 번씩 실행해 시작·종료 지점으로 구간을 나누고, 각 구간에 `evidence.engine_labels`와 `evidence.label_source`를 기록합니다. 조합에 포함된 TMP는 FFT입니다. 근음 중심일 때 madmom → Chordino → FFT 순서로 먼저 알 수 있는 근음을 고릅니다. 그 근음에 일치하는 실제 기호 중 Chordino, 이어서 FFT를 우선합니다. 코드명 중심은 Chordino → FFT → madmom 순서의 첫 유효 기호를 씁니다. 모두 미확정이면 해당 구간을 미확정으로 남깁니다. [채점 기준과 선택별 결과](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.16/parent-session-runs/v0-1-16/selector-study.json)
+
+madmom 추론은 고정 모델의 수치 배열만 읽습니다. Chordino는 고정된 Sonic Annotator와 NNLS 플러그인을 작업별 임시 폴더에서 실행합니다. 필요한 도구가 없으면 SHA-256과 길이를 검증해 캐시한 뒤 분석합니다. 패키지에서 합성 C장화음과 실제 세 엔진의 경로를 검사하려면 `ToneMatchTMP.exe --self-test-chord-engines 결과.json`을 사용합니다. 이 진단은 창이나 오디오 출력 장치를 열지 않으며 첫 실행 시 외부 리소스를 내려받습니다. [모델과 실행 파일의 출처](THIRD_PARTY_NOTICES.txt)
+
 ## 믹서의 기타 분석 경로
 
 `StemBank.analyze_guitar`는 준비된 기타 PCM의 길이와 유한값을 검사하고 44.1 kHz 스테레오를 22.05 kHz로 변환합니다. 블록 경계 양쪽에 FIR 필터에 필요한 샘플을 포함합니다. 기존 FFT 분석기로 보낸 결과에는 `analysis_source="guitar_stem"`과 원본 시작 시각을 기록합니다. 결과를 보관하고 표시하는 주체는 믹서 세션입니다. 세션의 작업 중지, 입력 변경, 실패 뒤의 상태를 확인할 때 메인 코드표의 편집 내용과 별도로 검사합니다.
 
-분리된 기타의 동일 구간 여섯 개에서 직접 분석과 연구용 WAV 입력의 FFT 이벤트가 모두 일치했습니다. 분석 입력은 믹서 페이더를 거치지 않습니다. 실제 창·스피커 확인은 별도 검증 항목입니다. [직접 경로의 입력 해시와 결과](parent-session-runs/v0-1-16/guitar-source-study.json)
+분리된 기타의 동일 구간 여섯 개에서 직접 분석과 연구용 WAV 입력의 FFT 이벤트가 모두 일치했습니다. 분석 입력은 믹서 페이더를 거치지 않습니다. 실제 창·스피커 확인은 별도 검증 항목입니다. [직접 경로의 입력 해시와 결과](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.16/parent-session-runs/v0-1-16/guitar-source-study.json)
 
 ## v0.1.15 · 코드 판정 지표
 

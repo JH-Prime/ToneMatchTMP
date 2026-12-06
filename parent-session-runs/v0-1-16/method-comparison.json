@@ -280,9 +280,9 @@
     "annotation.zip": "8daa02e6417ccca1685feb44b135e95928ad7037e5032ecb326b5791856fda99"
   },
   "candidate_source_sha256": {
-    "engine.py": "41a5af27f4a3878b02a9d8161b47cb06bed7ad4187142e561cc11a606732499b",
+    "engine.py": "1367b25d9c3425d93315b0eb7fb8c45226ccfd4b8515e8fc0a5bab1cab59558e",
     "voicing.py": "ed0c45f0edfab9bed48df86f79daab736e1ad67d2e063e1a8511c3f40745425e",
-    "song_chords.py": "5d5a2d08481371abf159648d9be6b420690a14df5c41961776c84cdbb3f7d6b1",
+    "song_chords.py": "136e5620222756653527f4023c05452f224c437d1151dac1fc5bacf0ce5fb21f",
     "guitar_shapes.py": "b1a987c9d822c9aee38f7ccd7b99fbefe6ae52420d9da6ab326b40347bd919d5"
   },
   "baseline_source_sha256": {
@@ -291,7 +291,7 @@
     "song_chords.py": "5d5a2d08481371abf159648d9be6b420690a14df5c41961776c84cdbb3f7d6b1",
     "guitar_shapes.py": "b1a987c9d822c9aee38f7ccd7b99fbefe6ae52420d9da6ab326b40347bd919d5"
   },
-  "paired_report_sha256": "170d010df62901f11d91625d3a02bd7be783e88cb21eb7163b5d68f7c203b3db",
+  "paired_report_sha256": "b82de1f20bc1af66eaffd57ff4602247a972f382a364a53d6ac6b88684668814",
   "scoring": "Identical duration overlap, annotations and denominators for all methods. Root uses all tonal time, strict uses supported full chord vocabulary (root, pitch classes and effective bass); unknown stays in both. Extended chords and inversions do not become plain triads for any method. Seventh score requires the correct root and seventh type. FMP and madmom cannot explicitly emit a seventh. See real-summary.json for full protocol. Two annotated full songs and 180 microphone takes from six GuitarSet musicians sharing 30 arrangements are separate populations. Held-out refers to this patch's TMP tuning; these recordings were scored before. No independent test for selecting the best external method from these results. External/fused outputs are research comparisons.",
   "groups": {
     "guitarset_performed": {

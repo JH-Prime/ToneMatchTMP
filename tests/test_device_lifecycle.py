@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from app import ToneMatchApp
+from chord_methods import METHODS, method_label
 from devices import device_label
 from engine import AnalysisError
 from i18n import tr
@@ -43,6 +44,10 @@ def application(chords_only=False):
     view.device_var = Value(device_label(view.device_id, view.language))
     view.chords_only_var = Value(chords_only)
     view.chord_method_var = Value('CQT')
+    view.chord_priority_var = Value('chord')
+    view.chord_method_labels = {method_label(method, 'ko'): method for method in METHODS}
+    view.chord_method_hint = Value('')
+    view.chord_priority_buttons = [Control(), Control()]
     view.file_var = Value('local-test.wav')
     view.start_var = Value('10')
     view.end_var = Value('20')
@@ -68,6 +73,45 @@ def chord_result():
 
 
 class DeviceLifecycleTests(unittest.TestCase):
+    def test_chord_controls_supply_each_engine_and_priority_without_a_new_workspace(self):
+        for method in METHODS:
+            for priority in ('root', 'chord'):
+                with self.subTest(method=method, priority=priority):
+                    view = application(True)
+                    view.chord_method_var.set(method_label(method, view.language))
+                    view.chord_priority_var.set(priority)
+                    view._parse_inputs.return_value = ('fixture.wav', 10., 14.)
+                    view.pickup_var = Value('unknown')
+                    view.mix_var = Value('auto')
+                    view.output_var = Value('frfr')
+                    view.compute_var = Value('auto')
+                    from i18n import choice_label
+                    for key, value in [('pickup', 'unknown'), ('mix', 'auto'), ('output', 'frfr'), ('compute', 'auto')]:
+                        getattr(view, key + '_var').set(choice_label(key, value, view.language))
+                    view._update_analysis_availability()
+                    self.assertEqual('SHA-256' in view.chord_method_hint.get(), method not in ('cqt', 'fft'))
+                    with patch('app.threading.Thread') as thread:
+                        ToneMatchApp._start_analysis(view)
+                    request = thread.call_args.kwargs['args'][0]
+                    self.assertEqual((request['chord_method'], request['chord_priority']), (method, priority))
+
+    def test_chord_preferences_survive_restart_and_legacy_settings_keep_defaults(self):
+        with tempfile.TemporaryDirectory() as folder:
+            app = types.SimpleNamespace(data_root=Path(folder), language='ko', device_id='tone_master_pro',
+                                        compute_backend_code='auto', chord_method_code='cqt', chord_priority_code='chord')
+            settings = app.data_root / 'settings.json'
+            settings.write_text('{"language": "en"}', encoding='utf-8')
+            ToneMatchApp._load_settings(app)
+            self.assertEqual((app.chord_method_code, app.chord_priority_code), ('cqt', 'chord'))
+            app.chord_method_code, app.chord_priority_var = 'madmom_chordino', Value('root')
+            ToneMatchApp._save_settings(app)
+            app.chord_method_code = 'cqt'
+            ToneMatchApp._load_settings(app)
+            self.assertEqual((app.chord_method_code, app.chord_priority_code), ('madmom_chordino', 'root'))
+            settings.write_text('{"chord_method": [], "chord_priority": "invalid"}', encoding='utf-8')
+            ToneMatchApp._load_settings(app)
+            self.assertEqual((app.chord_method_code, app.chord_priority_code), ('madmom_chordino', 'root'))
+
     def test_invalid_saved_settings_leave_valid_fields_and_defaults_available(self):
         with tempfile.TemporaryDirectory() as folder:
             app = types.SimpleNamespace(data_root=Path(folder), language='ko',

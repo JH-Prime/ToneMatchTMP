@@ -1,0 +1,70 @@
+"""Checksum-pinned, on-demand resources used by the optional chord recognizers."""
+
+import hashlib
+import os
+from pathlib import Path
+import tempfile
+import urllib.error
+import urllib.request
+
+from package_runtime import managed_data_root
+
+
+def cache_dir():
+    """외부 엔진 자원은 설치 폴더가 아닌 사용자 캐시에 보관한다."""
+    root = managed_data_root()
+    if root is None:
+        local = Path(os.environ.get('LOCALAPPDATA', ''))
+        root = (local if local.is_absolute() else Path.home() / 'AppData' / 'Local') / 'ToneMatchTMP'
+    path = root / 'cache' / 'chord-engines'
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def _cancel(check):
+    if check and check():
+        raise InterruptedError('Chord analysis cancelled')
+
+
+def cached_download(filename, url, sha256, size, cancel_requested=None):
+    """검증된 입력만 원자적으로 게시하며, 오프라인 재사용 시에도 해시를 확인한다."""
+    if Path(filename).name != filename or not url.startswith('https://') or size <= 0:
+        raise ValueError('Invalid chord engine resource')
+    root = cache_dir()
+    target = root / filename
+    _cancel(cancel_requested)
+    if target.is_file() and target.stat().st_size == size:
+        with target.open('rb') as stream:
+            if hashlib.file_digest(stream, 'sha256').hexdigest() == sha256:
+                return target
+    request = urllib.request.Request(url, headers={'User-Agent': 'ToneMatchTMP-chord-analysis'})
+    temp = None
+    try:
+        with urllib.request.urlopen(request, timeout=20) as remote:
+            if not remote.geturl().startswith('https://'):
+                raise ValueError('Insecure chord engine download')
+            digest = hashlib.sha256()
+            written = 0
+            with tempfile.NamedTemporaryFile(dir=root, prefix=filename+'.', suffix='.part', delete=False) as out:
+                temp = Path(out.name)
+                while True:
+                    _cancel(cancel_requested)
+                    block = remote.read(256 * 1024)
+                    if not block:
+                        break
+                    written += len(block)
+                    if written > size:
+                        raise ValueError('Chord engine resource larger than expected')
+                    out.write(block)
+                    digest.update(block)
+            if written != size or digest.hexdigest() != sha256:
+                raise ValueError('Chord engine download failed integrity verification: '+filename)
+        _cancel(cancel_requested)
+        temp.replace(target)
+        return target
+    except urllib.error.URLError as exc:
+        raise OSError('외부 분석 자료를 받을 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요. '
+                      'Could not download chord engine resource: '+filename) from exc
+    finally:
+        if temp is not None:
+            temp.unlink(missing_ok=True)

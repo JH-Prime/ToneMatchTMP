@@ -5,7 +5,7 @@ Version: v01
 Status: Verified source acceptance
 Created: 2026-11-30 21:21 KST
 Baseline: v0.1.15 at ed3089468c5abf44d60cefff8375d5aef521e1a8
-Current Completion State: Final detector passed the full software suite and both paired recording studies
+Current Completion State: Eight selectable methods passed the matched real-recording study and guarded software tests
 Remaining Work: Developer archive, update and public download verification
 Next Step: Build from the accepted source and verify the immutable release.
 Score: 25/100 provisional. No user score recorded.
@@ -19,3 +19,7 @@ Study root errors first. Read published open-source implementations and evaluate
 Use isolated synthetic failures plus the full guarded software suite to detect regressions. Review worker lifetime and source isolation, confirm packaging source hashes and verify the immutable unsigned Development ZIP, update path and actual public download bytes. Preserve published assets and tag references. Native UI and listening are deferred by request. Keep source audio, reference scores and research downloads local. Public deliverables are implementation, reproducible descriptions and aggregate measurements.
 
 2026-12-04 21:04 KST · 48/100 provisional. Matched three-way comparison verified across 182 recordings, source parity verified on six stems, and guarded tests passed. See the QA snapshot for method-specific accuracy. Native UI and audible acceptance deferred.
+
+## Added scope confirmed December 5 KST
+
+Keep one chord analysis action. Choose one priority (root or chord name), then an engine: original TMP FFT/CQT, Chordino, madmom, TMP with either external method, the two external methods together, or all three. Ship the new selectors in this unpublished v0.1.16. Run real engine code on demand, show corroborating labels, keep original-source and mixer results separate, and verify the final routes and distributable. Preserve the old detector benchmark and record separately how the new app modes score.

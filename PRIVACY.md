@@ -17,6 +17,14 @@ contain file paths and error details; review them before sharing them with maint
   Those requests can disclose client/library metadata and connection information to
   the hosting service. Model weights stay in the user's cache and are not included
   in the application release. Cached operation does not require another model download.
+- When a selected chord analysis method includes madmom or Chordino, missing resources
+  are downloaded over HTTPS from their publishers on GitHub. GitHub and its asset hosts
+  receive connection information and an application user agent. The resource requests
+  contain fixed filenames. The recording stays on your computer. Built-in CQT and FFT
+  chord analysis use local resources.
+- Chordino writes the selected PCM to a floating-point WAV in a temporary job folder.
+  A local Sonic Annotator subprocess reads the WAV and returns chord intervals. The app
+  cleans up the job folder after the analysis, including on cancellation or a handled error.
 - Opening a help or reference link launches the user's browser and is subject to
   that destination's privacy policy. There is no ToneMatchTMP account service or
   application-maintainer analytics endpoint in this release.
@@ -35,6 +43,11 @@ as making no network requests: the portable startup update check is enabled by d
 
 Portable installations prefer the adjacent `data` folder, falling back to
 `%LOCALAPPDATA%\ToneMatchTMP` when the installation location is not writable.
+Optional chord models and tools are cached under `%LOCALAPPDATA%\ToneMatchTMP\cache\chord-engines`
+for portable installations, or under `cache\chord-engines` in the package's per-user
+LocalState for Store installations. On reuse, the application verifies each resource's
+size and SHA-256 locally. Deleting this cache makes the next analysis using that engine
+download its resources again.
 The updater keeps versioned copies under `%LOCALAPPDATA%\ToneMatchTMP\updates`.
 Store builds use their package's per-user `LocalState` for settings, logs, captures,
 and the generated Numba cache. Hugging Face has its own user cache, which may be
@@ -49,5 +62,5 @@ settings; separately saved exports remain the user's responsibility. The applica
 does not automatically delete private audio or earlier portable installations.
 
 입력 음원과 분석 결과는 로컬에서 처리·저장합니다. 포터블 시작 업데이트는 GitHub에,
-악기 분리의 최초 모델 다운로드는 Hugging Face에 연결됩니다. 로그를 공유하기 전에
+악기 분리의 최초 모델 다운로드는 Hugging Face에 연결됩니다. madmom·Chordino가 포함된 분석의 첫 실행은 GitHub에서 선택한 모델·도구를 받습니다. 음원은 로컬에서 분석하고 Chordino의 작업용 임시 WAV는 분석 종료 시 정리합니다. 로그를 공유하기 전에
 경로·파일명 등 개인정보를 확인하세요. 사용자 음원은 빌드·서명·배포 파일에 포함하지 않습니다.

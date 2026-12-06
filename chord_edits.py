@@ -173,10 +173,13 @@ def load_result(path, language='ko'):
             if recipe['template_id'] not in templates or not 0 <= float(recipe['match_percent']) <= 100:
                 raise ValueError('Invalid recipe template or score')
         analysis = incoming.get('chord_voicing', {})
+        from chord_methods import PRIORITIES
         from song_chords import chord_method_id
         if not isinstance(analysis, dict):
             raise ValueError('Invalid chord analysis')
         chord_method_id(analysis)
+        if analysis.get('priority', 'chord') not in PRIORITIES:
+            raise ValueError('Unsupported chord analysis priority')
         result = {key: incoming[key] for key in ('features', 'input_profile', 'recipes', 'chord_voicing',
                   'chord_corrections', 'chord_chart_settings', 'device_id', 'app_version') if key in incoming}
         result['schema'] = ANALYSIS_SCHEMA
@@ -225,6 +228,13 @@ def load_result(path, language='ko'):
             evidence = event.get('evidence') or {}
             if not isinstance(evidence, dict):
                 raise ValueError('Invalid chord evidence')
+            labels = evidence.get('engine_labels', {})
+            if not isinstance(labels, dict) or any(
+                    key not in ('fft', 'madmom', 'chordino') or not isinstance(value, str) or not 1 <= len(value) <= 32
+                    for key, value in labels.items()):
+                raise ValueError('Invalid per-engine chord labels')
+            if evidence.get('label_source') is not None and evidence['label_source'] not in labels:
+                raise ValueError('Invalid chord label source')
             if 'uncertainty_reason' in evidence:
                 reason = evidence['uncertainty_reason']
                 if not isinstance(reason, str) or reason not in UNCERTAINTY_REASONS:

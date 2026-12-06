@@ -20,6 +20,7 @@ from typing import Callable, Iterable
 import numpy as np
 
 from catalog import APP_VERSION, MODEL_GUIDE_REVISION, TARGET_FIRMWARE, TEMPLATES
+from chord_methods import METHODS, PRIORITIES, method_label
 from devices import device_by_id, device_label, is_supported_device
 from i18n import choice_code, choice_label, tr
 from reference_compare import InsufficientReferenceSignal, build_reference_profile
@@ -836,32 +837,36 @@ def _application_steps(output_mode: str, language: str) -> list[str]:
 
 
 def _analyze_chords(samples, sample_rate, start_seconds, language, progress=None, cancel_requested=None,
-                    progress_start=82, progress_span=3, chord_method='cqt'):
+                    progress_start=82, progress_span=3, chord_method='cqt', chord_priority='chord'):
     """이미 디코딩된 원본만 코드 분석에 쓰고 취소·실패를 명시적으로 전달한다."""
     try:
         result = analyze_song_chords(
-            samples, sample_rate, method=chord_method, cancel_requested=cancel_requested,
+            samples, sample_rate, method=chord_method, priority=chord_priority, cancel_requested=cancel_requested,
             progress=(lambda fraction: progress(progress_start + progress_span * fraction,
-                      tr("progress.chord_method", language, method=chord_method.upper()))) if progress else None,
+                      tr("progress.chord_method", language, method=method_label(chord_method, language)))) if progress else None,
         )
     except ChordAnalysisCancelled as exc:
         raise AnalysisError(tr("error.cancelled", language)) from exc
     except ValueError:
-        result = {"schema": "tonematch-voicing/v1", "method": chord_method.upper(), "method_id": chord_method,
+        if chord_method not in ('cqt', 'fft'):
+            raise
+        result = {"schema": "tonematch-voicing/v1", "method": method_label(chord_method, language), "method_id": chord_method,
                   "event_count": 0, "events": [], "tonal_coverage": 0,
                   "diagnostics": {"status": "unavailable", "reason": "invalid_chord_input"},
                   "limitations": []}
     result["analysis_source"] = "original_mix"
     result["source_start_seconds"] = float(start_seconds)
+    result["priority"] = chord_priority
     return result
 
 
-def _chords_only(source, start, end, language, progress, cancel_requested, chord_method):
+def _chords_only(source, start, end, language, progress, cancel_requested, chord_method, chord_priority):
     """기타 분리나 톤 추출 없이 원본 음원의 코드만 분석한다."""
     if cancel_requested and cancel_requested():
         raise AnalysisError(tr('error.cancelled', language))
     samples, rate, duration = decode_segment(source, start, end, progress, language)
-    chords = _analyze_chords(samples, rate, start, language, progress, cancel_requested, 20, 75, chord_method)
+    chords = _analyze_chords(samples, rate, start, language, progress, cancel_requested, 20, 75,
+                             chord_method, chord_priority)
     result = {
         'schema': ANALYSIS_SCHEMA, 'app_version': APP_VERSION,
         'analysis_kind': 'chords', 'device_id': 'none', 'features': {}, 'raw_features': {},
@@ -893,17 +898,21 @@ def analyze_file(
     analysis_kind: str = "tone",
     qc_firmware: str = quad_cortex.TARGET_COROS,
     chord_method: str = 'cqt',
+    chord_priority: str = 'chord',
 ) -> dict:
     """디코딩·기타 분리·DSP 분석·장치 레시피 조립의 전체 순서를 실행한다."""
     if analysis_kind not in {'tone', 'chords'}:
         raise ValueError('Unsupported analysis purpose')
-    if chord_method not in ('cqt', 'fft'):
+    if chord_method not in METHODS:
         raise ValueError('Unsupported chord analysis method')
+    if chord_priority not in PRIORITIES:
+        raise ValueError('Unsupported chord analysis priority')
     if (not math.isfinite(start_seconds) or not math.isfinite(end_seconds)
             or start_seconds < 0 or end_seconds < 0 or (end_seconds != 0 and end_seconds <= start_seconds)):
         raise ValueError('Analysis range must be finite, nonnegative and ordered')
     if analysis_kind == 'chords':
-        return _chords_only(source, start_seconds, end_seconds, language, progress, cancel_requested, chord_method)
+        return _chords_only(source, start_seconds, end_seconds, language, progress, cancel_requested,
+                            chord_method, chord_priority)
     if not is_supported_device(device_id):
         raise AnalysisError(tr("error.unsupported_device", language))
     if device_id == 'quad_cortex':
@@ -973,10 +982,10 @@ def analyze_file(
         reference_spectrum = None
     if progress:
         progress(80, tr("progress.features_done", language))
-        progress(82, tr("progress.chord_method", language, method=chord_method.upper()))
+        progress(82, tr("progress.chord_method", language, method=method_label(chord_method, language)))
     voicing_analysis = _analyze_chords(
         chord_samples, chord_rate, start_seconds, language, progress, cancel_requested,
-        chord_method=chord_method,
+        chord_method=chord_method, chord_priority=chord_priority,
     )
     del chord_samples
     if progress:
@@ -1067,13 +1076,15 @@ def relocalize_result(result: dict, language: str) -> dict:
     updated = dict(result)
     updated['analysis_kind'] = result.get('analysis_kind', 'tone')
     if updated['analysis_kind'] == 'chords':
+        method = chord_method_id(result.get('chord_voicing', {}))
+        label = method_label(method, language) if method != 'legacy' else tr('analysis.legacy_method', language)
         updated.update(language=language, device_id='none', device=tr('analysis.chords', language),
                        device_name=tr('analysis.chords', language), target_firmware='—',
-                       model_guide=chord_method_id(result.get('chord_voicing', {})).upper(),
+                       model_guide=label,
                        features={}, recipes=[], application_steps=[],
                        input_profile={'pickup_label': '—', 'output_mode_label': '—'},
                        warnings=[tr('analysis.chords_notice', language,
-                                    method=chord_method_id(result.get('chord_voicing', {})).upper())])
+                                    method=label)])
         return updated
     features = ToneFeatures(**result["features"])
     profile = result["input_profile"]

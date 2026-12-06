@@ -206,6 +206,7 @@ def build_chord_chart(
         "first_downbeat_seconds": first, "seconds_per_beat": seconds_per_beat,
         "seconds_per_bar": seconds_per_bar, "duration_seconds": duration,
         "source_start_seconds": offset, "source_kind": str(voicing.get("analysis_source", "provided_audio")),
+        "priority": voicing.get("priority", "chord"),
         "page_size": page_length, "bars_per_row": 4, "bar_count": bar_count,
         "event_count": len(events), "page_count": 0, "segment_count": 0,
         "diagnostics": diagnostics, "pages": [],

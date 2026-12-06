@@ -8,8 +8,8 @@
   "audible_output_tested": false,
   "headless": {
     "ok": true,
-    "tests": 587,
-    "seconds": 147.731,
+    "tests": 605,
+    "seconds": 160.333,
     "failures": 0,
     "errors": 0,
     "skipped": 0,
@@ -17,8 +17,8 @@
     "native_ui_tested": false,
     "audio_output_guard": true,
     "audible_output_tested": false,
-    "receipt_sha256": "c137645a3efd68b620e261f3406777a53cd7973d470d7654bb7b467c5c0b2c12",
-    "source_files_verified": 116,
+    "receipt_sha256": "e46c3527788a1048cdd0a5deb42e723362a2d3ed9c589d2e0b67a18c9a62baaf",
+    "source_files_verified": 123,
     "deferred_gui_tests": 92
   },
   "long_term_target_strict_pct": 95,
@@ -156,7 +156,7 @@
   },
   "real_recordings": {
     "report": "parent-session-runs/v0-1-16/real-summary.json",
-    "report_sha256": "170d010df62901f11d91625d3a02bd7be783e88cb21eb7163b5d68f7c203b3db",
+    "report_sha256": "b82de1f20bc1af66eaffd57ff4602247a972f382a364a53d6ac6b88684668814",
     "recordings": 182,
     "baseline_tag": "v0.1.15",
     "groups": {
@@ -656,14 +656,14 @@
   },
   "guitar_source_comparison": {
     "report": "parent-session-runs/v0-1-16/guitar-source-study.json",
-    "report_sha256": "cf70bbe1685cd89af7e03e6c309ee921096148187e96a4290d75c7ae5061930c",
+    "report_sha256": "97a4c28489d8199c2b195da28049635969159de1c4bd0b10a3d2967c00f39772",
     "paired_clips": 6,
     "paired_seconds": 96,
     "direct_fft_identical_events_clips": 6
   },
   "method_comparison": {
     "report": "parent-session-runs/v0-1-16/method-comparison.json",
-    "report_sha256": "cfdaf9753c213937ad8db407f60d619517302db44e5fc6bbcf15507fbd0b443d",
+    "report_sha256": "53d23a45599c7c5d8a8454a254f2ea33c8dbadc33fbd3692adaae5b62de35674",
     "same_input_recordings": 182,
     "methods": [
       "tmp_115_fft",
@@ -678,5 +678,49 @@
       "hybrid_madmom",
       "exploratory_all_four"
     ]
+  },
+  "selector_study": {
+    "report": "parent-session-runs/v0-1-16/selector-study.json",
+    "report_sha256": "6b3948395d18260869eff5c22c75b718f4faa8c37918cd49ed93bfa0658f5057",
+    "same_input_recordings": 182,
+    "selectors": [
+      "cqt",
+      "fft",
+      "madmom",
+      "chordino",
+      "tmp_madmom",
+      "tmp_chordino",
+      "madmom_chordino",
+      "all_three"
+    ],
+    "priorities": [
+      "chord",
+      "root"
+    ],
+    "evaluations": 2912,
+    "parity": {
+      "madmom_adapter_vs_upstream": {
+        "source_sha256": "afee2622310f4d538df99a1ee24d64f708da70f45320bdebe22c40a9835ac8f1",
+        "recordings": 182,
+        "events": 2496,
+        "identical": 182,
+        "mismatches": [],
+        "end_time": "last official interval clipped to exact PCM duration",
+        "waveform_hashes_verified": true
+      },
+      "chordino_adapter_vs_cached_events": {
+        "recordings": 182,
+        "all_codec_events_match": true,
+        "total_events": 2757,
+        "tested_entry": "engine._analyze_chords(...,chord_method='chordino')",
+        "source_sha256": "57c41495c05551ded51f5b237f9abf32a1a3f251ac4cacf5fe8a384514e919f0",
+        "checksums_verified_every_run": true,
+        "private_seeded_cache": true,
+        "network_blocked": true,
+        "hidden_host_no_playback": true,
+        "pinned_host_sha256": "c40717e029210cf1e1c97bc7dadea00cf4386327e67fdf9ca66027a91ea26693",
+        "pinned_plugin_sha256": "ba0f3b35dcc77d5d48b65d72794e37a0dc1f97aa953e9e1dfdcca7bc27d22ad9"
+      }
+    }
   }
 }

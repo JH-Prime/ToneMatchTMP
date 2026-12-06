@@ -1,8 +1,14 @@
 # ToneMatch TMP v0.1.16 · 개발 인수인계 / Developer Handoff
 
-믹서에서 분석할 때는 `StemBank.analyze_guitar`가 기존 기타 PCM을 읽고, `MixerSession`이 결과를 보관합니다. 이벤트의 구간 상대 시각에 원본 선택 시작 시각을 한 번 합산해 표시합니다. 메인 코드표의 데이터와 사용자 수정은 메인 창에서 관리합니다. [직접 FFT 경로 검증](parent-session-runs/v0-1-16/guitar-source-study.json)
+믹서에서 분석할 때는 `StemBank.analyze_guitar`가 기존 기타 PCM을 읽고, `MixerSession`이 결과를 보관합니다. 이벤트의 구간 상대 시각에 원본 선택 시작 시각을 한 번 합산해 표시합니다. 메인 코드표의 데이터와 사용자 수정은 메인 창에서 관리합니다. [직접 FFT 경로 검증](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.16/parent-session-runs/v0-1-16/guitar-source-study.json)
 
-FFT now combines a 1.2-second spectrum with repeated independent peaks from 0.4-second subwindows. Regression coverage includes a rearticulated bass under a sustained triad, its absent-root control, inversions, noise and single-note harmonics. Compare against the tagged v0.1.15 detector using identical decoded PCM. Reserve *You were a puppet master* and GuitarSet players 03–05 when interpreting this patch's tuning results. The two full songs reached 51.17% root agreement and 21.55% strict agreement. Future precision work should record both wrong and abstained time, particularly when fallback methods add more labels. [Paired recording metrics](parent-session-runs/v0-1-16/real-summary.json) · [Standalone and hybrid evaluation](parent-session-runs/v0-1-16/method-comparison.json)
+FFT now combines a 1.2-second spectrum with repeated independent peaks from 0.4-second subwindows. Regression coverage includes a rearticulated bass under a sustained triad, its absent-root control, inversions, noise and single-note harmonics. Compare against the tagged v0.1.15 detector using identical decoded PCM. Reserve *You were a puppet master* and GuitarSet players 03–05 when interpreting this patch's tuning results. The two full songs reached 51.17% root agreement and 21.55% strict agreement. Future precision work should record both wrong and abstained time, particularly when fallback methods add more labels. [Paired recording metrics](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.16/parent-session-runs/v0-1-16/real-summary.json) · [Standalone and hybrid evaluation](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.16/parent-session-runs/v0-1-16/method-comparison.json)
+
+### v0.1.16 분석 결과 해석 / Reading the results
+
+원본 코드 분석에서 근음 중심·코드명 중심 중 하나와 방식을 선택한다. 동시 선택한 엔진은 같은 구간의 후보를 보존하며, 채택한 표기는 한 엔진이 실제로 내놓은 기호다. 저장 결과는 분석 방식과 우선순위를 보존한다. 내장 CQT/FFT 또는 외부 엔진 한 가지만 쓰면 두 우선순위가 같은 구간 판정을 공유한다. 근음 중심 표시를 쓸 때도 직접 편집한 코드의 근음이 우선한다.
+
+The product selector uses eight methods and two priorities. The three-engine combination scored 80.01% root / 58.83% strict with root priority, and 77.51% / 61.52% with chord priority on two full mixes. On 180 GuitarSet performances the same choices scored 80.33% / 49.09% and 78.14% / 50.46%. The aggregates were known when the priority rules were chosen. Keep a new recording set for blind evaluation. The older fusion experiment and its scorer live in the method comparison linked above. The product selection and its input hashes are recorded separately. [Production selector results](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.16/parent-session-runs/v0-1-16/selector-study.json)
 
 ## v0.1.15
 
