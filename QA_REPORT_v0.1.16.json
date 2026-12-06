@@ -1,6 +1,6 @@
 {
   "app_version": "0.1.16",
-  "status": "source_acceptance_verified",
+  "status": "unsigned_developer_release_verified",
   "signed": false,
   "store_certified": false,
   "real_song_accuracy_measured": true,
@@ -722,5 +722,105 @@
         "pinned_plugin_sha256": "ba0f3b35dcc77d5d48b65d72794e37a0dc1f97aa953e9e1dfdcca7bc27d22ad9"
       }
     }
+  },
+  "source_commit": "5eaac11f7486136ace97601cda2900c0f6bcfe22",
+  "archive_verification": {
+    "ok": true,
+    "app_version": "0.1.16",
+    "verified_at_kst": "2026-12-06T20:36:17.715712+09:00",
+    "source_commit": "5eaac11f7486136ace97601cda2900c0f6bcfe22",
+    "source_inputs": 142,
+    "headless_tests": 605,
+    "headless_receipt_sha256": "e46c3527788a1048cdd0a5deb42e723362a2d3ed9c589d2e0b67a18c9a62baaf",
+    "headless_source_hashes_match": true,
+    "manifest_files": 5527,
+    "manifest_complete": true,
+    "sha256sums_entries_verified": 5,
+    "fresh_exe_self_test": true,
+    "embedded_executable_version_matches": true,
+    "frozen_pedal_seventh_change": true,
+    "frozen_open_maj7": true,
+    "frozen_mixer_guitar_fft": true,
+    "frozen_optional_chord_engines": true,
+    "selector_offline_reuse": true,
+    "practice_accompaniment_frozen_diagnostic": true,
+    "practice_frozen_sources_verified": true,
+    "cadence_major_minor": true,
+    "cadence_cycle_roundtrip": true,
+    "native_parity": true,
+    "native_abi_version": 2,
+    "private_paths_absent": true,
+    "media_weights_absent": true,
+    "development_jit_caches_absent": true,
+    "local_account_configs_absent": true,
+    "auto_update_full_archive_install": true,
+    "auto_update_cached_reopen": true,
+    "previous_release_updater_source_verified": true,
+    "auto_update_activated_cache_repaired": true,
+    "auto_update_offline_diagnostic": true,
+    "original_portable_data_preserved": true,
+    "auto_update_frozen_tls_context_verified": true,
+    "auto_update_frozen_https_live_verified": true,
+    "auto_update_frozen_https_release_version": "0.1.15",
+    "certificate_distrust_resource_sha256": "c916ce1b14ed8ca69e9b5c9fab22799a900dd610d6d4ec9b1347f4fd48e53718",
+    "network_accessed": true,
+    "native_ui_tested": false,
+    "audible_output_tested": false,
+    "full_recording_benchmark_verified": true,
+    "recording_study_sha256": "b82de1f20bc1af66eaffd57ff4602247a972f382a364a53d6ac6b88684668814",
+    "guitar_source_study_sha256": "97a4c28489d8199c2b195da28049635969159de1c4bd0b10a3d2967c00f39772",
+    "method_comparison_sha256": "53d23a45599c7c5d8a8454a254f2ea33c8dbadc33fbd3692adaae5b62de35674",
+    "selector_study_sha256": "6b3948395d18260869eff5c22c75b718f4faa8c37918cd49ed93bfa0658f5057",
+    "signature": "unsigned",
+    "public_signing_verified": false,
+    "store_certified": false,
+    "validation_directory": "work/v116-8sp9s0sk",
+    "archive_bytes": 357570137,
+    "archive_sha256": "2b607eb0dc0d8df5438cc05dde302d47862d6d44242126ab8549e4098bba6e47",
+    "manifest_sha256": "1bff1f533c78cd0433d4575dec08f159fdc32baf3ff7ebe1c8bd797a54b25f25",
+    "executable_sha256": "0b63074cf66c8d4eb78830b1ce453094ec554c010299ae1c6898aacd44bf5018"
+  },
+  "public_delivery": {
+    "ok": true,
+    "unauthenticated": true,
+    "actual_downloads_verified": true,
+    "frozen_exe_https_verified_after_publication": true,
+    "checked_at_kst": "2026-12-06T20:38:19.250888+09:00",
+    "url": "https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.16",
+    "published_at": "2026-12-06T11:37:16Z",
+    "tag_commit": "5eaac11f7486136ace97601cda2900c0f6bcfe22",
+    "assets": [
+      {
+        "name": "ToneMatchTMP-v0.1.16-ARCHIVE-VERIFICATION.json",
+        "size": 2607,
+        "digest": "sha256:ce90c774430a94979800d0992738136279790b74823ee6b918b61cbc73a4aaad",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.16/ToneMatchTMP-v0.1.16-ARCHIVE-VERIFICATION.json",
+        "downloaded_bytes": 2607,
+        "downloaded_sha256": "sha256:ce90c774430a94979800d0992738136279790b74823ee6b918b61cbc73a4aaad"
+      },
+      {
+        "name": "ToneMatchTMP-v0.1.16-SHA256SUMS.txt",
+        "size": 595,
+        "digest": "sha256:3f69f2995106590cc03afb71cdfa48d0b141ce1532a4713f6c8b5387c869bce7",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.16/ToneMatchTMP-v0.1.16-SHA256SUMS.txt",
+        "downloaded_bytes": 595,
+        "downloaded_sha256": "sha256:3f69f2995106590cc03afb71cdfa48d0b141ce1532a4713f6c8b5387c869bce7"
+      },
+      {
+        "name": "ToneMatchTMP-v0.1.16-Windows-x64-Portable-Dev.zip",
+        "size": 357570137,
+        "digest": "sha256:2b607eb0dc0d8df5438cc05dde302d47862d6d44242126ab8549e4098bba6e47",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.16/ToneMatchTMP-v0.1.16-Windows-x64-Portable-Dev.zip",
+        "downloaded_bytes": 357570137,
+        "downloaded_sha256": "sha256:2b607eb0dc0d8df5438cc05dde302d47862d6d44242126ab8549e4098bba6e47"
+      }
+    ]
+  },
+  "previous_version_preservation": {
+    "old_release_metadata_and_assets_preserved": true,
+    "old_tag_refs_preserved": true,
+    "previous_assets": 61,
+    "prior_releases": 24,
+    "prior_tag_refs": 47
   }
 }

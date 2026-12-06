@@ -40,6 +40,8 @@ This append-only record tracks source scope, verification, and artifact hashes. 
 
 ## v0.1.16 Full-mix chord analysis and direct guitar FFT
 
+Published 2026-12-06 20:37:16 KST from commit `5eaac11f7486136ace97601cda2900c0f6bcfe22`. The unsigned ZIP contains 357,570,137 bytes and 5,527 files listed in its manifest. SHA-256 `2b607eb0dc0d8df5438cc05dde302d47862d6d44242126ab8549e4098bba6e47`. All three public download hashes were verified. [Developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.16)
+
 Full-mix analysis accepts one priority and eight methods across built-in CQT/FFT, madmom DeepChroma + CRF, Chordino and their supported combinations. On the same two full songs, the three-engine combination reached 80.01% root and 58.83% strict agreement with root priority, or 77.51% and 61.52% with chord priority. On the 180 guitar performances, those figures were 80.33% / 49.09% and 78.14% / 50.46%. [Product selector results](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.16/parent-session-runs/v0-1-16/selector-study.json)
 
 The mixer can analyze a prepared guitar stem directly and retain its own chart. The whole-mix chart remains available with its manual edits. On the same two full songs, FFT root agreement increased from 43.18% to 51.17%, and strict agreement from 20.19% to 21.55%. On 180 GuitarSet performances, these changed from 48.98% to 54.48% and from 24.55% to 27.97%. [Recording evaluation](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.16/parent-session-runs/v0-1-16/real-summary.json) · [Guitar stem comparison](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.16/parent-session-runs/v0-1-16/guitar-source-study.json)

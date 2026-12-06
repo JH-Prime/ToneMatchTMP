@@ -2,12 +2,12 @@
 
 Plan Type: Work plan
 Version: v01
-Status: Verified source acceptance
+Status: Developer prerelease published and verified
 Created: 2026-11-30 21:21 KST
 Baseline: v0.1.15 at ed3089468c5abf44d60cefff8375d5aef521e1a8
-Current Completion State: Eight selectable methods passed the matched real-recording study and guarded software tests
-Remaining Work: Developer archive, update and public download verification
-Next Step: Build from the accepted source and verify the immutable release.
+Current Completion State: Both chord priorities, optional engine cache, archive, update and three public downloads verified
+Remaining Work: The approved developer delivery is complete. The longer-term 95 percent target remains open.
+Next Step: Use the per-recording errors and method comparison to prioritize the next accuracy patch.
 Score: 25/100 provisional. No user score recorded.
 
 ## Scope and acceptance
@@ -23,3 +23,5 @@ Use isolated synthetic failures plus the full guarded software suite to detect r
 ## Added scope confirmed December 5 KST
 
 Keep one chord analysis action. Choose one priority (root or chord name), then an engine: original TMP FFT/CQT, Chordino, madmom, TMP with either external method, the two external methods together, or all three. Ship the new selectors in this unpublished v0.1.16. Run real engine code on demand, show corroborating labels, keep original-source and mixer results separate, and verify the final routes and distributable. Preserve the old detector benchmark and record separately how the new app modes score.
+
+2026-12-06 20:38:19 KST · Approved developer delivery complete. Published the unsigned archive and verified all three public files by downloading their bytes. Existing assets and tag references passed preservation checks. Native UI and listening acceptance remain deferred. [Release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.16)
