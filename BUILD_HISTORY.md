@@ -41,6 +41,8 @@ This append-only record tracks source scope, verification, and artifact hashes. 
 
 ## v0.1.17 Feedback drafts, method recommendations and window icons
 
+Published 2026-12-12 18:36:03 KST from commit `1d6cd000d5ebf11cc55e650d3423bca41f4016ba`. The unsigned ZIP contains 357,709,447 bytes and 5,540 files listed in its manifest. SHA-256 `c3ec4c7699d64bd5b877f3c02bc1e9a6083849717c77dddd0d78362e45894fd8`. All three public download hashes were verified. [Developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.17)
+
 The top-right action opens general reports and single-interval feedback. Users can preview and save local drafts. The private broker passed mocked delivery tests. Live intake awaits a verified operator deployment. The window can use the installed Pro Control icon, with a portable pedalboard fallback.
 
 The method selector reports root and full-label agreement for the chosen priority. Additional bass and guitar evidence left full-label agreement at 61.52% on two mixes and lost correct time on the controlled excerpts. The automatic replacement rule remains experimental. Guarded verification passed 629 tests. Native UI and audible acceptance are deferred. [QA record](QA_REPORT_v0.1.17.json)

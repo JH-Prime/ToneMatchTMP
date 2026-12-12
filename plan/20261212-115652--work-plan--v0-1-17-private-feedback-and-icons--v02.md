@@ -3,15 +3,15 @@
 Plan Type: Approved implementation and delivery plan
 Workstream: ToneMatch TMP private feedback and chord accuracy
 Version: v02 for v0.1.17
-Status: Implementation in progress
+Status: Developer prerelease published and verified
 Created: 2026-12-12 09:31 KST
-Last Updated: 2026-12-12 11:56 KST
+Last Updated: 2026-12-12 18:37:05 KST
 Related Plan: v0.1.16 mixer guitar FFT and chord roots, delivered
-Current Completion State: The owner approved implementation, guarded validation, packaging and publication.
-Completed So Far: Inspected the existing correction model, compared published recognizer outputs on two previously measured recordings, and verified the GitHub App installation permission model.
-Remaining Work: Implement client, broker and icons, evaluate the audio evidence, run guarded tests, publish the developer ZIP and verify public bytes.
+Current Completion State: Offline feedback and icon, chord guidance, recording comparison, archive, update and three public downloads verified
+Completed So Far: Feedback drafts and mock delivery, purpose-specific recommendations, icons, study, Windows ZIP and public release checks.
+Remaining Work: Private intake deployment, visual acceptance and the long-term 95 percent accuracy goal remain open.
 Current Blockers: Live operation needs a private repository, a server-side installation and a configured HTTPS endpoint.
-Next Step: Exercise the proposed payload, consent flow and retry contract against a fake broker when implementation begins.
+Next Step: Verify a dedicated private intake deployment before enabling desktop submission.
 
 ## What feedback can teach us
 
@@ -86,3 +86,5 @@ Use the installed Fender Pro Control executable as an optional local source for 
 2026-12-12 11:56 KST · Scope approved. Implementation and validation started. The private service is enabled only following an actual private end-to-end check.
 
 Display the root and detailed-chord recommendations at the engine selector. Use the measured population and keep the selected algorithm under user control.
+
+2026-12-12 18:37:05 KST · Approved developer delivery complete. Published the unsigned archive and verified all three public files by downloading their bytes. Existing assets and tag references passed preservation checks. Native UI and listening acceptance remain deferred. [Release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.17)

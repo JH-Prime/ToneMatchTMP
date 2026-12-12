@@ -1,7 +1,7 @@
 {
   "app_version": "0.1.17",
   "date_kst": "2026-12-12",
-  "status": "guarded_source_verified",
+  "status": "unsigned_developer_release_verified",
   "distribution": "unsigned_development",
   "headless": {
     "app_version": "0.1.17",
@@ -317,7 +317,19 @@
     "draft_save_reopen": true,
     "private_broker_tests": "mocked",
     "live_intake_configured": false,
-    "live_delivery_tested": false
+    "live_delivery_tested": false,
+    "synthetic_client_to_wsgi": {
+      "tested_commit": "1d6cd000d5ebf11cc55e650d3423bca41f4016ba",
+      "network_blocked": true,
+      "mock_github": true,
+      "examples": [
+        "original_mix/all_three/Cmaj7/E",
+        "guitar_stem/fft/Cmaj7"
+      ],
+      "requests": 4,
+      "unique_private_issue_calls": 2,
+      "file_name_excluded": true
+    }
   },
   "window_icon": {
     "local_pro_control_optional": true,
@@ -327,5 +339,116 @@
   "native_ui_tested": false,
   "audible_output_tested": false,
   "signed": false,
-  "store_certified": false
+  "store_certified": false,
+  "source_commit": "1d6cd000d5ebf11cc55e650d3423bca41f4016ba",
+  "archive_verification": {
+    "ok": true,
+    "app_version": "0.1.17",
+    "verified_at_kst": "2026-12-12T18:35:11.537552+09:00",
+    "source_commit": "1d6cd000d5ebf11cc55e650d3423bca41f4016ba",
+    "source_inputs": 149,
+    "headless_tests": 629,
+    "headless_receipt_sha256": "42c8304ca20e7cb44b3bef0b3f93548ca0ec470172fb0f403fd955bdbbfffee8",
+    "headless_source_hashes_match": true,
+    "manifest_files": 5540,
+    "manifest_complete": true,
+    "sha256sums_entries_verified": 5,
+    "fresh_exe_self_test": true,
+    "embedded_executable_version_matches": true,
+    "frozen_pedal_seventh_change": true,
+    "frozen_open_maj7": true,
+    "frozen_mixer_guitar_fft": true,
+    "frozen_optional_chord_engines": true,
+    "selector_offline_reuse": true,
+    "practice_accompaniment_frozen_diagnostic": true,
+    "practice_frozen_sources_verified": true,
+    "cadence_major_minor": true,
+    "cadence_cycle_roundtrip": true,
+    "native_parity": true,
+    "native_abi_version": 2,
+    "private_paths_absent": true,
+    "media_weights_absent": true,
+    "development_jit_caches_absent": true,
+    "local_account_configs_absent": true,
+    "auto_update_full_archive_install": true,
+    "auto_update_cached_reopen": true,
+    "previous_release_updater_source_verified": true,
+    "auto_update_activated_cache_repaired": true,
+    "auto_update_offline_diagnostic": true,
+    "original_portable_data_preserved": true,
+    "auto_update_frozen_tls_context_verified": true,
+    "auto_update_frozen_https_live_verified": true,
+    "auto_update_frozen_https_release_version": "0.1.16",
+    "certificate_distrust_resource_sha256": "c916ce1b14ed8ca69e9b5c9fab22799a900dd610d6d4ec9b1347f4fd48e53718",
+    "network_accessed": true,
+    "native_ui_tested": false,
+    "audible_output_tested": false,
+    "full_recording_benchmark_verified": true,
+    "accuracy_study_sha256": "f97f4d9969ebd729df3dbb34da89189c7f7a5ee497bdc953625858f514beeb67",
+    "frozen_feedback_and_icon": true,
+    "embedded_icon_images": 9,
+    "signature": "unsigned",
+    "public_signing_verified": false,
+    "store_certified": false,
+    "validation_directory": "work/v117-w19geyez",
+    "archive_bytes": 357709447,
+    "archive_sha256": "c3ec4c7699d64bd5b877f3c02bc1e9a6083849717c77dddd0d78362e45894fd8",
+    "manifest_sha256": "9e9a530b80dcd3344f22951e225b3b2df6ca8a5b8dc3f6804376f6a9c5e91617",
+    "executable_sha256": "c1cc07adcd22b4d61ae3731c848a0ccc62ebe54fa482e2d41b85aca4474091d4"
+  },
+  "public_delivery": {
+    "ok": true,
+    "unauthenticated": true,
+    "actual_downloads_verified": true,
+    "previous_updater_live_check": {
+      "ok": true,
+      "tls_context_ok": true,
+      "certificate_verification_required": true,
+      "hostname_verification": true,
+      "app_version": "0.1.16",
+      "metadata_status": 200,
+      "release_version": "0.1.17",
+      "update_available": true,
+      "asset_status": 200,
+      "asset_prefix_bytes": 4
+    },
+    "frozen_exe_https_verified_after_publication": true,
+    "checked_at_kst": "2026-12-12T18:37:05.357261+09:00",
+    "url": "https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.17",
+    "published_at": "2026-12-12T09:36:03Z",
+    "tag_commit": "1d6cd000d5ebf11cc55e650d3423bca41f4016ba",
+    "assets": [
+      {
+        "name": "ToneMatchTMP-v0.1.17-ARCHIVE-VERIFICATION.json",
+        "size": 2377,
+        "digest": "sha256:039977fa848f990a0a7cac3cf394b15b52152c588362dc67912c191bc60e7de7",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.17/ToneMatchTMP-v0.1.17-ARCHIVE-VERIFICATION.json",
+        "downloaded_bytes": 2377,
+        "downloaded_sha256": "sha256:039977fa848f990a0a7cac3cf394b15b52152c588362dc67912c191bc60e7de7"
+      },
+      {
+        "name": "ToneMatchTMP-v0.1.17-SHA256SUMS.txt",
+        "size": 595,
+        "digest": "sha256:efb76e2af2f72998be0d936933c05a7c01f7d7dd860f526b39e1928aca2061f4",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.17/ToneMatchTMP-v0.1.17-SHA256SUMS.txt",
+        "downloaded_bytes": 595,
+        "downloaded_sha256": "sha256:efb76e2af2f72998be0d936933c05a7c01f7d7dd860f526b39e1928aca2061f4"
+      },
+      {
+        "name": "ToneMatchTMP-v0.1.17-Windows-x64-Portable-Dev.zip",
+        "size": 357709447,
+        "digest": "sha256:c3ec4c7699d64bd5b877f3c02bc1e9a6083849717c77dddd0d78362e45894fd8",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.17/ToneMatchTMP-v0.1.17-Windows-x64-Portable-Dev.zip",
+        "downloaded_bytes": 357709447,
+        "downloaded_sha256": "sha256:c3ec4c7699d64bd5b877f3c02bc1e9a6083849717c77dddd0d78362e45894fd8"
+      }
+    ]
+  },
+  "previous_version_preservation": {
+    "old_release_metadata_and_assets_preserved": true,
+    "old_tag_refs_preserved": true,
+    "previous_assets": 64,
+    "prior_releases": 25,
+    "prior_tag_refs": 49
+  }
 }
