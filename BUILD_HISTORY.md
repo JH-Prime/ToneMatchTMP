@@ -8,6 +8,7 @@ This append-only record tracks source scope, verification, and artifact hashes. 
 
 | 버전 | 상태 | 범위 |
 |---|---|---|
+| `0.1.17` | 비공개 피드백 초안과 분석 방식 추천 | 창 아이콘, 일반 오류와 구간 수정, 분리 신호 비교 |
 | `0.1.16` | 전체 믹스 분석 방식 8개와 믹서 기타 직접 FFT | 근음·코드명 우선순위, 182개 실제 녹음 비교, 분리 기타 6구간 |
 | `0.1.15` | CQT 구성음 근거 검증 | 음역에 따른 감도와 7음, 동일 녹음 비교 |
 | `0.1.14` | 전체 믹스 화성 분석 | 경계와 3음·5음·7음 판별, 불확실한 음정과 대안, 동일 입력 전후 검증 |
@@ -37,6 +38,12 @@ This append-only record tracks source scope, verification, and artifact hashes. 
 | `0.0.03` | 포터블 개발 프리뷰 빌드 완료 | 포터블 개발 ZIP, 한·영 handoff, 로그·빌드 이력, NumPy 코드/보이싱 분석(실험) |
 | `0.0.02` | 기능 통합 이정표, 0.0.03으로 승계 | 한국어/English, 장치 선택, 최대 20분, Demucs guitar stem, PC 재생음/입력 녹음, 취소 |
 | `0.0.01` | 검증된 최초 비공개 프리뷰 | 짧은 로컬 오디오 DSP, TMP 추천 3개, JSON/HTML, 개발자 코드 뷰 |
+
+## v0.1.17 Feedback drafts, method recommendations and window icons
+
+The top-right action opens general reports and single-interval feedback. Users can preview and save local drafts. The private broker passed mocked delivery tests. Live intake awaits a verified operator deployment. The window can use the installed Pro Control icon, with a portable pedalboard fallback.
+
+The method selector reports root and full-label agreement for the chosen priority. Additional bass and guitar evidence left full-label agreement at 61.52% on two mixes and lost correct time on the controlled excerpts. The automatic replacement rule remains experimental. Guarded verification passed 629 tests. Native UI and audible acceptance are deferred. [QA record](QA_REPORT_v0.1.17.json)
 
 ## v0.1.16 Full-mix chord analysis and direct guitar FFT
 

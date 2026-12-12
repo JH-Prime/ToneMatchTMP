@@ -1,4 +1,12 @@
-# ToneMatch TMP 0.1.16 · Analyze chords in the full mix and guitar part
+# ToneMatch TMP 0.1.17 · Chord method guide and feedback
+
+Choose **Root first** or **Chord name first** to see a recommendation beside the method selector. Your choice of engine remains manual. On two full mixes, TMP FFT + madmom + Chordino led for roots at 80.01%. Chordino and the three-engine method tied for full labels at 61.52%. On 180 guitar recordings the three-engine method led for full labels at 50.46%. These are percentages of annotated time. [Measurement details](TRANSCRIPTION_RESEARCH_KO.md)
+
+Open **Send feedback** at the top right to describe an issue or select one analyzed chord interval. The mixer also accepts feedback on the selected guitar interval. Preview the exact report, then save or reopen a local JSON draft. Private submission requires a verified intake service. This distribution ships with local drafts enabled and live intake unconfigured. [Privacy](PRIVACY.md)
+
+The window uses a locally installed Pro Control icon when available. The portable executable includes an original pedalboard icon. [Unsigned Windows developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.17)
+
+## Analyze chords in the full mix and guitar part
 
 1. Open the original recording to analyze the band's harmony. Under **Analysis priority** choose **Root first** or **Chord name first**, then select a **Chord analysis method**. Use CQT, FFT, madmom or Chordino on its own, or choose **TMP FFT + madmom**, **TMP FFT + Chordino**, **madmom + Chordino** or **TMP FFT + madmom + Chordino**. The chord details show the selected label's source and estimates from the participating engines.
 2. For the guitar part, choose **Open instrument mixer…**, then **Separate current input / prepare again**. Once the stems are ready, choose **Analyze guitar stem (FFT)**. This reads the prepared guitar directly.

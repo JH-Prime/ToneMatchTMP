@@ -5,6 +5,14 @@ on the user's PC. Its analysis workflow does not upload the input audio to an an
 service. Recordings, analysis results, settings, and logs are local files. Logs can
 contain file paths and error details; review them before sharing them with maintainers.
 
+## 피드백과 초안 / Feedback and drafts
+
+오류를 작성하거나 미리보기를 열면 PC에서 처리됩니다. 이 배포본은 비공개 접수처가 설정되기 전까지 사용자가 지정한 파일로만 초안을 저장합니다. JSON 파일은 평문입니다. 일반 오류에는 직접 적은 작업과 증상이 포함되므로 곡명·개인정보·경로를 빼고 작성하세요. 코드 피드백에는 선택한 한 구간의 원래 판정과 수정안, 사용자 판단, 분석 방식·버전·입력 종류·구간 길이와 관측 음급 및 엔진 후보가 들어갑니다. 음원, 이름, 전체 코드표, 파일 경로와 로그는 자동으로 첨부하지 않습니다. 각 초안에는 임의의 접수 번호와 앱 버전이 있습니다.
+
+관리자가 비공개 서버를 연결하면 미리보기에서 운영자와 보관 방침, 접수 주소를 확인할 수 있습니다. 사용자가 제출에 동의하면 서버가 미리 본 내용을 받아 전용 비공개 GitHub 저장소에 이슈를 기록합니다. 접수처 운영자와 권한을 받은 검토자가 열람합니다. 삭제는 표시된 운영자에게 접수 번호와 함께 요청합니다. 자동 전송과 공개 이슈 등록은 지원하지 않습니다.
+
+The operator must configure a verified HTTPS intake before submission is available. Previewing and saving plaintext drafts are local actions. A general report contains the two fields you enter. Omit names, paths and song titles. A chord report contains one interval’s predictions, proposed label, judgment, method, input category, duration, pitch classes, available engine candidates and analysis version. Each report includes an app version and random receipt ID. The app attaches no audio, file paths, full charts or logs. On explicit consent, the operator receives the previewed JSON and normal connection metadata such as IP address. The service stores the report in a dedicated private GitHub repository for authorized reviewers. The receipt index contains a digest, ID, status, timing and private issue number. Review the operator and retention notice before submitting. Contact that operator with the receipt ID to request deletion. Remove any local copies separately.
+
 ## Network communication
 
 - The portable Windows executable checks the project's public GitHub releases at

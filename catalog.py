@@ -8,17 +8,25 @@
 from __future__ import annotations
 
 
-APP_VERSION = "0.1.16"
+APP_VERSION = "0.1.17"
 TARGET_FIRMWARE = "1.8.58"
 MODEL_GUIDE_REVISION = "Rev. J (2026-07)"
-BUILD_DATE = "2026-12-06"
+BUILD_DATE = "2026-12-12"
 
 
 # 앱 내부의 변경 기록 화면과 배포 문서가 함께 사용하는 단일 원본이다.
 # 기능 버전 0.1.01 이후 수정 릴리스는 0.1.02부터 올리며 공개 산출물을 덮어쓰지 않는다.
 CHANGELOG: list[dict] = [
     {
-        "version": "0.1.16", "date": BUILD_DATE,
+        "version": "0.1.17", "date": BUILD_DATE,
+        "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
+        "changes": ["근음·상세 코드별 추천 방식과 녹음별 일치율 표시", "메인 화면에서 일반 오류와 코드 구간 피드백을 미리 보고 저장", "설치된 Pro Control 창 아이콘과 휴대용 페달보드 아이콘 적용"],
+        "changes_en": ["Show recommended methods for roots and full chords with measured agreement", "Preview and save general issue reports and chord feedback from the main screen", "Use the installed Pro Control window icon or the portable pedalboard icon"],
+        "known_issues": ["실제 전송은 검증된 비공개 접수 서버를 연결한 빌드에서 가능", "실제 UI와 청감 검증 보류"],
+        "known_issues_en": ["Live submission requires a verified private service", "Native layout and listening remain unverified"],
+    },
+    {
+        "version": "0.1.16", "date": "2026-12-06",
         "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
         "changes": ["믹서의 분리 기타를 바로 FFT로 분석하고 별도 코드표에서 확인",
                     "근음·코드명 우선순위와 TMP·madmom·Chordino 단독 또는 조합 선택",

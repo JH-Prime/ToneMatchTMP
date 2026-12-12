@@ -1,4 +1,10 @@
-# ToneMatch TMP v0.1.16 · 개발 인수인계 / Developer Handoff
+# ToneMatch TMP v0.1.17 · 개발 인수인계 / Developer Handoff
+
+피드백은 메인 화면과 기타 믹서에서 연다. 일반 오류는 음원 선택 전에도 작성할 수 있다. 선택한 구간의 원본 판정은 chord_voicing.events에서, 사용자 제안은 chord_corrections에서 읽는다. 분석 방식 추천은 기준을 변경할 때만 안내가 바뀌며 기존 설정의 엔진을 그대로 사용한다. 배포본의 실제 비공개 제출은 운영 접수처 검증을 기다린다. [접수 서버 운영](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.17/feedback_service/README_KO.md)
+
+The desktop and private broker share the validation contract in feedback.py. The broker has a separate deployment and receipt database. Keep credentials on the operator's server. The desktop previews the serialized body and requires consent for submission. Version 0.1.17 scores the additional stem evidence as an experiment. The decision rule stays out of the runtime because it lost correct labels on the controlled guitar samples. [Paired results](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.17/parent-session-runs/v0-1-17/accuracy-study.json)
+
+## v0.1.16
 
 믹서에서 분석할 때는 `StemBank.analyze_guitar`가 기존 기타 PCM을 읽고, `MixerSession`이 결과를 보관합니다. 이벤트의 구간 상대 시각에 원본 선택 시작 시각을 한 번 합산해 표시합니다. 메인 코드표의 데이터와 사용자 수정은 메인 창에서 관리합니다. [직접 FFT 경로 검증](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.16/parent-session-runs/v0-1-16/guitar-source-study.json)
 

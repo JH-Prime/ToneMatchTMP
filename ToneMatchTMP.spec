@@ -1,6 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
 
-"""ToneMatch TMP 0.1.16 Windows x64 onedir 배포 사양이다.
+"""ToneMatch TMP 0.1.17 Windows x64 onedir 배포 사양이다.
 
 PyTorch와 Demucs는 단일 파일 압축 해제 방식보다 onedir에서 첫 실행과 모델
 로딩이 안정적이다. AI 모델 가중치는 포함하지 않고 첫 분리 시 사용자 캐시에
@@ -12,7 +12,7 @@ import ssl
 from PyInstaller.utils.hooks import collect_all, copy_metadata
 
 
-APP_VERSION = "0.1.16"
+APP_VERSION = "0.1.17"
 APP_BASENAME = f"ToneMatchTMP-v{APP_VERSION}"
 
 source_files = [
@@ -20,6 +20,9 @@ source_files = [
     ("qc_catalog_ui.py", "devsource"),
     ("app.py", "devsource"),
     ("package_runtime.py", "devsource"),
+    ("window_icon.py", "devsource"),
+    ("feedback.py", "devsource"),
+    ("feedback_ui.py", "devsource"),
     ("auto_update.py", "devsource"),
     ("update_startup.py", "devsource"),
     ("catalog.py", "devsource"),
@@ -122,6 +125,7 @@ a = Analysis(
     pathex=[],
     binaries=[("resources/ffmpeg.exe", "resources"), ("resources/tonematch_dsp.dll", "resources")] + extra_binaries,
     datas=source_files + notice_files + [("resources/fonts", "resources/fonts"),
+        ("resources/tonematch.ico", "resources"),
         ("resources/quad_cortex_catalog.json", "resources")] + extra_datas,
     hiddenimports=sorted(set(hidden_imports)),
     hookspath=[],
@@ -149,6 +153,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+    icon="resources/tonematch.ico",
     version="version_info.txt",
 )
 

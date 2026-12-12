@@ -26,7 +26,7 @@ def cases(suite):
 
 def verify():
     selected, deferred = [], []
-    guards = ('tkinter.Tk', 'tkinter.Toplevel', 'sounddevice.OutputStream',
+    guards = ('tkinter.Tk.__init__', 'tkinter.Toplevel.__init__', 'sounddevice.OutputStream',
               'sounddevice.RawOutputStream', 'sounddevice.Stream', 'sounddevice.RawStream',
               'sounddevice.play', 'sounddevice.playrec')
     with ExitStack() as stack:
@@ -41,7 +41,7 @@ def verify():
         result = unittest.TextTestRunner(verbosity=1).run(unittest.TestSuite(selected))
         elapsed = time.perf_counter() - began
     inputs = {}
-    for pattern in ('*.py', 'tests/*.py', 'tools/*.py'):
+    for pattern in ('*.py', 'tests/*.py', 'tools/*.py', 'feedback_service/broker.py'):
         for path in sorted(ROOT.glob(pattern)):
             inputs[path.relative_to(ROOT).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
     return {'app_version': APP_VERSION, 'ok': result.wasSuccessful(),

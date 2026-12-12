@@ -10,7 +10,7 @@ SOURCE_NAMES = (
     "package_runtime.py", "update_startup.py", "auto_update.py",
     "tools/package_msix.py", "tools/finalize_signed_release.py", "tools/prepare_ci.py",
     "quad_cortex.py", "qc_catalog_ui.py", "tools/import_quad_cortex.py", "tools/verify_qc_chords.py",
-    "song_chords.py", "chord_methods.py", "chord_assets.py", "chord_madmom.py", "chord_chordino.py", "playback.py", "playback_ui.py", "chord_edits.py", "chord_edit_ui.py",
+    "song_chords.py", "window_icon.py", "feedback.py", "feedback_ui.py", "feedback_service/broker.py", "chord_methods.py", "chord_assets.py", "chord_madmom.py", "chord_chordino.py", "playback.py", "playback_ui.py", "chord_edits.py", "chord_edit_ui.py",
     "stem_mixer.py", "stem_mixer_ui.py", "chart_pdf.py", "music_diagnostics.py",
     "practice_chart.py", "practice_audio.py", "practice_ui.py",
     "tests/test_song_chords.py", "tests/test_playback.py", "tests/test_playback_ui.py",

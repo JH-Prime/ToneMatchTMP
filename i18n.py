@@ -14,6 +14,13 @@ TEXT: dict[str, dict[str, str]] = {
     "analysis.method": {"ko": "코드 분석 방식", "en": "Chord analysis method"},
     "analysis.method_used": {"ko": "분석 방식: {method}", "en": "Analysis method: {method}"},
     "analysis.priority": {"ko": "분석 기준", "en": "Analysis priority"},
+    "analysis.recommend_root": {
+        "ko": "근음 1순위  TMP FFT + madmom + Chordino\n전체 믹스 2곡에서 80.01% 일치 · 단일 엔진 1위는 madmom 79.62%",
+        "en": "For roots, use TMP FFT + madmom + Chordino. Root agreement was 80.01% on two full mixes. Among single engines, madmom led at 79.62%."},
+    "analysis.recommend_chord": {
+        "ko": "7음·분수코드 등 상세 코드 추천\nChordino와 TMP FFT + madmom + Chordino는 전체 믹스 2곡에서 61.52%로 공동 1위입니다. 기타 실연 180개는 세 엔진 조합이 50.46%로 1위입니다.",
+        "en": "For detailed chords including sevenths and inversions, use Chordino or TMP FFT + madmom + Chordino. Both matched the full label 61.52% of the time on two mixes. On 180 guitar takes the three-engine option led at 50.46%."},
+    "feedback.open": {"ko": "피드백 보내기", "en": "Send feedback"},
     "analysis.priority_root": {"ko": "근음 중심", "en": "Root first"},
     "analysis.priority_chord": {"ko": "코드명 중심", "en": "Chord name first"},
     "analysis.root": {"ko": "근음", "en": "Root"},

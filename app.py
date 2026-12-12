@@ -521,6 +521,11 @@ class ToneMatchApp:
         ttk.Label(brand, text=tr("app.subtitle", self.language), foreground=COLORS["muted"]).pack(anchor="w", pady=(1, 0))
 
         tools = ttk.Frame(header)
+        from feedback_ui import FeedbackDialog
+        ttk.Button(tools, text=tr("feedback.open", self.language), style="Accent.TButton",
+                   command=lambda: FeedbackDialog(self.root, self.language, self.result,
+                                                  selected_bar=self.selected_chart_bar)).grid(
+                       row=0, column=4, sticky="ne", padx=(10, 0))
         self.header_tools = tools
         self.header_compact = None
         tools.grid(row=0, column=1, sticky="e")
@@ -587,6 +592,9 @@ class ToneMatchApp:
             values=tuple(self.chord_method_labels), state='readonly', width=29, font=(self.ui_font, 10))
         self.chord_method_combo.pack(side='right')
         self.chord_method_combo.bind('<<ComboboxSelected>>', self._change_chord_options)
+        self.chord_recommendation = tk.StringVar(self.root)
+        ttk.Label(purpose, textvariable=self.chord_recommendation, style='Panel.TLabel',
+                  foreground=COLORS["accent"], wraplength=340, justify="left").pack(anchor="w", pady=(0, 4))
         self.chord_method_hint = tk.StringVar(self.root)
         ttk.Label(purpose, textvariable=self.chord_method_hint, style='Muted.TLabel',
                   wraplength=340).pack(anchor='w', pady=(0, 5))
@@ -3793,6 +3801,7 @@ class ToneMatchApp:
             hint = tr('analysis.external_hint', self.language)
             if 'madmom' in method or method == 'all_three':
                 hint += ' ' + tr('analysis.madmom_hint', self.language)
+        self.chord_recommendation.set(tr('analysis.recommend_' + self.chord_priority_var.get(), self.language))
         self.chord_method_hint.set(hint)
         self.device_description_var.set(tr('analysis.chords_notice', self.language, method=self.chord_method_var.get()) if chord_only
                                         else device_description(self.device_id, self.language))
@@ -3989,7 +3998,7 @@ class ToneMatchApp:
         destination = filedialog.asksaveasfilename(title=tr("dialog.debug_bundle_title", self.language), defaultextension=".zip", initialfile=initial, filetypes=(("ZIP", "*.zip"),))
         if not destination:
             return
-        source_names = ("app.py", "catalog.py", "chord_chart.py", "debug_info.py", "devices.py", "engine.py", "guitar_shapes.py", "harmony_reference.py", "i18n.py", "native_dsp.py", "native/tonematch_dsp.cpp", "native/tonematch_dsp.h", "recorder.py", "reference_compare.py", "report.py", "separator.py", "spectrum.py", "stem_removal.py", "stem_diagnostics.py", "voicing.py", "song_chords.py", "chord_methods.py", "chord_assets.py", "chord_madmom.py", "chord_chordino.py", "playback.py", "playback_ui.py", "chord_edits.py", "chord_edit_ui.py", "stem_mixer.py", "stem_mixer_ui.py", "chart_pdf.py", "music_diagnostics.py")
+        source_names = ("app.py", "catalog.py", "chord_chart.py", "debug_info.py", "devices.py", "engine.py", "guitar_shapes.py", "harmony_reference.py", "i18n.py", "native_dsp.py", "native/tonematch_dsp.cpp", "native/tonematch_dsp.h", "recorder.py", "reference_compare.py", "report.py", "separator.py", "spectrum.py", "stem_removal.py", "stem_diagnostics.py", "voicing.py", "song_chords.py", "window_icon.py", "feedback.py", "feedback_ui.py", "chord_methods.py", "chord_assets.py", "chord_madmom.py", "chord_chordino.py", "playback.py", "playback_ui.py", "chord_edits.py", "chord_edit_ui.py", "stem_mixer.py", "stem_mixer_ui.py", "chart_pdf.py", "music_diagnostics.py")
         diagnostics = {
             "app_version": APP_VERSION,
             "build_date": BUILD_DATE,
@@ -4262,6 +4271,19 @@ def _self_test_chord_chart() -> dict:
             "automatic_downbeat": chart["automatic_downbeat"]}
 
 
+def _self_test_feedback() -> bool:
+    """개인 피드백 초안과 번들 아이콘을 오프라인으로 점검한다."""
+    import tempfile
+    from feedback import load_draft, make_report, save_draft, serialize_payload
+    from window_icon import BUNDLED_ICON
+    report = make_report("general", {"operation": "Open chart", "symptom": "Empty row"}, APP_VERSION)
+    with tempfile.TemporaryDirectory() as folder:
+        draft = Path(folder) / "synthetic.json"
+        save_draft(draft, report)
+        return (load_draft(draft) == report and draft.read_bytes() == serialize_payload(report)
+                and BUNDLED_ICON.is_file())
+
+
 def run_self_test(output_path: str | Path) -> int:
     """합성 기타로 오프라인 분석·한영 변환·개발자 소스와 런타임을 검사한다."""
     destination = Path(output_path).resolve()
@@ -4295,10 +4317,12 @@ def run_self_test(output_path: str | Path) -> int:
         from music_diagnostics import run_music_self_test, run_practice_self_test
         music_workflow_status = run_music_self_test()
         practice_status = run_practice_self_test()
+        feedback_ok = _self_test_feedback()
         from auto_update import offline_self_test
         auto_update_status = offline_self_test()
         payload = {
-            "ok": len(result.get("recipes", [])) == 3 and debug_sources_ok and stem_removal_source_ok and stem_diagnostics_source_ok and harmony_reference_source_ok and chord_chart_source_ok and guitar_shapes_source_ok and english.get("language") == "en" and bool(separator_status.get("available")) and reference_compare_ok and native_dsp_status["smoke_ok"] and chord_voicing_status["ok"] and harmony_reference_status["ok"] and chord_chart_status["ok"] and music_workflow_status["ok"] and auto_update_status["ok"] and practice_status["ok"],
+            "ok": len(result.get("recipes", [])) == 3 and debug_sources_ok and stem_removal_source_ok and stem_diagnostics_source_ok and harmony_reference_source_ok and chord_chart_source_ok and guitar_shapes_source_ok and english.get("language") == "en" and bool(separator_status.get("available")) and reference_compare_ok and native_dsp_status["smoke_ok"] and chord_voicing_status["ok"] and harmony_reference_status["ok"] and chord_chart_status["ok"] and music_workflow_status["ok"] and auto_update_status["ok"] and practice_status["ok"] and feedback_ok,
+            "feedback_draft_and_icon": feedback_ok,
             "auto_update": auto_update_status,
             "music_workflow": music_workflow_status,
             "practice_accompaniment": practice_status,
@@ -4366,6 +4390,8 @@ def main() -> int:
         except (IndexError, ValueError):
             return 2
     root = tk.Tk()
+    from window_icon import apply_window_icon
+    apply_window_icon(root)
     from update_startup import run_startup, should_show_startup
     if should_show_startup() and run_startup(root, APP_VERSION, _portable_root(), _runtime_data_root()):
         root.destroy()

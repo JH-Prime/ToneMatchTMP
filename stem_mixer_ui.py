@@ -99,6 +99,8 @@ class MixerWindow(tk.Toplevel):
         self.guitar_detail = tk.StringVar(self)
         ttk.Label(self.guitar_panel, textvariable=self.guitar_detail, style="Alt.TLabel",
                   wraplength=600, justify="left").grid(row=1, column=0, sticky="ew", pady=6)
+        ttk.Button(self.guitar_panel, text=tr("feedback.open", language), command=self.guitar_feedback).grid(
+            row=2, column=0, sticky="e")
         self.guitar_panel.grid_remove()
         footer = ttk.Frame(self, padding=12, style="Alt.TFrame")
         footer.grid(row=1, column=0, columnspan=2, sticky="ew")
@@ -200,6 +202,15 @@ class MixerWindow(tk.Toplevel):
             self.guitar_detail.set(tr("ui.voicing_empty", self.language))
         self.canvas.update_idletasks()
         self.canvas.yview_moveto(1)
+
+    def guitar_feedback(self):
+        """선택한 기타 분석 구간을 피드백 미리보기에 연결한다."""
+        from feedback_ui import FeedbackDialog
+        from catalog import APP_VERSION
+        selected = self.guitar_table.selection()
+        if selected and self.displayed_guitar:
+            result = {"app_version": APP_VERSION, "chord_voicing": self.displayed_guitar}
+            FeedbackDialog(self, self.language, result, initial_index=int(selected[0]))
 
     def show_guitar_evidence(self, _event=None):
         """기타 코드 아래에 선택 구간의 실제 관측음·후보·미확정 이유를 표시한다."""

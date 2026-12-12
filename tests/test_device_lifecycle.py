@@ -46,6 +46,7 @@ def application(chords_only=False):
     view.chord_method_var = Value('CQT')
     view.chord_priority_var = Value('chord')
     view.chord_method_labels = {method_label(method, 'ko'): method for method in METHODS}
+    view.chord_recommendation = Value('')
     view.chord_method_hint = Value('')
     view.chord_priority_buttons = [Control(), Control()]
     view.file_var = Value('local-test.wav')
@@ -89,11 +90,25 @@ class DeviceLifecycleTests(unittest.TestCase):
                     for key, value in [('pickup', 'unknown'), ('mix', 'auto'), ('output', 'frfr'), ('compute', 'auto')]:
                         getattr(view, key + '_var').set(choice_label(key, value, view.language))
                     view._update_analysis_availability()
+                    hint = view.chord_recommendation.get()
+                    self.assertIn('80.01%' if priority == 'root' else '61.52%', hint)
+                    self.assertNotIn('61.52%' if priority == 'root' else '80.01%', hint)
                     self.assertEqual('SHA-256' in view.chord_method_hint.get(), method not in ('cqt', 'fft'))
                     with patch('app.threading.Thread') as thread:
                         ToneMatchApp._start_analysis(view)
                     request = thread.call_args.kwargs['args'][0]
                     self.assertEqual((request['chord_method'], request['chord_priority']), (method, priority))
+
+    def test_recommendation_switches_without_changing_the_engine(self):
+        for language in ("ko", "en"):
+            view = application(True)
+            view.language = language
+            for priority, score in (("root", "80.01%"), ("chord", "61.52%")):
+                view.chord_priority_var.set(priority)
+                ToneMatchApp._change_chord_options(view)
+                self.assertEqual(view.chord_method_code, "cqt")
+                self.assertIn(score, view.chord_recommendation.get())
+                self.assertIn(method_label("all_three", language), view.chord_recommendation.get())
 
     def test_chord_preferences_survive_restart_and_legacy_settings_keep_defaults(self):
         with tempfile.TemporaryDirectory() as folder:
