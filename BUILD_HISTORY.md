@@ -42,6 +42,8 @@ This append-only record tracks source scope, verification, and artifact hashes. 
 
 ## v0.1.18 ChordFormer, method list and private feedback handoff
 
+Published 2026-12-13 15:58:54 KST from commit `ebfdc468de0a3210014144ba17d69540a0be7900`. The unsigned ZIP contains 357,738,463 bytes and 5,544 files listed in its manifest. SHA-256 `38bb014ba817479323afecb715886fd1f37c9fa3a5ad488fa728ba06bc6844ca`. All three public download hashes were verified. [Developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.18)
+
 전체 음원에서 ChordFormer와 기존 3종 조합을 선택할 수 있습니다. 드롭다운 안에 용도를 표시하고 하단 추천과 설명 문단을 제거했습니다. 피드백 입력과 미리보기의 크기와 색상을 맞추고 비공개 서버가 연결되지 않았을 때 직접 전달할 수 있도록 내용 복사를 추가했습니다.
 
 Local CPU inference was compared on 182 recordings. MuQ-BTC was evaluated only from public predictions. Native UI and listening checks remain deferred. [QA](QA_REPORT_v0.1.18.json) · [Study](parent-session-runs/v0-1-18/session-summary.md)

@@ -3,15 +3,15 @@
 Plan Type: Approved work plan
 Workstream: ChordFormer root estimation and MuQ-BTC chord label comparison
 Version: v01 for v0.1.18
-Status: In progress
+Status: Developer prerelease published and verified
 Created: 2026-12-13 10:36:58 KST
-Last Updated: 2026-12-13 15:44:01 KST
+Last Updated: 2026-12-13 16:00:07 KST
 Related Plan: v0.1.17 private feedback and icons, delivered
-Current Completion State: Approved implementation verified by guarded source tests. Ready for developer packaging.
-Completed So Far: Implemented CPU inference, both priority selectors, inline method uses and dark resizable feedback handoff. Evaluated 182 recordings and 668 public output records.
-Remaining Work: Build and verify the unsigned developer archive. Publish new assets and check public bytes.
-Current Blockers: The submitted MuQ-BTC classifier has no verified public download in the sources reviewed so far.
-Next Step: Bind the accepted source and QA to a new Git commit and test the resulting archive.
+Current Completion State: Delivery verified. MuQ-BTC results are from published predictions only.
+Completed So Far: Verified local ChordFormer analysis, paired recording study, Windows ZIP and public downloads.
+Remaining Work: Local MuQ-BTC inference, visual and listening acceptance and the long-term accuracy goal remain open.
+Current Blockers: A verified public copy of the submitted MuQ-BTC classifier remains unavailable.
+Next Step: Reassess local MuQ-BTC inference if verified classifier weights become available.
 
 ## Objective
 
@@ -53,14 +53,18 @@ An inability to use one proposed external model should lead to an accurate parti
 
 ## Scoreboard
 
-Current score: 47/100 provisional
-Last updated: 2026-12-13 15:44:01 KST
-Rationale: Local inference, the paired study and guarded tests are complete. Delivery checks are pending.
-Improved: Reproduced the baseline and corrected first-frame and opposite-polarity behavior. Simplified feedback and selector UI per owner feedback.
-Remaining gaps: Local MuQ-BTC classifier, fresh full mixes, live rendering and listening checks.
-Next improvement: Check the immutable ZIP, frozen diagnostics and public downloads.
+Current score: 49/100 provisional
+Last updated: 2026-12-13 16:00:07 KST
+Rationale: Portable ChordFormer inference and publication checks passed. MuQ-BTC depends on published predictions.
+Improved: Paired evidence on 182 inputs, cold and offline diagnostics, and verified public bytes.
+Remaining gaps: Local MuQ-BTC inference, unseen full mixes, visual inspection and listening acceptance.
+Next improvement: Repeat local measurements with independent full mixes and a verified MuQ-BTC model.
 
 ### Score history
 
 - 2026-12-13 10:36:58 KST · 38/100 provisional. The existing two-song replay informs a hypothesis, with local inference and delivery pending.
 - 2026-12-13 15:44:01 KST · 47/100 provisional. Developer requested inline usage labels only, removal of accuracy blurbs, a dark feedback layout and clear private handoff. Guarded source tests passed.
+
+2026-12-13 16:00:07 KST · Approved developer delivery complete. Published the unsigned archive and verified all three public files by downloading their bytes. Existing assets and tag references passed preservation checks. Native UI and listening acceptance remain deferred. [Release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.18)
+
+- 2026-12-13 16:00:07 KST · 49/100 provisional. Developer release downloads and prior version preservation verified.
