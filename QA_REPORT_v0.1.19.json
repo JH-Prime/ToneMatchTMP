@@ -1,0 +1,69 @@
+{
+  "app_version": "0.1.19",
+  "date_kst": "2026-12-13 21:05:45 KST",
+  "distribution": "Development",
+  "signature": "unsigned",
+  "headless": {
+    "app_version": "0.1.19",
+    "ok": true,
+    "tests": 651,
+    "seconds": 139.549,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "gui_creation_guard": true,
+    "native_ui_tested": false,
+    "audio_output_guard": true,
+    "audible_output_tested": false,
+    "receipt_sha256": "8e9bd438b63e4ccdff0fbfab0f453d191e44503e1fb103bd66cd772efdbddf1b",
+    "deferred_gui_tests": 92
+  },
+  "native_ui_tested": false,
+  "audible_output_tested": false,
+  "real_song_accuracy_measured": false,
+  "real_guitar_effects_measured": true,
+  "accuracy_study": {
+    "report_sha256": "c14f0e70c402c5e0ab31a3627012a57084f47e5375cbfe818fa368d115e2ecd6",
+    "report": "parent-session-runs/v0-1-19/accuracy-study.json",
+    "inputs_sha256": "e8812a22aa9a7a9b026ad3896b95a75067cd805374040f6922719f95851a9c7b",
+    "benchmark_sha256": "5241ab2a0d1022026f45c42ad07cdc979772749812948e43bd09a0897125b091",
+    "guitar_reference_sha256": "da3a5442f1a270a8dd178a6b662de0641e95b1c51b874ed1172ab9f3864bcd29",
+    "paired_queries": 312,
+    "gallery": 312,
+    "baseline": "v0.1.18 unchanged TMP feature extraction and scoring weights",
+    "top1": {
+      "tmp": 109,
+      "afx": 257
+    },
+    "top3": {
+      "tmp": 199,
+      "afx": 312
+    },
+    "opposite_fret_parity": {
+      "tmp": {
+        "top1": 100,
+        "top3": 199
+      },
+      "afx": {
+        "top1": 252,
+        "top3": 311
+      }
+    },
+    "family_abstentions": 20,
+    "detail_abstentions": 129,
+    "scope": "13 single effects including clean. Different pickups on one guitar. Candidate retrieval only."
+  },
+  "rights": {
+    "checkpoint": "Official AFx-Rep model card Apache-2.0. Retrieved on user selection, no bundled weights.",
+    "checkpoint_sha256": "3587c4f3a1a8ecbc53b8023c480a0e6ff80719bcc26ce6ee6d08b8daf41d75d4",
+    "bank": "Derived EGFxSet reference vectors under CC BY 4.0",
+    "notices_sha256": "3f2ffc5a41fe2e38b27e24608d8ac0778ced57144a94c9d3c9823fd2e796ec0f",
+    "no_plugin_host_added": true
+  },
+  "deferred": [
+    "Native UI and audible output",
+    "Exact amplifier model and knob recovery",
+    "Full-song timbre identification",
+    "Trusted signing"
+  ]
+}

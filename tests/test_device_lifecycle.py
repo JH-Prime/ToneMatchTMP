@@ -43,6 +43,8 @@ def application(chords_only=False):
     view.device_id = 'tone_master_pro'
     view.device_var = Value(device_label(view.device_id, view.language))
     view.chords_only_var = Value(chords_only)
+    view.tone_method_var = Value('afx')
+    view.tone_buttons = [Control(), Control()]
     view.chord_method_var = Value(chord_method_choice('cqt', 'ko'))
     view.chord_priority_var = Value('chord')
     view.chord_method_labels = {chord_method_choice(method, 'ko'): method for method in METHODS}
@@ -125,9 +127,11 @@ class DeviceLifecycleTests(unittest.TestCase):
             ToneMatchApp._load_settings(app)
             self.assertEqual((app.chord_method_code, app.chord_priority_code), ('cqt', 'chord'))
             app.chord_method_code, app.chord_priority_var = 'madmom_chordino', Value('root')
+            app.tone_method_var = Value('afx')
             ToneMatchApp._save_settings(app)
             app.chord_method_code = 'cqt'
             ToneMatchApp._load_settings(app)
+            self.assertEqual(app.tone_method_code, 'afx')
             self.assertEqual((app.chord_method_code, app.chord_priority_code), ('madmom_chordino', 'root'))
             settings.write_text('{"chord_method": [], "chord_priority": "invalid"}', encoding='utf-8')
             ToneMatchApp._load_settings(app)
@@ -307,6 +311,19 @@ class DeviceLifecycleTests(unittest.TestCase):
                     self.assertEqual(view.cancel_button['state'], 'disabled')
                     self.assertIsNone(view.worker)
                     self.assertEqual(dialog.call_count, int(str(error) != 'cancelled'))
+
+    def test_tone_selection_locks_while_analyzing_and_unlocks_for_tone(self):
+        view = application(False)
+        for busy, chords, state in [(True, False, 'disabled'), (False, True, 'disabled'),
+                                    (False, False, 'normal')]:
+            view.worker = Mock() if busy else None
+            view.chords_only_var.set(chords)
+            view._update_analysis_availability()
+            self.assertEqual([item['state'] for item in view.tone_buttons], [state, state])
+        view._parse_inputs.return_value = ('local-test.wav', 10, 20)
+        with patch('app.threading.Thread') as thread:
+            ToneMatchApp._start_analysis(view)
+        self.assertEqual(thread.call_args.kwargs['args'][0]['tone_method'], 'afx')
 
     def test_idle_chord_mode_allows_device_selection_but_not_tone_controls(self):
         view = application(True)

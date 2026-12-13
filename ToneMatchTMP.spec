@@ -1,6 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
 
-"""ToneMatch TMP 0.1.18 Windows x64 onedir 배포 사양이다.
+"""ToneMatch TMP 0.1.19 Windows x64 onedir 배포 사양이다.
 
 PyTorch와 Demucs는 단일 파일 압축 해제 방식보다 onedir에서 첫 실행과 모델
 로딩이 안정적이다. AI 모델 가중치는 포함하지 않고 첫 분리 시 사용자 캐시에
@@ -12,7 +12,7 @@ import ssl
 from PyInstaller.utils.hooks import collect_all, copy_metadata
 
 
-APP_VERSION = "0.1.18"
+APP_VERSION = "0.1.19"
 APP_BASENAME = f"ToneMatchTMP-v{APP_VERSION}"
 
 source_files = [
@@ -47,6 +47,7 @@ source_files = [
     ("song_chords.py", "devsource"),
     ("chord_methods.py", "devsource"),
     ("chord_assets.py", "devsource"),
+    ("tone_afx.py", "devsource"),
     ("chord_madmom.py", "devsource"),
     ("chord_chordino.py", "devsource"),
     ("chord_former.py", "devsource"),
@@ -127,6 +128,7 @@ a = Analysis(
     binaries=[("resources/ffmpeg.exe", "resources"), ("resources/tonematch_dsp.dll", "resources")] + extra_binaries,
     datas=source_files + notice_files + [("resources/fonts", "resources/fonts"),
         ("resources/tonematch.ico", "resources"),
+        ("resources/guitar_reference.npz", "resources"),
         ("resources/quad_cortex_catalog.json", "resources")] + extra_datas,
     hiddenimports=sorted(set(hidden_imports)),
     hookspath=[],

@@ -1,3 +1,31 @@
+Guitar effect retrieval (ToneMatch TMP v0.1.19)
+
+ST-ITO / AFx-Rep by Christian J. Steinmetz and contributors, Apache License 2.0.
+https://github.com/csteinmetz1/st-ito/tree/ec50e0cc647cc3637d0cbbfc01d059c682c9fb27
+https://huggingface.co/csteinmetz1/afx-rep/tree/6582cb5414094146759319819a4242967ecc7e39
+See licenses/ST-ITO-Apache-2.0.txt. Modified in tone_afx.py for bounded mono
+CPU inference with a local reference bank. Upstream checkpoint afx-rep.ckpt
+is downloaded on user selection and verified before use. No training package,
+plugin host or plugin archive is included. PANNs by Qiuqiang Kong, MIT.
+https://github.com/qiuqiangkong/audioset_tagging_cnn (licenses/PANNs-MIT.txt)
+
+EGFxSet by Hegel Pedroza, Gerardo Meza and Iran R. Roman (2022), ISMIR.
+https://doi.org/10.5281/zenodo.7044411
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+See licenses/EGFxSet-CC-BY-4.0.txt. Modified by ToneMatch TMP contributors.
+resources/guitar_reference.npz contains derived, normalized embeddings from
+two-second crops, resampled to 22.05 kHz then 48 kHz, bridge pickup, strings
+2 and 6, frets 11 through 22. No raw recordings are distributed.
+
+Related spectral and envelope methods in tone_afx.py were independently
+implemented with reference to the following MIT projects. No third-party
+plugin, impulse response, captured amp or trained AutoFX model is included.
+AutoFX, Sony CSL Paris, https://github.com/SonyCSLParis/AutoFX
+See licenses/AutoFX-MIT.txt.
+NAM-EQ-Match, SD456, https://github.com/SD456/NAM-EQ-Match
+See licenses/NAM-EQ-Match-MIT.txt.
+No endorsement by any upstream author or manufacturer is implied.
+
 ToneMatch TMP - Third-Party Notices
 ===========================================
 

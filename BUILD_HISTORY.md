@@ -8,6 +8,7 @@ This append-only record tracks source scope, verification, and artifact hashes. 
 
 | 버전 | 상태 | 범위 |
 |---|---|---|
+| `0.1.19` | AFx-Rep 기타 톤 추천 | 브리지 312개 기준, 넥 312개 평가, 미확정 및 TMP 대체 경로 |
 | `0.1.18` | ChordFormer 단독·조합과 방식별 용도 표시 | 182개 녹음 비교, 공개 예측 668건 재채점, 피드백 창과 복사 개선 |
 | `0.1.17` | 비공개 피드백 초안과 분석 방식 추천 | 창 아이콘, 일반 오류와 구간 수정, 분리 신호 비교 |
 | `0.1.16` | 전체 믹스 분석 방식 8개와 믹서 기타 직접 FFT | 근음·코드명 우선순위, 182개 실제 녹음 비교, 분리 기타 6구간 |
@@ -39,6 +40,10 @@ This append-only record tracks source scope, verification, and artifact hashes. 
 | `0.0.03` | 포터블 개발 프리뷰 빌드 완료 | 포터블 개발 ZIP, 한·영 handoff, 로그·빌드 이력, NumPy 코드/보이싱 분석(실험) |
 | `0.0.02` | 기능 통합 이정표, 0.0.03으로 승계 | 한국어/English, 장치 선택, 최대 20분, Demucs guitar stem, PC 재생음/입력 녹음, 취소 |
 | `0.0.01` | 검증된 최초 비공개 프리뷰 | 짧은 로컬 오디오 DSP, TMP 추천 3개, JSON/HTML, 개발자 코드 뷰 |
+
+## v0.1.19 AFx-Rep guitar effect retrieval
+
+The optional local mid encoder uses a separate verified user cache. The developer ZIP contains only derived reference vectors, attribution and license copies for this feature. Legacy TMP remains available. Evaluated on the same 312 held-out neck-pickup examples, first-choice effect matches increased from 109 to 257. Exact pedal settings, full songs, native UI and audible output remain unmeasured.
 
 ## v0.1.18 ChordFormer, method list and private feedback handoff
 

@@ -32,6 +32,7 @@ from separator import (
 )
 from song_chords import analyze_song_chords, ChordAnalysisCancelled, chord_method_id
 import quad_cortex
+import tone_afx
 
 
 SAMPLE_RATE = 22_050
@@ -678,6 +679,7 @@ def _recipe_from_template(
     output_mode: str,
     score: float,
     language: str = "ko",
+    effect_family: str = "",
 ) -> dict:
     """한 톤 템플릿을 순서가 지정된 TMP 블록 레시피로 확장한다."""
     correction = PICKUP_CORRECTIONS.get(pickup, PICKUP_CORRECTIONS["unknown"])
@@ -704,7 +706,7 @@ def _recipe_from_template(
                 language,
             )
         )
-    if template["mod"] and (f.modulation > 0.12 or template["id"] in {"ambient_clean", "shoegaze_fuzz", "jc_wide_clean"}):
+    if template["mod"] and (effect_family == "mod" or f.modulation > 0.12 or template["id"] in {"ambient_clean", "shoegaze_fuzz", "jc_wide_clean"}):
         blocks.append(
             _make_block(
                 "Modulation",
@@ -721,7 +723,7 @@ def _recipe_from_template(
                 language,
             )
         )
-    if template["delay"] and (f.delay_strength > 0.10 or f.ambience > 0.26 or "lead" in template["id"]):
+    if template["delay"] and (effect_family == "delay" or f.delay_strength > 0.10 or f.ambience > 0.26 or "lead" in template["id"]):
         time_ms = int(np.clip(f.delay_ms if f.delay_strength > 0.20 else round(45_000 / max(f.bpm, 70)), 90, 750))
         delay_params = {
             "TIME": f"{time_ms} ms",
@@ -793,6 +795,24 @@ def _template_score(template: dict, f: ToneFeatures) -> float:
     for key, weight in weights.items():
         distance += weight * (getattr(f, key) - template["target"][key]) ** 2
     return math.exp(-distance / 0.10)
+
+
+def _confirmed_family(match: dict) -> str:
+    if match.get("method") == "afx" and not match["uncertain"]:
+        return match["family"]
+    return ""
+
+
+def _recipe_score(template: dict, features: ToneFeatures, family: str) -> float:
+    """Prefer compatible TMP blocks without replacing measured gain or EQ."""
+    score = _template_score(template, features)
+    if not family:
+        return score
+    if family == "clean":
+        compatible = not template["drive"] and template["target"]["saturation"] <= 0.25
+    else:
+        compatible = bool(template[family])
+    return score if compatible else score * 0.65
 
 
 def _adjust_for_mix(features: ToneFeatures, mix_mode: str) -> ToneFeatures:
@@ -899,10 +919,13 @@ def analyze_file(
     qc_firmware: str = quad_cortex.TARGET_COROS,
     chord_method: str = 'cqt',
     chord_priority: str = 'chord',
+    tone_method: str = 'tmp',
 ) -> dict:
     """디코딩·기타 분리·DSP 분석·장치 레시피 조립의 전체 순서를 실행한다."""
     if analysis_kind not in {'tone', 'chords'}:
         raise ValueError('Unsupported analysis purpose')
+    if tone_method not in ('tmp', 'afx'):
+        raise ValueError('Unsupported tone method')
     if chord_method not in METHODS:
         raise ValueError('Unsupported chord analysis method')
     if chord_priority not in PRIORITIES:
@@ -976,6 +999,19 @@ def analyze_file(
         progress(70, tr("progress.decode_done", language))
         progress(72, tr("progress.features", language))
     raw_features = extract_features(samples, sample_rate, language)
+    tone = {"method": "tmp"}
+    if tone_method == "afx":
+        def download(percent):
+            if progress:
+                label = "AFx-Rep 다운로드" if language == "ko" else "Downloading AFx-Rep"
+                progress(73 + 5 * percent / 100, f"{label} · {percent}%")
+        if progress:
+            progress(73, "AFx-Rep · 기타 톤 분석" if language == "ko" else "AFx-Rep · Guitar tone")
+        try:
+            tone = tone_afx.analyze(samples, sample_rate, cancel_requested, download)
+        except InterruptedError as exc:
+            raise AnalysisError(tr("error.cancelled", language)) from exc
+    family = _confirmed_family(tone)
     try:
         reference_spectrum = build_reference_profile(samples, sample_rate)
     except InsufficientReferenceSignal:
@@ -995,11 +1031,11 @@ def analyze_file(
     if progress:
         progress(87, tr("progress.correction", language))
         progress(90, tr("progress.matching", language))
-    ranked = sorted(((template, _template_score(template, features)) for template in TEMPLATES), key=lambda item: item[1], reverse=True)
+    ranked = sorted(((template, _recipe_score(template, features, family)) for template in TEMPLATES), key=lambda item: item[1], reverse=True)
     if progress:
         progress(94, tr("progress.recipe", language))
     recipes = [
-        _recipe_from_template(template, features, pickup_code, output_code, score, language)
+        _recipe_from_template(template, features, pickup_code, output_code, score, language, family)
         for template, score in ranked[:3]
     ]
     if device_id == 'quad_cortex':
@@ -1008,6 +1044,8 @@ def analyze_file(
         tr("warning.inference", language),
         tr("warning.manual_apply", language),
     ]
+    if tone_method == "afx":
+        warnings.insert(0, tone_afx.summary(tone, language))
     if separation_requested:
         warnings.append(tr("warning.separation_experimental", language))
         if float(separation_data.get("guitar_rms_dbfs", 0.0)) < -50.0:
@@ -1054,6 +1092,7 @@ def analyze_file(
             "compute_backend_label": choice_label("compute", compute_code, language),
         },
         "features": asdict(features),
+        "tone_match": tone,
         "raw_features": asdict(raw_features),
         "reference_spectrum": reference_spectrum,
         "chord_voicing": voicing_analysis,
@@ -1101,10 +1140,14 @@ def relocalize_result(result: dict, language: str) -> dict:
             profile["output_mode"],
             1.0,
             language,
+            _confirmed_family(result.get("tone_match", {})),
         )
         localized["match_percent"] = previous["match_percent"]
         localized_recipes.append(localized)
     warnings = [tr('warning.qc', language)] if is_qc else [tr("warning.inference", language), tr("warning.manual_apply", language)]
+    message = tone_afx.summary(result.get("tone_match", {}), language)
+    if message:
+        warnings.insert(0, message)
     if result.get("source_separation", {}).get("used"):
         warnings.append(tr("warning.separation_experimental", language))
         if float(result["source_separation"].get("guitar_rms_dbfs", 0.0)) < -50.0:

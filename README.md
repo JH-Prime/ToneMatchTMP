@@ -1,4 +1,10 @@
-# ToneMatch TMP 0.1.18 · ChordFormer and full-mix recognition
+# ToneMatch TMP 0.1.19 · Guitar tone matching
+
+Choose **Guitar tone → AFx-Rep · Effects** before analysis. The first use retrieves a pinned 1.16 GB checkpoint from Hugging Face. Only the model is downloaded. Audio processing stays local. Choose **Classic TMP** (the default) to avoid the additional download. A valid cache works offline.
+
+Effect families and three nearest single-effect examples appear above the recipe. A weak or inconclusive match leaves the original TMP ranking intact. The Quad Cortex mapping remains independent. A similar effect does not establish the actual hardware or knob settings. See [attributions and licenses](THIRD_PARTY_NOTICES.txt).
+
+## ChordFormer and full-mix recognition
 
 Choose a purpose directly from the **Chord analysis method** list. Use **ChordFormer** to follow roots, **Chordino** for detailed chord names, or **ChordFormer + legacy trio** to compare the full mix with TMP FFT, madmom and Chordino.
 
@@ -10,7 +16,7 @@ Choose a purpose directly from the **Chord analysis method** list. Use **ChordFo
 
 This distribution has no private intake endpoint configured. Copying or saving a report does not submit it. [Privacy](PRIVACY.md)
 
-The window uses a locally installed Pro Control icon when available. The portable executable includes an original pedalboard icon. [Unsigned Windows developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.18)
+The window uses a locally installed Pro Control icon when available. The portable executable includes an original pedalboard icon. [Unsigned Windows developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.19)
 
 ## Analyze chords in the full mix and guitar part
 

@@ -1,4 +1,10 @@
-# ToneMatch TMP v0.1.18 · 개발 인수인계 / Developer Handoff
+# ToneMatch TMP v0.1.19 · 개발 인수인계 / Developer Handoff
+
+선택형 AFx-Rep은 기존 TMP의 기타 신호만 사용한다. 음색 후보와 코드표의 근거를 분리한다. 모델이 손상됐거나 오프라인에서 캐시를 쓸 수 없으면 TMP로 돌리고, 취소 요청은 전파한다. 변경한 파일과 자료 출처는 THIRD_PARTY_NOTICES.txt에서 확인한다.
+
+The optional effect matcher uses a fixed bridge-pickup library. Evaluate it against neck-pickup recordings and preserve the separate full-mix chord path. Review [the paired study](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.19/parent-session-runs/v0-1-19/session-summary.md) before changing the reference bank or its thresholds.
+
+## v0.1.18
 
 전체 믹스의 코드 분석에서 ChordFormer 단독과 기존 세 엔진을 더한 조합을 선택할 수 있다. 코드명 중심에서는 기존 방식과 근음이 일치하면 기존 화음을 유지한다. ChordFormer가 근음을 변경하려면 기존 엔진 중 하나 이상의 지지가 필요하다. 기타 믹서의 별도 FFT 분석과 이전 설정은 그대로 유지한다. MuQ-BTC는 구간 예측 연구에만 사용했다. [검증 기록](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.18/parent-session-runs/v0-1-18/session-summary.md)
 

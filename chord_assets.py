@@ -26,25 +26,33 @@ def _cancel(check):
         raise InterruptedError('Chord analysis cancelled')
 
 
-def cached_download(filename, url, sha256, size, cancel_requested=None):
+def cached_download(filename, url, sha256, size, cancel_requested=None, *, progress=None, resource='chord'):
     """검증된 입력만 원자적으로 게시하며, 오프라인 재사용 시에도 해시를 확인한다."""
     if Path(filename).name != filename or not url.startswith('https://') or size <= 0:
         raise ValueError('Invalid chord engine resource')
     root = cache_dir()
+    if resource == 'tone':
+        root = root.parent / 'tone-engines'
+        root.mkdir(parents=True, exist_ok=True)
     target = root / filename
     _cancel(cancel_requested)
     if target.is_file() and target.stat().st_size == size:
         with target.open('rb') as stream:
-            if hashlib.file_digest(stream, 'sha256').hexdigest() == sha256:
+            digest = hashlib.sha256()
+            while block := stream.read(4 * 1024 * 1024):
+                _cancel(cancel_requested)
+                digest.update(block)
+            if digest.hexdigest() == sha256:
                 return target
-    request = urllib.request.Request(url, headers={'User-Agent': 'ToneMatchTMP-chord-analysis'})
+    request = urllib.request.Request(url, headers={'User-Agent': f'ToneMatchTMP-{resource}-analysis'})
     temp = None
     try:
-        with urllib.request.urlopen(request, timeout=20) as remote:
+        with urllib.request.urlopen(request, timeout=60 if resource == 'tone' else 20) as remote:
             if not remote.geturl().startswith('https://'):
                 raise ValueError('Insecure chord engine download')
             digest = hashlib.sha256()
             written = 0
+            last_percent = -1
             with tempfile.NamedTemporaryFile(dir=root, prefix=filename+'.', suffix='.part', delete=False) as out:
                 temp = Path(out.name)
                 while True:
@@ -57,6 +65,10 @@ def cached_download(filename, url, sha256, size, cancel_requested=None):
                         raise ValueError('Chord engine resource larger than expected')
                     out.write(block)
                     digest.update(block)
+                    percent = written * 100 // size
+                    if progress and percent != last_percent:
+                        progress(percent)
+                        last_percent = percent
             if written != size or digest.hexdigest() != sha256:
                 raise ValueError('Chord engine download failed integrity verification: '+filename)
         _cancel(cancel_requested)

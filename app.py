@@ -51,6 +51,7 @@ import numpy as np
 
 from catalog import APP_VERSION, BUILD_DATE, CHANGELOG, MODEL_GUIDE_REVISION, TARGET_FIRMWARE
 from chord_chart import build_chord_chart, initial_chart_settings, uncertainty_description
+import tone_afx
 from chord_methods import METHODS, PRIORITIES
 from chord_edits import effective_voicing, set_correction, load_result
 from chord_edit_ui import ChordEditor
@@ -263,6 +264,7 @@ class ToneMatchApp:
         self.mix_code = "auto"
         self.output_code = "frfr"
         self.compute_backend_code = "auto"
+        self.tone_method_code = "tmp"
         self.chord_method_code = "cqt"
         self.chord_priority_code = "chord"
         self.input_method_code = "local"
@@ -292,6 +294,7 @@ class ToneMatchApp:
         self.language_var = tk.StringVar(value=LANGUAGE_LABELS[self.language])
         self.device_var = tk.StringVar()
         self.chords_only_var = tk.BooleanVar(value=False)
+        self.tone_method_var = tk.StringVar(value=self.tone_method_code)
         self.chord_method_var = tk.StringVar()
         self.chord_priority_var = tk.StringVar(value=self.chord_priority_code)
         self.qc_firmware_var = tk.StringVar(value='4.1.1')
@@ -344,6 +347,8 @@ class ToneMatchApp:
         candidate_compute = str(settings.get("compute_backend", self.compute_backend_code))
         if candidate_compute in {"auto", "cuda", "cpu"}:
             self.compute_backend_code = candidate_compute
+        if settings.get("tone_method") in ("tmp", "afx"):
+            self.tone_method_code = settings["tone_method"]
         if settings.get("chord_method") in METHODS:
             self.chord_method_code = settings["chord_method"]
         if settings.get("chord_priority") in PRIORITIES:
@@ -355,6 +360,7 @@ class ToneMatchApp:
             "language": self.language,
             "device_id": self.device_id,
             "compute_backend": self.compute_backend_code,
+            "tone_method": self.tone_method_var.get(),
             "chord_method": self.chord_method_code,
             "chord_priority": self.chord_priority_var.get(),
         }
@@ -660,6 +666,20 @@ class ToneMatchApp:
         self._field_label(options, tr("ui.output", self.language), 2, 0, 2)
         self.output_combo = ttk.Combobox(options, textvariable=self.output_var, values=choice_values("output", self.language), state="readonly")
         self.output_combo.grid(row=3, column=0, columnspan=2, sticky="ew")
+        self._field_label(options, "기타 톤 분석" if self.language == "ko" else "Guitar tone", 4, 0, 2)
+        selector = ttk.Frame(options, style="Panel.TFrame")
+        selector.grid(row=5, column=0, columnspan=2, sticky="ew")
+        self.tone_buttons = []
+        for code, caption in (("tmp", "기존 TMP" if self.language == "ko" else "Classic TMP"),
+                              ("afx", "AFx-Rep · 효과 추천" if self.language == "ko" else "AFx-Rep · Effects")):
+            button = ttk.Radiobutton(selector, text=caption, variable=self.tone_method_var, value=code,
+                                     style="Purpose.TRadiobutton", command=self._save_settings, takefocus=True)
+            button.pack(side="left", padx=(0, 8))
+            self.tone_buttons.append(button)
+        hint = ("AFx-Rep 첫 분석 시 모델 1.16 GB 다운로드 · 음원은 PC에서 처리" if self.language == "ko"
+                else "AFx-Rep downloads 1.16 GB on first use. Audio stays on this PC.")
+        ttk.Label(options, text=hint, style="Panel.TLabel", wraplength=330).grid(
+            row=6, column=0, columnspan=2, sticky="w", pady=(2, 6))
 
         # 입력 옵션을 스크롤해도 분석 버튼·진행률·현재 단계는 항상 보존한다.
         analyze_area = ttk.Frame(left_shell, style="Panel.TFrame", padding=(16, 10, 16, 12))
@@ -3454,6 +3474,7 @@ class ToneMatchApp:
             "device_id": self.device_id,
             "language": self.language,
             "compute_backend": self.compute_backend_code,
+            "tone_method": self.tone_method_var.get(),
             "analysis_kind": 'chords' if self.chords_only_var.get() else 'tone',
             "qc_firmware": self.qc_firmware_var.get(),
             "chord_method": self.chord_method_labels[self.chord_method_var.get()],
@@ -3668,6 +3689,13 @@ class ToneMatchApp:
         widget.configure(state="normal")
         widget.delete("1.0", "end")
         widget.insert("end", f"{recipe['name']}\n", "heading")
+        match = self.result.get('tone_match', {})
+        message = tone_afx.summary(match, self.language)
+        if message:
+            widget.insert("end", message + "\n", "block")
+            info = tone_afx.evidence(match, self.result["features"], self.language)
+            if info:
+                widget.insert("end", info + "\n", "reason")
         widget.insert("end", f"{recipe['archetype']}  ·  {tr('recipe.match', self.language, value=recipe['match_percent'])}\n{recipe['description']}\n", "subheading")
         widget.insert(
             "end",
@@ -3804,6 +3832,8 @@ class ToneMatchApp:
         # Device selection is also useful for the next tone analysis. Chord-only
         # analysis remains device-independent; only tone-specific inputs lock.
         self.device_combo.configure(state='disabled' if busy else 'readonly')
+        for button in self.tone_buttons:
+            button.configure(state='disabled' if busy or chord_only else 'normal')
         for widget in (self.pickup_combo, self.mix_combo, self.output_combo, self.compute_combo):
             widget.configure(state='disabled' if busy or chord_only else 'readonly')
         if self.device_id == 'quad_cortex' and not chord_only:
@@ -4358,6 +4388,16 @@ def run_update_https_diagnostic(output_path: str | Path) -> int:
 def main() -> int:
     """자체 진단 인수를 처리하거나 한·영 데스크톱 GUI 이벤트 루프를 시작한다."""
     multiprocessing.freeze_support()
+    if "--self-test-tone" in sys.argv[1:]:
+        if len(sys.argv) != 3 or sys.argv[1] != "--self-test-tone":
+            return 2
+        from unittest.mock import patch
+        t = np.arange(tone_afx.RATE * 2) / tone_afx.RATE
+        signal = np.sin(2 * np.pi * 220 * t).astype("float32")
+        with patch("urllib.request.urlopen", side_effect=OSError("offline")):
+            match = tone_afx.analyze(signal, tone_afx.RATE)
+        Path(sys.argv[2]).write_text(json.dumps(match), encoding="utf-8")
+        return 0 if match["method"] == "afx" else 1
     engine_checks = ("--self-test-chord-engines", "--self-test-chordformer")
     if any(option in sys.argv[1:] for option in engine_checks):
         if len(sys.argv) != 3 or sys.argv[1] not in engine_checks:

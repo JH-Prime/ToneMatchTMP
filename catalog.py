@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 
-APP_VERSION = "0.1.18"
+APP_VERSION = "0.1.19"
 TARGET_FIRMWARE = "1.8.58"
 MODEL_GUIDE_REVISION = "Rev. J (2026-07)"
 BUILD_DATE = "2026-12-13"
@@ -18,7 +18,15 @@ BUILD_DATE = "2026-12-13"
 # 기능 버전 0.1.01 이후 수정 릴리스는 0.1.02부터 올리며 공개 산출물을 덮어쓰지 않는다.
 CHANGELOG: list[dict] = [
     {
-        "version": "0.1.18", "date": BUILD_DATE,
+        "version": "0.1.19", "date": BUILD_DATE,
+        "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
+        "changes": ["기타 톤 분석에 AFx-Rep과 기존 TMP 선택 추가", "효과 계열과 후보 표시, 불확실할 때 기존 레시피 유지"],
+        "changes_en": ["Choose AFx-Rep or classic TMP for guitar tone", "Show effect families and candidates, keeping TMP recipes for ambiguous matches"],
+        "known_issues": ["AFx-Rep 최초 사용 시 약 1.16 GB 다운로드", "실제 UI와 청감 검증 보류"],
+        "known_issues_en": ["AFx-Rep requires a 1.16 GB initial download", "Native layout and listening remain unverified"],
+    },
+    {
+        "version": "0.1.18", "date": "2026-12-13",
         "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
         "changes": ["코드 분석에 ChordFormer 단독 및 기존 3종 조합 추가", "분석 방식 목록에 추천 용도를 표시하고 하단 추천·설명 문구 제거"],
         "changes_en": ["Add ChordFormer alone or combined with the previous trio", "Add usage guidance to the method list and remove the paragraphs below it"],
