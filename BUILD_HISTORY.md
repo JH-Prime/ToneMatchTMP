@@ -43,6 +43,11 @@ This append-only record tracks source scope, verification, and artifact hashes. 
 
 ## v0.1.19 AFx-Rep guitar effect retrieval
 
+[Developer prerelease](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.19) verified at 2026-12-13 21:26:32 KST from commit `c323b7ff4dca99cf9e26e53481dc1b8a8940afe7`.
+651 guarded tests passed, 92 GUI cases deferred. Frozen offline AFx-Rep and HTTPS checks passed. All three public assets matched their local bytes. Older tags and all 70 existing assets were preserved.
+
+ZIP SHA-256 `cf5ad3d3be706e6ef7447e9dbf03e66ab1520cb159cc0d403ec1c73c9ad4c60e`
+
 The optional local mid encoder uses a separate verified user cache. The developer ZIP contains only derived reference vectors, attribution and license copies for this feature. Legacy TMP remains available. Evaluated on the same 312 held-out neck-pickup examples, first-choice effect matches increased from 109 to 257. Exact pedal settings, full songs, native UI and audible output remain unmeasured.
 
 ## v0.1.18 ChordFormer, method list and private feedback handoff

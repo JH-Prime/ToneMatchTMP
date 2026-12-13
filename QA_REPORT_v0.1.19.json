@@ -65,5 +65,159 @@
     "Exact amplifier model and knob recovery",
     "Full-song timbre identification",
     "Trusted signing"
-  ]
+  ],
+  "archive_verification": {
+    "ok": true,
+    "app_version": "0.1.19",
+    "verified_at_kst": "2026-12-13T21:24:21.430389+09:00",
+    "source_commit": "c323b7ff4dca99cf9e26e53481dc1b8a8940afe7",
+    "source_inputs": 155,
+    "headless_tests": 651,
+    "headless_receipt_sha256": "8e9bd438b63e4ccdff0fbfab0f453d191e44503e1fb103bd66cd772efdbddf1b",
+    "headless_source_hashes_match": true,
+    "manifest_files": 5564,
+    "manifest_complete": true,
+    "sha256sums_entries_verified": 5,
+    "fresh_exe_self_test": true,
+    "embedded_executable_version_matches": true,
+    "frozen_pedal_seventh_change": true,
+    "frozen_open_maj7": true,
+    "frozen_mixer_guitar_fft": true,
+    "frozen_optional_chord_engines": true,
+    "selector_offline_reuse": true,
+    "frozen_chordformer": true,
+    "chordformer_offline_reuse": true,
+    "chordformer_checkpoints_verified": 5,
+    "practice_accompaniment_frozen_diagnostic": true,
+    "practice_frozen_sources_verified": true,
+    "cadence_major_minor": true,
+    "cadence_cycle_roundtrip": true,
+    "native_parity": true,
+    "native_abi_version": 2,
+    "private_paths_absent": true,
+    "media_weights_absent": true,
+    "development_jit_caches_absent": true,
+    "local_account_configs_absent": true,
+    "auto_update_full_archive_install": true,
+    "auto_update_cached_reopen": true,
+    "previous_release_updater_source_verified": true,
+    "auto_update_activated_cache_repaired": true,
+    "auto_update_offline_diagnostic": true,
+    "original_portable_data_preserved": true,
+    "auto_update_frozen_tls_context_verified": true,
+    "auto_update_frozen_https_live_verified": true,
+    "auto_update_frozen_https_release_version": "0.1.18",
+    "certificate_distrust_resource_sha256": "c916ce1b14ed8ca69e9b5c9fab22799a900dd610d6d4ec9b1347f4fd48e53718",
+    "network_accessed": true,
+    "native_ui_tested": false,
+    "audible_output_tested": false,
+    "tone_benchmark_verified": true,
+    "frozen_afx_offline": true,
+    "accuracy_study_sha256": "c14f0e70c402c5e0ab31a3627012a57084f47e5375cbfe818fa368d115e2ecd6",
+    "frozen_feedback_and_icon": true,
+    "embedded_icon_images": 9,
+    "signature": "unsigned",
+    "public_signing_verified": false,
+    "store_certified": false,
+    "archive_bytes": 358992986,
+    "archive_sha256": "cf5ad3d3be706e6ef7447e9dbf03e66ab1520cb159cc0d403ec1c73c9ad4c60e",
+    "manifest_sha256": "96408d2b2c660087fefdcb54ac0e1462649a84576eedb5da062ff986640e5d9a",
+    "executable_sha256": "a93099475055086669dc3c8d9a515d673b8f524ff9d159593b7efb0747b49799"
+  },
+  "public_delivery": {
+    "ok": true,
+    "unauthenticated": true,
+    "actual_downloads_verified": true,
+    "previous_updater_live_check": {
+      "ok": true,
+      "tls_context_ok": true,
+      "certificate_verification_required": true,
+      "hostname_verification": true,
+      "app_version": "0.1.18",
+      "metadata_status": 200,
+      "release_version": "0.1.19",
+      "update_available": true,
+      "asset_status": 200,
+      "asset_prefix_bytes": 4
+    },
+    "frozen_exe_https_verified_after_publication": true,
+    "checked_at_kst": "2026-12-13T21:26:27.085744+09:00",
+    "url": "https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.19",
+    "published_at": "2026-12-13T12:25:18Z",
+    "tag_commit": "c323b7ff4dca99cf9e26e53481dc1b8a8940afe7",
+    "assets": [
+      {
+        "name": "ToneMatchTMP-v0.1.19-ARCHIVE-VERIFICATION.json",
+        "size": 2509,
+        "digest": "sha256:0d85b97d8c0ccb7abf6fd9c571f1755fddf31e3917a3d0e9648980bbf19957db",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.19/ToneMatchTMP-v0.1.19-ARCHIVE-VERIFICATION.json",
+        "downloaded_bytes": 2509,
+        "downloaded_sha256": "sha256:0d85b97d8c0ccb7abf6fd9c571f1755fddf31e3917a3d0e9648980bbf19957db"
+      },
+      {
+        "name": "ToneMatchTMP-v0.1.19-SHA256SUMS.txt",
+        "size": 595,
+        "digest": "sha256:916b3ec36d94baea077ff743cd2362fe38526b3e1208cfdc833d5d3d952088c0",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.19/ToneMatchTMP-v0.1.19-SHA256SUMS.txt",
+        "downloaded_bytes": 595,
+        "downloaded_sha256": "sha256:916b3ec36d94baea077ff743cd2362fe38526b3e1208cfdc833d5d3d952088c0"
+      },
+      {
+        "name": "ToneMatchTMP-v0.1.19-Windows-x64-Portable-Dev.zip",
+        "size": 358992986,
+        "digest": "sha256:cf5ad3d3be706e6ef7447e9dbf03e66ab1520cb159cc0d403ec1c73c9ad4c60e",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.19/ToneMatchTMP-v0.1.19-Windows-x64-Portable-Dev.zip",
+        "downloaded_bytes": 358992986,
+        "downloaded_sha256": "sha256:cf5ad3d3be706e6ef7447e9dbf03e66ab1520cb159cc0d403ec1c73c9ad4c60e"
+      }
+    ]
+  },
+  "previous_version_preservation": {
+    "old_release_metadata_and_assets_preserved": true,
+    "old_tag_refs_preserved": true,
+    "previous_assets": 70,
+    "prior_releases": 27,
+    "prior_tag_refs": 53
+  },
+  "integration_check": {
+    "scope": "Four public notes repeated twice to meet minimum input duration. No new accuracy samples.",
+    "examples": [
+      {
+        "reference": "TubeScreamer",
+        "predicted": "TubeScreamer",
+        "family_abstained": false,
+        "chord_output_preserved": true,
+        "raw_features_preserved": true,
+        "template": "deluxe_edge",
+        "with_afx": "deluxe_edge"
+      },
+      {
+        "reference": "Flanger",
+        "predicted": "Flanger",
+        "family_abstained": false,
+        "chord_output_preserved": true,
+        "raw_features_preserved": true,
+        "template": "blackface_clean",
+        "with_afx": "jc_wide_clean"
+      },
+      {
+        "reference": "Digital-Delay",
+        "predicted": "Sweep-Echo",
+        "family_abstained": false,
+        "chord_output_preserved": true,
+        "raw_features_preserved": true,
+        "template": "class_a_chime",
+        "with_afx": "ambient_clean"
+      },
+      {
+        "reference": "Hall-Reverb",
+        "predicted": "Hall-Reverb",
+        "family_abstained": false,
+        "chord_output_preserved": true,
+        "raw_features_preserved": true,
+        "template": "class_a_chime",
+        "with_afx": "class_a_chime"
+      }
+    ]
+  }
 }
