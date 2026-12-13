@@ -1,5 +1,11 @@
 # 채보 정확도 검증
 
+## v0.1.18 · ChordFormer와 기존 방식의 결합
+
+동일한 전체 믹스 2곡과 GuitarSet 기타 실연 180개에서 앱의 ChordFormer CPU 추론을 기존 세 엔진과 비교했다. 전체 믹스의 조합은 근음 +4.16%p, 상세 코드 +0.22%p였다. 기타 실연의 조합은 근음 +6.46%p, 상세 코드 +2.00%p였다. 한 곡에서 상세 코드가 하락했고 전체 믹스의 7음 및 전환점 지표도 하락했다. 기타 연주에서 ChordFormer 단독이 조합보다 상세 코드명이 더 많이 맞았다.
+
+MuQ-BTC는 제출용 분류기 가중치가 확인되지 않아 공개 예측과의 결합만 평가했다. 전체 믹스 2곡에 별도 공개 자료 668개를 더한 단일 지표를 만들지 않았다. [재현 방법과 상세 결과](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.18/parent-session-runs/v0-1-18/session-summary.md) · [녹음별 자료](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.18/parent-session-runs/v0-1-18/accuracy-study.json) · [공개 예측 자료](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.18/parent-session-runs/v0-1-18/public-replay.json)
+
 ## v0.1.17 · 근음과 상세 코드명의 선택 기준
 
 전체 믹스 두 곡에서 세 엔진의 근음 중심 결과는 80.01%, 단일 엔진 중 madmom은 79.62%였다. 코드명 중심에서는 Chordino가 들어간 네 방식이 61.52%로 동률이었다. 단독 실행과 세 엔진 후보 비교를 대표 선택지로 표시한다. 기타 실연 180개에서 세 엔진은 근음 중심 80.33%, 코드명 중심 50.46%였다. 이 결과는 동일한 분석 코드를 사용한 v0.1.16의 8개 방식 비교에서 가져왔다. [표본별 결과](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.16/parent-session-runs/v0-1-16/selector-study.json)

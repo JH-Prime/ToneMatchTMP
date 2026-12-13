@@ -1,10 +1,16 @@
-# ToneMatch TMP 개발자 안내서 · 0.1.17
+# ToneMatch TMP 개발자 안내서 · 0.1.18
+
+## ChordFormer 진단과 재측정
+
+`chord_former.py`에서 모델 5개의 크기와 SHA-256을 검증한 다음 PyTorch의 CPU 전용 가중치 읽기 모드를 사용한다. 사용자 캐시 외부의 임의 파일이나 원격 코드는 로드하지 않는다. 선택한 방식의 모델이 없거나 손상되면 분석 오류를 표시한다. 미확정 구간과 엔진 실행 실패를 구분한다.
+
+배포본의 `--self-test-chordformer 결과.json`은 Tk 생성 전에 합성 C 화음으로 4종의 후보와 두 우선순위를 검사한다. 최초 모델 취득과 캐시 재사용을 따로 검증한다. `--self-test-chord-engines`는 기존 세 방식만 실행한다. 실제 녹음 연구의 필요 자료와 실행 순서는 [v0.1.18 기록](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.18/parent-session-runs/v0-1-18/session-summary.md)에 있다.
 
 ## 추천 표시와 피드백
 
-코드 분석 방식 옆에 표시하는 수치는 v0.1.16의 selector-study.json에서 가져왔다. 엔진이나 선택 로직을 바꾸면 같은 녹음과 주석으로 재측정한 뒤 언어별 문구를 갱신한다. 전체 믹스와 기타 실연을 따로 비교한다.
+분석 방식의 추천 용도는 i18n.chord_method_choice에서 드롭다운에만 붙인다. 표시명과 설정·내보내기의 분석기 ID를 구분한다. 엔진이나 선택 로직을 바꾸면 같은 녹음과 주석으로 재측정해 개발용 accuracy-study.json에만 수치를 기록한다. 전체 믹스와 기타 실연을 따로 비교한다.
 
-feedback.py는 제출 항목을 검증하고 같은 바이트를 미리보기·초안·HTTPS 본문에 쓴다. feedback_ui.py는 사용자가 동의한 뒤에만 작업 스레드에서 전송한다. 독립 서버와 운영 가이드는 개발자 ZIP의 source/feedback_service에 있다. 서버 없이도 일반 오류와 코드 구간을 작성하고 초안을 열 수 있다. 실행 파일의 자체 진단은 임시 합성 초안을 만들고 번들 아이콘을 확인한다. [개인정보 안내](PRIVACY.md)
+feedback.py는 제출 항목을 검증하고 같은 바이트를 미리보기·초안·HTTPS 본문에 쓴다. feedback_ui.py는 사용자가 동의한 뒤에만 작업 스레드에서 전송한다. 독립 서버와 운영 가이드는 개발자 ZIP의 source/feedback_service에 있다. 서버가 없을 때는 검토 후 내용 복사 또는 JSON 저장을 눌러 개인 대화로 직접 전달한다. 실행 파일의 자체 진단은 임시 합성 초안을 만들고 번들 아이콘을 확인한다. [개인정보 안내](PRIVACY.md)
 
 ## 전체 음원 분석 방식
 

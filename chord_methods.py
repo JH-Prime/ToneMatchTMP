@@ -5,18 +5,23 @@ from bisect import bisect_right
 from functools import lru_cache
 
 
-METHODS = ('cqt', 'fft', 'madmom', 'chordino', 'tmp_madmom', 'tmp_chordino', 'madmom_chordino', 'all_three')
+METHODS = ('cqt', 'fft', 'madmom', 'chordino', 'tmp_madmom', 'tmp_chordino', 'madmom_chordino', 'all_three',
+           'chordformer', 'chordformer_combo')
 PRIORITIES = ('chord', 'root')
 _COMPONENTS = {
+    'chordformer': ('chordformer',),
+    'chordformer_combo': ('fft', 'madmom', 'chordino', 'chordformer'),
     'cqt': ('cqt',), 'fft': ('fft',), 'madmom': ('madmom',), 'chordino': ('chordino',),
     'tmp_madmom': ('fft', 'madmom'), 'tmp_chordino': ('fft', 'chordino'),
     'madmom_chordino': ('madmom', 'chordino'), 'all_three': ('fft', 'madmom', 'chordino'),
 }
-_NAMES = {'fft': 'FFT', 'cqt': 'CQT', 'madmom': 'madmom', 'chordino': 'Chordino'}
+_NAMES = {'fft': 'FFT', 'cqt': 'CQT', 'madmom': 'madmom', 'chordino': 'Chordino', 'chordformer': 'ChordFormer'}
 
 
 def method_label(method, language='ko'):
     """분석 결과와 내보내기에서 같은 분석기 이름을 사용한다."""
+    if method == 'chordformer_combo':
+        return 'ChordFormer + 기존 3종' if language == 'ko' else 'ChordFormer + legacy trio'
     if method == 'legacy':
         return '기존 방식' if language == 'ko' else 'Legacy'
     return ' + '.join('TMP FFT' if part == 'fft' and method != 'fft' else _NAMES[part]
@@ -31,6 +36,22 @@ def _parse(symbol):
 
 def _choose(labels, priority):
     """근음·코드명 목표별 기준 엔진을 고르며 별도 엔진의 음을 임의로 합치지 않는다."""
+    legacy = _legacy_choice(labels, priority)
+    if labels.get('chordformer', '?') == '?':
+        return legacy
+    if legacy is None:
+        return 'chordformer'
+    roots = [_parse(labels.get(key, '?'))['root_pc'] for key in _COMPONENTS['all_three']]
+    if priority == 'root':
+        return legacy if len(set(roots)) == 1 else 'chordformer'
+    # Preserve detail when the root agrees. A root change needs independent support.
+    proposed = _parse(labels['chordformer'])['root_pc']
+    if proposed != _parse(labels[legacy])['root_pc'] and proposed in roots:
+        return 'chordformer'
+    return legacy
+
+
+def _legacy_choice(labels, priority):
     order = ('madmom', 'chordino', 'fft') if priority == 'root' else ('chordino', 'fft', 'madmom')
     anchor = next((key for key in order if labels.get(key, '?') != '?'), None)
     if anchor is None or priority == 'chord':
@@ -139,6 +160,10 @@ def analyze_external(samples, sample_rate, method, priority, tmp_analyzer, progr
                                progress=(lambda value: progress(value/len(components))) if progress else None)
             tmp_events = tmp['events']
             rows = [(row['start_seconds'],row['end_seconds'],row['symbol']) for row in tmp_events]
+        elif key == 'chordformer':
+            from chord_former import run_chordformer
+            rows = run_chordformer(samples, sample_rate, cancel_requested=cancel_requested,
+                                    progress=(lambda value: progress((index+value)/len(components))) if progress else None)
         elif key == 'madmom':
             from chord_madmom import run_madmom
             rows = run_madmom(samples,sample_rate,cancel_requested=cancel_requested)

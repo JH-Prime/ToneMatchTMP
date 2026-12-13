@@ -3,11 +3,35 @@ import queue
 import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
-from tkinter.scrolledtext import ScrolledText
 
 from catalog import APP_VERSION
 import feedback
 from i18n import tr
+
+
+def _editor(parent, width, height):
+    """Use the app's dark entry palette for both the editor and read-only preview."""
+    style = ttk.Style(parent)
+    fg = style.lookup("TLabel", "foreground")
+    bg = style.lookup("TEntry", "fieldbackground")
+    accent = style.lookup("Accent.TButton", "background")
+    border = style.lookup("TEntry", "bordercolor")
+    style.configure("Feedback.Vertical.TScrollbar", background=border, troughcolor=bg,
+                    arrowcolor=fg, bordercolor=bg, lightcolor=border, darkcolor=border)
+    frame = ttk.Frame(parent)
+    frame.grid(sticky="nsew")
+    frame.rowconfigure(0, weight=1)
+    frame.columnconfigure(0, weight=1)
+    text = tk.Text(frame, width=width, height=height, wrap="word", padx=8, pady=6,
+                   font=style.lookup("TLabel", "font"), background=bg, foreground=fg,
+                   insertbackground=fg, selectbackground=accent, selectforeground=bg,
+                   highlightbackground=border, highlightcolor=accent, highlightthickness=1,
+                   relief="flat", borderwidth=0, exportselection=False)
+    text.grid(row=0, column=0, sticky="nsew")
+    scroll = ttk.Scrollbar(frame, style="Feedback.Vertical.TScrollbar", command=text.yview)
+    scroll.grid(row=0, column=1, sticky="ns")
+    text.configure(yscrollcommand=scroll.set)
+    return text
 
 
 class FeedbackDialog(tk.Toplevel):
@@ -19,21 +43,24 @@ class FeedbackDialog(tk.Toplevel):
         events = self.result.get("chord_voicing", {}).get("events", [])
         self.title(tr("feedback.open", language))
         self.transient(parent)
+        self.configure(background=ttk.Style(self).lookup("TFrame", "background"))
         self.columnconfigure(0, weight=1)
+        self.rowconfigure(0, weight=1)
         self.body = ttk.Frame(self, padding=14)
         self.body.grid(sticky="nsew")
         self.body.columnconfigure(0, weight=1)
+        self.body.rowconfigure(0, weight=1)
         self.tabs = ttk.Notebook(self.body)
-        self.tabs.grid(sticky="ew")
+        self.tabs.grid(sticky="nsew")
         general = ttk.Frame(self.tabs, padding=8)
         general.columnconfigure(0, weight=1)
+        general.rowconfigure(3, weight=1)
         self.tabs.add(general, text=self.t("일반 오류", "General issue"))
         ttk.Label(general, text=self.t("어떤 작업을 했나요?", "What were you doing?")).grid(sticky="w")
-        self.operation = ttk.Entry(general, width=50)
+        self.operation = ttk.Entry(general, width=50, font=ttk.Style(self).lookup("TLabel", "font"))
         self.operation.grid(sticky="ew")
         ttk.Label(general, text=self.t("어떤 문제가 생겼나요?", "What happened?")).grid(sticky="w", pady=(9, 0))
-        self.symptom = ScrolledText(general, height=5, width=50, wrap="word", font="TkDefaultFont")
-        self.symptom.grid(sticky="ew")
+        self.symptom = _editor(general, 50, 6)
         if events:
             chords = ttk.Frame(self.tabs, padding=8)
             self.tabs.add(chords, text=self.t("코드 구간", "Chord interval"))
@@ -58,13 +85,22 @@ class FeedbackDialog(tk.Toplevel):
             self._select_chord()
             if initial_index is not None:
                 self.tabs.select(chords)
-        ttk.Label(self.body, text=self.t("곡명·개인정보·파일 경로는 입력하지 마세요. 다음 단계에서 제출 내용을 확인합니다.",
-                  "Leave out song titles, personal details and file paths. Review the report before submitting."),
-                  wraplength=395).grid(sticky="w", pady=8)
+        if feedback.operator_intake():
+            guide = self.t("내용 미리보기 → 접수처 확인 → 동의하고 비공개 제출",
+                           "Preview → Check the recipient → Consent and submit privately")
+        else:
+            guide = self.t("내용 미리보기 → 내용 복사 → 개발자와의 개인 대화에 붙여넣기",
+                           "Preview → Copy report → Paste into a private chat with the developer")
+        ttk.Label(self.body, text=guide, style="Accent.TLabel", wraplength=390).grid(sticky="w", pady=(10, 3))
+        ttk.Label(self.body, text=self.t("곡명·개인정보·파일 경로는 빼 주세요.",
+                  "Leave out song titles, personal details and paths."), wraplength=390).grid(sticky="w", pady=(0, 10))
         actions = ttk.Frame(self.body)
         actions.grid(sticky="e")
         ttk.Button(actions, text=self.t("초안 열기", "Open draft"), command=self._open).pack(side="left")
-        ttk.Button(actions, text=self.t("내용 미리보기", "Preview"), command=self._compose).pack(side="left", padx=(6, 0))
+        ttk.Button(actions, text=self.t("내용 미리보기", "Preview"), style="Accent.TButton",
+                   command=self._compose).pack(side="left", padx=(6, 0))
+        self.update_idletasks()
+        self.minsize(self.winfo_reqwidth(), self.winfo_reqheight())
 
     def t(self, ko, en):
         return en if self.language == "en" else ko
@@ -103,11 +139,15 @@ class FeedbackDialog(tk.Toplevel):
         raw = feedback.serialize_payload(payload)
         preview = tk.Toplevel(self)
         preview.transient(self)
+        preview.configure(background=ttk.Style(self).lookup("TFrame", "background"))
         preview.title(self.t("비공개 피드백 미리보기", "Private feedback preview"))
         preview.columnconfigure(0, weight=1)
         preview.rowconfigure(0, weight=1)
-        display = ScrolledText(preview, width=59, height=18, wrap="word", font="TkDefaultFont")
-        display.grid(sticky="nsew", padx=12, pady=8)
+        panel = ttk.Frame(preview, padding=(12, 10))
+        panel.grid(sticky="nsew")
+        panel.columnconfigure(0, weight=1)
+        panel.rowconfigure(0, weight=1)
+        display = _editor(panel, 58, 13)
         display.insert("1.0", raw.decode("utf-8"))
         display.configure(state="disabled")
         intake = feedback.operator_intake()
@@ -117,8 +157,8 @@ class FeedbackDialog(tk.Toplevel):
                             "The maintainer will review this privately for bug fixes and analysis improvements.")
             notice += f"\n{operator} · {endpoint}\n{retention}"
         else:
-            notice = self.t("비공개 접수 서버 연결 전입니다. 초안을 PC에 저장할 수 있습니다.",
-                            "Private intake is not connected. You can save the draft on this PC.")
+            notice = self.t("자동 전송되지 않습니다. 내용을 복사해 개발자와의 개인 대화에 붙여넣거나 저장한 JSON 파일을 첨부하세요.",
+                            "No automatic submission. Copy this report into a private chat with the developer or attach the saved JSON file.")
         status = tk.StringVar(preview, value=notice)
         ttk.Label(preview, textvariable=status, wraplength=410).grid(sticky="w", padx=12)
         actions = ttk.Frame(preview, padding=10)
@@ -129,10 +169,13 @@ class FeedbackDialog(tk.Toplevel):
             if path:
                 try:
                     feedback.save_draft(path, payload)
-                    status.set(self.t("PC에 초안을 저장했습니다.", "Draft saved on this PC.") + "\n" + notice)
+                    status.set(self.t("PC에 저장했습니다. 아직 전송되지 않았습니다.", "Saved locally. No report was sent.") + "\n" + notice)
                 except (ValueError, OSError) as exc:
                     messagebox.showerror(preview.title(), str(exc), parent=preview)
-        ttk.Button(actions, text=self.t("초안 저장", "Save draft"), command=save).pack(side="left")
+        ttk.Button(actions, text=self.t("JSON 저장", "Save JSON"), command=save).pack(side="left")
+        if not intake:
+            ttk.Button(actions, text=self.t("내용 복사", "Copy report"), style="Accent.TButton",
+                       command=lambda: self._copy(preview, raw, status)).pack(side="left", padx=(6, 0))
         if intake:
             results = queue.Queue()
             def transfer():
@@ -164,4 +207,18 @@ class FeedbackDialog(tk.Toplevel):
                 preview.after(100, poll)
             send = ttk.Button(actions, text=self.t("동의하고 비공개 제출", "Consent and submit privately"), command=start)
             send.pack(side="left", padx=6)
+        preview.update_idletasks()
+        preview.minsize(preview.winfo_reqwidth(), preview.winfo_reqheight())
         preview.grab_set()
+
+    def _copy(self, preview, raw, status):
+        """Copy only the reviewed payload on an explicit click, without attempting a send."""
+        try:
+            preview.clipboard_clear()
+            preview.clipboard_append(raw.decode("utf-8"))
+        except tk.TclError:
+            status.set(self.t("복사하지 못했습니다. JSON으로 저장해 개인 대화에 첨부하세요.",
+                              "Copy failed. Save JSON and attach it in a private chat."))
+            return
+        status.set(self.t("복사했습니다. 개발자와의 개인 대화에 붙여넣고 전송해 주세요.",
+                          "Copied. Paste the report into your private chat with the developer and send it."))

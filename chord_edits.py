@@ -230,7 +230,7 @@ def load_result(path, language='ko'):
                 raise ValueError('Invalid chord evidence')
             labels = evidence.get('engine_labels', {})
             if not isinstance(labels, dict) or any(
-                    key not in ('fft', 'madmom', 'chordino') or not isinstance(value, str) or not 1 <= len(value) <= 32
+                    key not in ('fft', 'madmom', 'chordino', 'chordformer') or not isinstance(value, str) or not 1 <= len(value) <= 32
                     for key, value in labels.items()):
                 raise ValueError('Invalid per-engine chord labels')
             if evidence.get('label_source') is not None and evidence['label_source'] not in labels:

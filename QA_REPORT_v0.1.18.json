@@ -1,0 +1,79 @@
+{
+  "app_version": "0.1.18",
+  "date": "2026-12-13",
+  "baseline_tag": "v0.1.17",
+  "distribution": "unsigned_development",
+  "real_song_accuracy_measured": true,
+  "native_ui_tested": false,
+  "audible_output_tested": false,
+  "private_submission_tested": false,
+  "headless": {
+    "app_version": "0.1.18",
+    "ok": true,
+    "tests": 640,
+    "seconds": 113.152,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "gui_creation_guard": true,
+    "native_ui_tested": false,
+    "audio_output_guard": true,
+    "audible_output_tested": false,
+    "receipt_sha256": "7e3ebd11e44678e1cbaa66ebfc35c4b7abf8f3a13662509e7ed98c04ebd6c37a",
+    "deferred_gui_tests": 92
+  },
+  "accuracy_study": {
+    "report_sha256": "99edbca965bd80ba3c40ed51e15692280589d6290b242f8317830a28f6fe481f",
+    "recordings": 182,
+    "source_sha256": {
+      "chord_methods.py": "3daaa5aa6aedfb53e332d62761ebc71191e936c4491a1c4769dae8160210ae9f",
+      "chord_former.py": "81a8c870a83500a239d5efb754d3398747e5328dcac35379c14df74cc45d28cf",
+      "chord_edits.py": "edb254df02c8a890135b0574aeb1e539a2be340a17127c480cda8ae5c9531eb2",
+      "voicing.py": "ed0c45f0edfab9bed48df86f79daab736e1ad67d2e063e1a8511c3f40745425e"
+    },
+    "note": "Known evaluation recordings. No unseen accuracy claim. Legacy trio predictions are frozen. Local ChordFormer is run from audio. Two mixes informed detail selection.",
+    "results": {
+      "mirex": {
+        "all_three": {
+          "root_first_pct": 80.0082,
+          "chord_first_pct": 61.5245
+        },
+        "chordformer": {
+          "root_first_pct": 83.7753,
+          "chord_first_pct": 46.7202
+        },
+        "chordformer_combo": {
+          "root_first_pct": 84.1692,
+          "chord_first_pct": 61.744
+        }
+      },
+      "guitarset_performed": {
+        "all_three": {
+          "root_first_pct": 80.3334,
+          "chord_first_pct": 50.4608
+        },
+        "chordformer": {
+          "root_first_pct": 86.4606,
+          "chord_first_pct": 55.2982
+        },
+        "chordformer_combo": {
+          "root_first_pct": 86.7976,
+          "chord_first_pct": 52.4633
+        }
+      }
+    }
+  },
+  "public_replay": {
+    "report_sha256": "c776b7ed0ed21d64e1d91f4d629f393acbcc56e5c747debfcd67abd66dbafdc7",
+    "count": 668,
+    "local_muq_btc_inference": false,
+    "note": "Public predictions and references only. Chordino is the comparator for the four external groups. No pooled claim."
+  },
+  "limitations": [
+    "No native UI resizing or audible checks",
+    "MuQ-BTC tuned classifier not available",
+    "No operational private endpoint supplied",
+    "No Authenticode signature or Store certification",
+    "Detail and boundary regressions on one full mix. See the research record."
+  ]
+}

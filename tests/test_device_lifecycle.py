@@ -11,7 +11,7 @@ from app import ToneMatchApp
 from chord_methods import METHODS, method_label
 from devices import device_label
 from engine import AnalysisError
-from i18n import tr
+from i18n import chord_method_choice, tr
 
 
 class Value:
@@ -43,11 +43,9 @@ def application(chords_only=False):
     view.device_id = 'tone_master_pro'
     view.device_var = Value(device_label(view.device_id, view.language))
     view.chords_only_var = Value(chords_only)
-    view.chord_method_var = Value('CQT')
+    view.chord_method_var = Value(chord_method_choice('cqt', 'ko'))
     view.chord_priority_var = Value('chord')
-    view.chord_method_labels = {method_label(method, 'ko'): method for method in METHODS}
-    view.chord_recommendation = Value('')
-    view.chord_method_hint = Value('')
+    view.chord_method_labels = {chord_method_choice(method, 'ko'): method for method in METHODS}
     view.chord_priority_buttons = [Control(), Control()]
     view.file_var = Value('local-test.wav')
     view.start_var = Value('10')
@@ -79,7 +77,7 @@ class DeviceLifecycleTests(unittest.TestCase):
             for priority in ('root', 'chord'):
                 with self.subTest(method=method, priority=priority):
                     view = application(True)
-                    view.chord_method_var.set(method_label(method, view.language))
+                    view.chord_method_var.set(chord_method_choice(method, view.language))
                     view.chord_priority_var.set(priority)
                     view._parse_inputs.return_value = ('fixture.wav', 10., 14.)
                     view.pickup_var = Value('unknown')
@@ -90,25 +88,33 @@ class DeviceLifecycleTests(unittest.TestCase):
                     for key, value in [('pickup', 'unknown'), ('mix', 'auto'), ('output', 'frfr'), ('compute', 'auto')]:
                         getattr(view, key + '_var').set(choice_label(key, value, view.language))
                     view._update_analysis_availability()
-                    hint = view.chord_recommendation.get()
-                    self.assertIn('80.01%' if priority == 'root' else '61.52%', hint)
-                    self.assertNotIn('61.52%' if priority == 'root' else '80.01%', hint)
-                    self.assertEqual('SHA-256' in view.chord_method_hint.get(), method not in ('cqt', 'fft'))
+                    self.assertNotIn('%', view.chord_method_var.get())
+                    view.device_description_label.pack_forget.assert_called()
                     with patch('app.threading.Thread') as thread:
                         ToneMatchApp._start_analysis(view)
                     request = thread.call_args.kwargs['args'][0]
                     self.assertEqual((request['chord_method'], request['chord_priority']), (method, priority))
 
-    def test_recommendation_switches_without_changing_the_engine(self):
+    def test_usage_is_inside_dropdown_only_and_priority_preserves_method(self):
         for language in ("ko", "en"):
             view = application(True)
             view.language = language
-            for priority, score in (("root", "80.01%"), ("chord", "61.52%")):
+            choices = {chord_method_choice(m, language): m for m in METHODS}
+            self.assertEqual(len(choices), len(METHODS))
+            for label, method in choices.items():
+                self.assertTrue(label.startswith(method_label(method, language) + "  ·  "))
+                self.assertNotIn("%", label)
+                self.assertNotIn("\\n", label)
+            view.chord_method_labels = choices
+            view.chord_method_var.set(chord_method_choice("chordformer_combo", language))
+            for priority in ("root", "chord"):
                 view.chord_priority_var.set(priority)
                 ToneMatchApp._change_chord_options(view)
-                self.assertEqual(view.chord_method_code, "cqt")
-                self.assertIn(score, view.chord_recommendation.get())
-                self.assertIn(method_label("all_three", language), view.chord_recommendation.get())
+                self.assertEqual(view.chord_method_code, "chordformer_combo")
+                view.device_description_label.pack_forget.assert_called()
+        for method, use in (("chordformer", "근음 추천"), ("chordino", "상세 코드 추천"),
+                            ("chordformer_combo", "전체 믹스 추천")):
+            self.assertIn(use, chord_method_choice(method, "ko"))
 
     def test_chord_preferences_survive_restart_and_legacy_settings_keep_defaults(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -323,7 +329,7 @@ class DeviceLifecycleTests(unittest.TestCase):
                 self.assertIs(view.result, previous_result)
                 self.assertEqual(view.status_var.get(), tr('status.ready', 'ko'))
                 self.assertEqual(view.analyze_button['state'], 'normal')
-                self.assertIn('CQT', view.device_description_var.get())
+                view.device_description_label.pack_forget.assert_called()
 
     def test_unsupported_device_still_disables_tone_analysis(self):
         view = application(False)

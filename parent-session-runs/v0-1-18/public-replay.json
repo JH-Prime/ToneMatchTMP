@@ -1,0 +1,877 @@
+{
+  "study": "MIREX 2026 public estimate replay. No local inference, TMP ensemble, guitar extraction or audio.",
+  "limits": [
+    "No pooled accuracy or independent holdout claim. Recordings and training sets may overlap.",
+    "Billboard2012 and RWC are training-overlap risks. Billboard2013 IDs exceed the public reference range. Yamaha references unavailable.",
+    "Same recording IDs and timestamps, no realignment. An ID match cannot verify identical audio bytes.",
+    "Official sanitized outputs as published. Failed N placeholders count as misses on tonal references.",
+    "Chordino is the sole legacy comparator. No model weights, confidence, TMP voting or product post-processing."
+  ],
+  "rules": {
+    "root_hybrid": "Use Chordino if ChordFormer abstains or MuQ-BTC and Chordino agree on a root. Otherwise ChordFormer.",
+    "chord_hybrid": "Use MuQ-BTC unless it abstains or both others agree on a different root. Then Chordino.",
+    "scoring": "Duration-weighted union of all event boundaries. Exclude N/X reference and gaps. Prediction gaps are misses. Not official MIREX scoring.",
+    "JSIR": "CSV onsets held until next onset or last valid endpoint, masked to published segments.",
+    "root": "Tonal reference, enharmonic pitch class.",
+    "exact": "TMP-supported reference intervals only. Root, full pitch-class set and bass must match.",
+    "seventh": "Correct root and seventh on reference dominant 7, maj7, min7, min7b5.",
+    "paired": "Improved/tied/regressed counts use tracks with positive evaluated time. Delta is percentage points across seconds.",
+    "ordered_input_sha256": "For sorted IDs hash UTF-8 ID, NUL, then raw SHA256 digests of reference, JSIR mask if applicable, ChordFormer, MuQ-BTC and Chordino files."
+  },
+  "archives": {
+    "ace-output.zip": {
+      "url": "https://codeload.github.com/ismir-mirex/ace-output/zip/efde07c70d6b57995875adb963ef9edf89e4765f",
+      "sha256": "52ea0011f217cc1628b2d483746da53d50a8e1e10d3aaabe54a5c1eb2423dece"
+    },
+    "JSIR.zip": {
+      "url": "https://codeload.github.com/MALerLab/JSIR/zip/d2b9312c772d453de12d23186493a5a2919ba97b",
+      "sha256": "8ffb95e45f2c482f100cefdf7bebc33dad20a02d5fee19936d94d4baf47f6b7e"
+    },
+    "labs.zip": {
+      "url": "https://raw.githubusercontent.com/MTG/JAAH/6fec3f6dd1d60c21cf9af855ea173be38e6d7243/labs.zip",
+      "sha256": "b8d4ebed1d55c4be4764b82a8763114325f3b88aaad01ee9e85c516c128e764b"
+    },
+    "mirex-evaluation.zip": {
+      "url": "https://codeload.github.com/ismir-mirex/mirex-evaluation/zip/b9fa0b0b32e2145af31f35830f78fc9d09a4301b",
+      "sha256": "a6cbbde6b5931ac127b48bd95c068123223307e1f2b986ca2b867ac489288c2c"
+    },
+    "billboard-2.0.1-lab.tar.gz": {
+      "url": "https://www.dropbox.com/s/t390alzrkx0c9yt/billboard-2.0.1-lab.tar.gz?dl=1",
+      "sha256": "718f870cbe37134c3f3a52add7c46058ad313f1a568518438887fcd2dcf27d01"
+    }
+  },
+  "datasets": {
+    "JSIR": {
+      "recordings": 267,
+      "official_log_row_counts": {
+        "MuQ-BTC_FAILED_PLACEHOLDERS": 2,
+        "MuQ-BTC_SANITIZED": 190
+      },
+      "ordered_input_sha256": "b38e1f2ae91654b2ec8edf4cf2457ae157c51469de16726e74df69400fb45ec6",
+      "metrics": {
+        "root": {
+          "evaluated_seconds": 72780.79,
+          "ChordFormer": {
+            "pct": 55.2113,
+            "vs_Chordino": {
+              "delta_pp": 16.5721,
+              "gained_seconds": 17430.4394,
+              "lost_seconds": 5369.1241,
+              "improved": 250,
+              "tied": 0,
+              "regressed": 17
+            }
+          },
+          "MuQ-BTC": {
+            "pct": 53.6311,
+            "vs_Chordino": {
+              "delta_pp": 14.9919,
+              "gained_seconds": 18049.6057,
+              "lost_seconds": 7138.3766,
+              "improved": 250,
+              "tied": 0,
+              "regressed": 17
+            }
+          },
+          "Chordino": {
+            "pct": 38.6392
+          },
+          "root_hybrid": {
+            "pct": 56.504,
+            "vs_Chordino": {
+              "delta_pp": 17.8648,
+              "gained_seconds": 15518.4942,
+              "lost_seconds": 2516.3528,
+              "improved": 263,
+              "tied": 2,
+              "regressed": 2
+            },
+            "vs_ChordFormer": {
+              "delta_pp": 1.2927,
+              "gained_seconds": 2852.7713,
+              "lost_seconds": 1911.9452,
+              "improved": 171,
+              "tied": 2,
+              "regressed": 94
+            }
+          },
+          "chord_hybrid": {
+            "pct": 55.9259,
+            "vs_Chordino": {
+              "delta_pp": 17.2866,
+              "gained_seconds": 15122.4069,
+              "lost_seconds": 2541.0543,
+              "improved": 265,
+              "tied": 2,
+              "regressed": 0
+            },
+            "vs_MuQ-BTC": {
+              "delta_pp": 2.2947,
+              "gained_seconds": 4597.3223,
+              "lost_seconds": 2927.1987,
+              "improved": 176,
+              "tied": 0,
+              "regressed": 91
+            }
+          }
+        },
+        "exact": {
+          "evaluated_seconds": 72776.77,
+          "ChordFormer": {
+            "pct": 31.6681,
+            "vs_Chordino": {
+              "delta_pp": 17.4077,
+              "gained_seconds": 16528.1216,
+              "lost_seconds": 3859.3664,
+              "improved": 242,
+              "tied": 1,
+              "regressed": 24
+            }
+          },
+          "MuQ-BTC": {
+            "pct": 28.8625,
+            "vs_Chordino": {
+              "delta_pp": 14.6021,
+              "gained_seconds": 14615.9081,
+              "lost_seconds": 3988.9963,
+              "improved": 246,
+              "tied": 4,
+              "regressed": 17
+            }
+          },
+          "Chordino": {
+            "pct": 14.2604
+          },
+          "root_hybrid": {
+            "pct": 27.3046,
+            "vs_Chordino": {
+              "delta_pp": 13.0442,
+              "gained_seconds": 10658.5784,
+              "lost_seconds": 1165.4637,
+              "improved": 256,
+              "tied": 3,
+              "regressed": 8
+            },
+            "vs_ChordFormer": {
+              "delta_pp": -4.3635,
+              "gained_seconds": 2693.9027,
+              "lost_seconds": 5869.5432,
+              "improved": 69,
+              "tied": 3,
+              "regressed": 195
+            }
+          },
+          "chord_hybrid": {
+            "pct": 28.3021,
+            "vs_Chordino": {
+              "delta_pp": 14.0416,
+              "gained_seconds": 12993.7963,
+              "lost_seconds": 2774.7485,
+              "improved": 252,
+              "tied": 6,
+              "regressed": 9
+            },
+            "vs_MuQ-BTC": {
+              "delta_pp": -0.5604,
+              "gained_seconds": 1214.2478,
+              "lost_seconds": 1622.1118,
+              "improved": 99,
+              "tied": 4,
+              "regressed": 164
+            }
+          }
+        },
+        "seventh": {
+          "evaluated_seconds": 59335.314,
+          "ChordFormer": {
+            "pct": 43.0677,
+            "vs_Chordino": {
+              "delta_pp": 23.8159,
+              "gained_seconds": 17322.0458,
+              "lost_seconds": 3190.8333,
+              "improved": 245,
+              "tied": 0,
+              "regressed": 18
+            }
+          },
+          "MuQ-BTC": {
+            "pct": 39.4,
+            "vs_Chordino": {
+              "delta_pp": 20.1482,
+              "gained_seconds": 15509.1561,
+              "lost_seconds": 3554.1591,
+              "improved": 252,
+              "tied": 0,
+              "regressed": 11
+            }
+          },
+          "Chordino": {
+            "pct": 19.2518
+          },
+          "root_hybrid": {
+            "pct": 37.1895,
+            "vs_Chordino": {
+              "delta_pp": 17.9377,
+              "gained_seconds": 11740.5676,
+              "lost_seconds": 1097.2025,
+              "improved": 255,
+              "tied": 2,
+              "regressed": 6
+            },
+            "vs_ChordFormer": {
+              "delta_pp": -5.8782,
+              "gained_seconds": 2093.6308,
+              "lost_seconds": 5581.4783,
+              "improved": 53,
+              "tied": 2,
+              "regressed": 208
+            }
+          },
+          "chord_hybrid": {
+            "pct": 38.3831,
+            "vs_Chordino": {
+              "delta_pp": 19.1313,
+              "gained_seconds": 13597.5311,
+              "lost_seconds": 2245.9213,
+              "improved": 252,
+              "tied": 2,
+              "regressed": 9
+            },
+            "vs_MuQ-BTC": {
+              "delta_pp": -1.0169,
+              "gained_seconds": 1308.2378,
+              "lost_seconds": 1911.625,
+              "improved": 90,
+              "tied": 0,
+              "regressed": 173
+            }
+          }
+        }
+      }
+    },
+    "JAAH": {
+      "recordings": 113,
+      "official_log_row_counts": {
+        "MuQ-BTC_FAILED_PLACEHOLDERS": 1,
+        "MuQ-BTC_SANITIZED": 60
+      },
+      "ordered_input_sha256": "595fcb852c99262caa2ffff07daba1c7ef7f97731fe1b8f977ad83fde10f1312",
+      "metrics": {
+        "root": {
+          "evaluated_seconds": 22968.701,
+          "ChordFormer": {
+            "pct": 59.8819,
+            "vs_Chordino": {
+              "delta_pp": 11.3843,
+              "gained_seconds": 4465.0664,
+              "lost_seconds": 1850.2458,
+              "improved": 100,
+              "tied": 0,
+              "regressed": 13
+            }
+          },
+          "MuQ-BTC": {
+            "pct": 57.8318,
+            "vs_Chordino": {
+              "delta_pp": 9.3342,
+              "gained_seconds": 4558.5232,
+              "lost_seconds": 2414.575,
+              "improved": 94,
+              "tied": 0,
+              "regressed": 19
+            }
+          },
+          "Chordino": {
+            "pct": 48.4976
+          },
+          "root_hybrid": {
+            "pct": 62.246,
+            "vs_Chordino": {
+              "delta_pp": 13.7484,
+              "gained_seconds": 3933.4093,
+              "lost_seconds": 775.5877,
+              "improved": 111,
+              "tied": 0,
+              "regressed": 2
+            },
+            "vs_ChordFormer": {
+              "delta_pp": 2.3641,
+              "gained_seconds": 1074.6582,
+              "lost_seconds": 531.657,
+              "improved": 74,
+              "tied": 1,
+              "regressed": 38
+            }
+          },
+          "chord_hybrid": {
+            "pct": 61.5386,
+            "vs_Chordino": {
+              "delta_pp": 13.041,
+              "gained_seconds": 3798.9993,
+              "lost_seconds": 803.6471,
+              "improved": 110,
+              "tied": 1,
+              "regressed": 2
+            },
+            "vs_MuQ-BTC": {
+              "delta_pp": 3.7068,
+              "gained_seconds": 1610.9279,
+              "lost_seconds": 759.5239,
+              "improved": 91,
+              "tied": 0,
+              "regressed": 22
+            }
+          }
+        },
+        "exact": {
+          "evaluated_seconds": 22203.461,
+          "ChordFormer": {
+            "pct": 35.1342,
+            "vs_Chordino": {
+              "delta_pp": 14.0606,
+              "gained_seconds": 4856.1721,
+              "lost_seconds": 1734.2363,
+              "improved": 95,
+              "tied": 1,
+              "regressed": 17
+            }
+          },
+          "MuQ-BTC": {
+            "pct": 33.7993,
+            "vs_Chordino": {
+              "delta_pp": 12.7257,
+              "gained_seconds": 4455.6468,
+              "lost_seconds": 1630.0996,
+              "improved": 98,
+              "tied": 0,
+              "regressed": 15
+            }
+          },
+          "Chordino": {
+            "pct": 21.0736
+          },
+          "root_hybrid": {
+            "pct": 30.8854,
+            "vs_Chordino": {
+              "delta_pp": 9.8118,
+              "gained_seconds": 2639.4728,
+              "lost_seconds": 460.9235,
+              "improved": 103,
+              "tied": 1,
+              "regressed": 9
+            },
+            "vs_ChordFormer": {
+              "delta_pp": -4.2488,
+              "gained_seconds": 1273.3128,
+              "lost_seconds": 2216.6993,
+              "improved": 37,
+              "tied": 2,
+              "regressed": 74
+            }
+          },
+          "chord_hybrid": {
+            "pct": 34.4675,
+            "vs_Chordino": {
+              "delta_pp": 13.3939,
+              "gained_seconds": 4050.6894,
+              "lost_seconds": 1076.7893,
+              "improved": 103,
+              "tied": 1,
+              "regressed": 9
+            },
+            "vs_MuQ-BTC": {
+              "delta_pp": 0.6682,
+              "gained_seconds": 553.3103,
+              "lost_seconds": 404.9574,
+              "improved": 67,
+              "tied": 1,
+              "regressed": 45
+            }
+          }
+        },
+        "seventh": {
+          "evaluated_seconds": 13551.31,
+          "ChordFormer": {
+            "pct": 48.8221,
+            "vs_Chordino": {
+              "delta_pp": 25.4522,
+              "gained_seconds": 4165.1911,
+              "lost_seconds": 716.0815,
+              "improved": 102,
+              "tied": 0,
+              "regressed": 11
+            }
+          },
+          "MuQ-BTC": {
+            "pct": 42.1271,
+            "vs_Chordino": {
+              "delta_pp": 18.7572,
+              "gained_seconds": 3490.9772,
+              "lost_seconds": 949.1293,
+              "improved": 100,
+              "tied": 0,
+              "regressed": 13
+            }
+          },
+          "Chordino": {
+            "pct": 23.3699
+          },
+          "root_hybrid": {
+            "pct": 40.8413,
+            "vs_Chordino": {
+              "delta_pp": 17.4714,
+              "gained_seconds": 2611.043,
+              "lost_seconds": 243.4403,
+              "improved": 108,
+              "tied": 0,
+              "regressed": 5
+            },
+            "vs_ChordFormer": {
+              "delta_pp": -7.9808,
+              "gained_seconds": 472.6411,
+              "lost_seconds": 1554.1482,
+              "improved": 23,
+              "tied": 1,
+              "regressed": 89
+            }
+          },
+          "chord_hybrid": {
+            "pct": 41.2953,
+            "vs_Chordino": {
+              "delta_pp": 17.9255,
+              "gained_seconds": 3067.7176,
+              "lost_seconds": 638.5815,
+              "improved": 101,
+              "tied": 1,
+              "regressed": 11
+            },
+            "vs_MuQ-BTC": {
+              "delta_pp": -0.8317,
+              "gained_seconds": 310.5478,
+              "lost_seconds": 423.2596,
+              "improved": 47,
+              "tied": 1,
+              "regressed": 65
+            }
+          }
+        }
+      }
+    },
+    "RWC-Popular": {
+      "recordings": 100,
+      "official_log_row_counts": {
+        "MuQ-BTC_FAILED_PLACEHOLDERS": 1,
+        "MuQ-BTC_SANITIZED": 51
+      },
+      "ordered_input_sha256": "0061815c20ff285ee4381afb160d4d14cc9cf9634e666cbcad3378380c4bb3d7",
+      "metrics": {
+        "root": {
+          "evaluated_seconds": 23798.294,
+          "ChordFormer": {
+            "pct": 89.0464,
+            "vs_Chordino": {
+              "delta_pp": 8.4645,
+              "gained_seconds": 2923.8045,
+              "lost_seconds": 909.399,
+              "improved": 91,
+              "tied": 0,
+              "regressed": 9
+            }
+          },
+          "MuQ-BTC": {
+            "pct": 88.9988,
+            "vs_Chordino": {
+              "delta_pp": 8.4169,
+              "gained_seconds": 3258.2812,
+              "lost_seconds": 1255.2135,
+              "improved": 92,
+              "tied": 0,
+              "regressed": 8
+            }
+          },
+          "Chordino": {
+            "pct": 80.5819
+          },
+          "root_hybrid": {
+            "pct": 90.5061,
+            "vs_Chordino": {
+              "delta_pp": 9.9242,
+              "gained_seconds": 2724.5933,
+              "lost_seconds": 362.8108,
+              "improved": 100,
+              "tied": 0,
+              "regressed": 0
+            },
+            "vs_ChordFormer": {
+              "delta_pp": 1.4597,
+              "gained_seconds": 546.5882,
+              "lost_seconds": 199.2112,
+              "improved": 85,
+              "tied": 1,
+              "regressed": 14
+            }
+          },
+          "chord_hybrid": {
+            "pct": 90.6363,
+            "vs_Chordino": {
+              "delta_pp": 10.0543,
+              "gained_seconds": 2753.2236,
+              "lost_seconds": 360.4643,
+              "improved": 99,
+              "tied": 1,
+              "regressed": 0
+            },
+            "vs_MuQ-BTC": {
+              "delta_pp": 1.6375,
+              "gained_seconds": 894.7492,
+              "lost_seconds": 505.0575,
+              "improved": 72,
+              "tied": 0,
+              "regressed": 28
+            }
+          }
+        },
+        "exact": {
+          "evaluated_seconds": 23624.362,
+          "ChordFormer": {
+            "pct": 67.2944,
+            "vs_Chordino": {
+              "delta_pp": 10.9227,
+              "gained_seconds": 4388.4171,
+              "lost_seconds": 1807.9941,
+              "improved": 84,
+              "tied": 0,
+              "regressed": 16
+            }
+          },
+          "MuQ-BTC": {
+            "pct": 62.7197,
+            "vs_Chordino": {
+              "delta_pp": 6.348,
+              "gained_seconds": 4067.0444,
+              "lost_seconds": 2567.3772,
+              "improved": 65,
+              "tied": 0,
+              "regressed": 35
+            }
+          },
+          "Chordino": {
+            "pct": 56.3717
+          },
+          "root_hybrid": {
+            "pct": 62.6912,
+            "vs_Chordino": {
+              "delta_pp": 6.3195,
+              "gained_seconds": 1764.0211,
+              "lost_seconds": 271.0731,
+              "improved": 98,
+              "tied": 0,
+              "regressed": 2
+            },
+            "vs_ChordFormer": {
+              "delta_pp": -4.6032,
+              "gained_seconds": 1536.921,
+              "lost_seconds": 2624.396,
+              "improved": 31,
+              "tied": 1,
+              "regressed": 68
+            }
+          },
+          "chord_hybrid": {
+            "pct": 63.8032,
+            "vs_Chordino": {
+              "delta_pp": 7.4315,
+              "gained_seconds": 3856.2768,
+              "lost_seconds": 2100.6244,
+              "improved": 68,
+              "tied": 1,
+              "regressed": 31
+            },
+            "vs_MuQ-BTC": {
+              "delta_pp": 1.0836,
+              "gained_seconds": 466.7528,
+              "lost_seconds": 210.7675,
+              "improved": 72,
+              "tied": 0,
+              "regressed": 28
+            }
+          }
+        },
+        "seventh": {
+          "evaluated_seconds": 6903.864,
+          "ChordFormer": {
+            "pct": 74.9224,
+            "vs_Chordino": {
+              "delta_pp": 4.1112,
+              "gained_seconds": 1014.7354,
+              "lost_seconds": 730.9025,
+              "improved": 45,
+              "tied": 1,
+              "regressed": 51
+            }
+          },
+          "MuQ-BTC": {
+            "pct": 72.7202,
+            "vs_Chordino": {
+              "delta_pp": 1.9091,
+              "gained_seconds": 1024.1278,
+              "lost_seconds": 892.3294,
+              "improved": 44,
+              "tied": 1,
+              "regressed": 52
+            }
+          },
+          "Chordino": {
+            "pct": 70.8112
+          },
+          "root_hybrid": {
+            "pct": 80.0708,
+            "vs_Chordino": {
+              "delta_pp": 9.2597,
+              "gained_seconds": 714.9395,
+              "lost_seconds": 75.6648,
+              "improved": 65,
+              "tied": 3,
+              "regressed": 29
+            },
+            "vs_ChordFormer": {
+              "delta_pp": 5.1484,
+              "gained_seconds": 655.2377,
+              "lost_seconds": 299.796,
+              "improved": 63,
+              "tied": 3,
+              "regressed": 31
+            }
+          },
+          "chord_hybrid": {
+            "pct": 73.6642,
+            "vs_Chordino": {
+              "delta_pp": 2.8531,
+              "gained_seconds": 949.2624,
+              "lost_seconds": 752.291,
+              "improved": 46,
+              "tied": 2,
+              "regressed": 49
+            },
+            "vs_MuQ-BTC": {
+              "delta_pp": 0.944,
+              "gained_seconds": 140.0384,
+              "lost_seconds": 74.8654,
+              "improved": 50,
+              "tied": 5,
+              "regressed": 42
+            }
+          }
+        }
+      }
+    },
+    "Billboard2012": {
+      "recordings": 188,
+      "official_log_row_counts": {
+        "MuQ-BTC_FAILED_PLACEHOLDERS": 2,
+        "MuQ-BTC_SANITIZED": 108
+      },
+      "ordered_input_sha256": "d799e813bb45ea5e1a884df22b734ca2065f745d2411dfccf8a22b0c41ced272",
+      "metrics": {
+        "root": {
+          "evaluated_seconds": 37767.1994,
+          "ChordFormer": {
+            "pct": 86.7994,
+            "vs_Chordino": {
+              "delta_pp": 9.7482,
+              "gained_seconds": 4679.9929,
+              "lost_seconds": 998.3637,
+              "improved": 176,
+              "tied": 0,
+              "regressed": 12
+            }
+          },
+          "MuQ-BTC": {
+            "pct": 83.1025,
+            "vs_Chordino": {
+              "delta_pp": 6.0513,
+              "gained_seconds": 4439.2571,
+              "lost_seconds": 2153.8554,
+              "improved": 160,
+              "tied": 0,
+              "regressed": 28
+            }
+          },
+          "Chordino": {
+            "pct": 77.0512
+          },
+          "root_hybrid": {
+            "pct": 86.8859,
+            "vs_Chordino": {
+              "delta_pp": 9.8347,
+              "gained_seconds": 4117.8286,
+              "lost_seconds": 403.538,
+              "improved": 185,
+              "tied": 0,
+              "regressed": 3
+            },
+            "vs_ChordFormer": {
+              "delta_pp": 0.0865,
+              "gained_seconds": 594.8256,
+              "lost_seconds": 562.1643,
+              "improved": 122,
+              "tied": 2,
+              "regressed": 64
+            }
+          },
+          "chord_hybrid": {
+            "pct": 86.0653,
+            "vs_Chordino": {
+              "delta_pp": 9.0141,
+              "gained_seconds": 3815.3672,
+              "lost_seconds": 411.0027,
+              "improved": 182,
+              "tied": 2,
+              "regressed": 4
+            },
+            "vs_MuQ-BTC": {
+              "delta_pp": 2.9628,
+              "gained_seconds": 1742.8527,
+              "lost_seconds": 623.89,
+              "improved": 125,
+              "tied": 1,
+              "regressed": 62
+            }
+          }
+        },
+        "exact": {
+          "evaluated_seconds": 36460.3877,
+          "ChordFormer": {
+            "pct": 68.8511,
+            "vs_Chordino": {
+              "delta_pp": 20.1609,
+              "gained_seconds": 8546.1059,
+              "lost_seconds": 1195.3765,
+              "improved": 178,
+              "tied": 0,
+              "regressed": 9
+            }
+          },
+          "MuQ-BTC": {
+            "pct": 56.9768,
+            "vs_Chordino": {
+              "delta_pp": 8.2866,
+              "gained_seconds": 6163.9666,
+              "lost_seconds": 3142.6515,
+              "improved": 141,
+              "tied": 0,
+              "regressed": 46
+            }
+          },
+          "Chordino": {
+            "pct": 48.6902
+          },
+          "root_hybrid": {
+            "pct": 56.1497,
+            "vs_Chordino": {
+              "delta_pp": 7.4594,
+              "gained_seconds": 2929.0651,
+              "lost_seconds": 209.3312,
+              "improved": 185,
+              "tied": 0,
+              "regressed": 2
+            },
+            "vs_ChordFormer": {
+              "delta_pp": -12.7014,
+              "gained_seconds": 986.0454,
+              "lost_seconds": 5617.0408,
+              "improved": 20,
+              "tied": 2,
+              "regressed": 165
+            }
+          },
+          "chord_hybrid": {
+            "pct": 58.8093,
+            "vs_Chordino": {
+              "delta_pp": 10.1191,
+              "gained_seconds": 5927.8988,
+              "lost_seconds": 2238.4376,
+              "improved": 142,
+              "tied": 2,
+              "regressed": 43
+            },
+            "vs_MuQ-BTC": {
+              "delta_pp": 1.8325,
+              "gained_seconds": 904.2139,
+              "lost_seconds": 236.0678,
+              "improved": 106,
+              "tied": 2,
+              "regressed": 79
+            }
+          }
+        },
+        "seventh": {
+          "evaluated_seconds": 9033.2807,
+          "ChordFormer": {
+            "pct": 67.967,
+            "vs_Chordino": {
+              "delta_pp": 18.9237,
+              "gained_seconds": 2344.0311,
+              "lost_seconds": 634.6005,
+              "improved": 85,
+              "tied": 16,
+              "regressed": 50
+            }
+          },
+          "MuQ-BTC": {
+            "pct": 39.7055,
+            "vs_Chordino": {
+              "delta_pp": -9.3379,
+              "gained_seconds": 1158.1818,
+              "lost_seconds": 2001.698,
+              "improved": 57,
+              "tied": 13,
+              "regressed": 81
+            }
+          },
+          "Chordino": {
+            "pct": 49.0433
+          },
+          "root_hybrid": {
+            "pct": 57.8306,
+            "vs_Chordino": {
+              "delta_pp": 8.7872,
+              "gained_seconds": 871.9704,
+              "lost_seconds": 78.1942,
+              "improved": 90,
+              "tied": 22,
+              "regressed": 39
+            },
+            "vs_ChordFormer": {
+              "delta_pp": -10.1365,
+              "gained_seconds": 556.4062,
+              "lost_seconds": 1472.0606,
+              "improved": 55,
+              "tied": 20,
+              "regressed": 76
+            }
+          },
+          "chord_hybrid": {
+            "pct": 43.1163,
+            "vs_Chordino": {
+              "delta_pp": -5.9271,
+              "gained_seconds": 1110.0561,
+              "lost_seconds": 1645.4647,
+              "improved": 59,
+              "tied": 16,
+              "regressed": 76
+            },
+            "vs_MuQ-BTC": {
+              "delta_pp": 3.4108,
+              "gained_seconds": 356.2333,
+              "lost_seconds": 48.1257,
+              "improved": 87,
+              "tied": 28,
+              "regressed": 36
+            }
+          }
+        }
+      }
+    }
+  }
+}

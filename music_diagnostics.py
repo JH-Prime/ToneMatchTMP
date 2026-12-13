@@ -288,19 +288,24 @@ def run_music_self_test():
     return {"ok": all(checks.values()), **checks, "audible_output_tested": False,
             "real_song_accuracy_measured": False}
 
-def check_optional_chord_engines():
+def check_optional_chord_engines(*, chordformer=False):
     """같은 합성 PCM으로 배포본의 실제 선택 경로와 모든 엔진의 결과를 검사한다."""
     rate = 22050
     axis = np.arange(4 * rate) / rate
     mono = sum(.12 * np.sin(2 * np.pi * 440 * 2 ** ((note-69)/12) * axis) for note in (48,52,55,60))
     samples = np.column_stack((mono,mono)).astype(np.float32)
     result = {}
+    method = 'chordformer_combo' if chordformer else 'all_three'
+    expected = {'fft', 'madmom', 'chordino'}
+    if chordformer:
+        expected.add('chordformer')
     for priority in ('root','chord'):
-        chart = analyze_song_chords(samples,rate,method='all_three',priority=priority)
+        chart = analyze_song_chords(samples,rate,method=method,priority=priority)
         center = next(row for row in chart['events'] if row['start_seconds'] <= 2 < row['end_seconds'])
         labels = center['evidence']['engine_labels']
         result[priority] = dict(symbol=center['symbol'],source=center['evidence']['label_source'],engines=labels)
-        if (chart['priority'] != priority or chart['method_id'] != 'all_three' or set(labels) != {'fft','madmom','chordino'}
+        if (chart['priority'] != priority or chart['method_id'] != method or set(labels) != expected
+                or labels.get(result[priority]['source']) != center['symbol']
                 or any(v == '?' for v in labels.values()) or center['root_pc'] != 0):
             raise ValueError('Optional chord engine diagnostic failed: '+str(result))
     return {'ok':True,'priorities':result,'native_ui_tested':False,'audible_output_tested':False}

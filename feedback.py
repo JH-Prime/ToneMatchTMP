@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 
 SCHEMA = "tonematch-feedback/v1"
 MAX_BODY_BYTES = 16_384
-METHODS = {"legacy", "cqt", "fft", "madmom", "chordino", "tmp_madmom", "tmp_chordino", "madmom_chordino", "all_three"}
+METHODS = {"legacy", "cqt", "fft", "madmom", "chordino", "tmp_madmom", "tmp_chordino", "madmom_chordino", "all_three", "chordformer", "chordformer_combo"}
 JUDGMENTS = ("recording", "confirmed", "arrangement", "uncertain")
 # The protocol accepts the v1 product vocabulary. This standalone allowlist is
 # checked against voicing.CHORD_SUFFIX in the desktop contract tests.
@@ -84,7 +84,7 @@ def validate_payload(payload):
     if fields["judgment"] == "recording" and suggestion in (original, "?"):
         raise ValueError("Enter a correction or choose a different judgment")
     labels = fields["engine_labels"]
-    if type(labels) is not dict or not set(labels) <= {"cqt", "fft", "madmom", "chordino"}:
+    if type(labels) is not dict or not set(labels) <= {"cqt", "fft", "madmom", "chordino", "chordformer"}:
         raise ValueError("Invalid engine labels")
     for value in labels.values():
         _symbol(value)
@@ -111,7 +111,7 @@ def chord_details(result, index, judgment, symbol):
     event = analysis["events"][index]
     evidence = event.get("evidence") or {}
     labels = {key: _symbol(value) for key, value in evidence.get("engine_labels", {}).items()
-              if key in {"cqt", "fft", "madmom", "chordino"}}
+              if key in {"cqt", "fft", "madmom", "chordino", "chordformer"}}
     length = float(event["end_seconds"]) - float(event["start_seconds"])
     if not math.isfinite(length) or length <= 0:
         raise ValueError("Invalid chord interval")

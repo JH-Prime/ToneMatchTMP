@@ -8,6 +8,7 @@ This append-only record tracks source scope, verification, and artifact hashes. 
 
 | 버전 | 상태 | 범위 |
 |---|---|---|
+| `0.1.18` | ChordFormer 단독·조합과 방식별 용도 표시 | 182개 녹음 비교, 공개 예측 668건 재채점, 피드백 창과 복사 개선 |
 | `0.1.17` | 비공개 피드백 초안과 분석 방식 추천 | 창 아이콘, 일반 오류와 구간 수정, 분리 신호 비교 |
 | `0.1.16` | 전체 믹스 분석 방식 8개와 믹서 기타 직접 FFT | 근음·코드명 우선순위, 182개 실제 녹음 비교, 분리 기타 6구간 |
 | `0.1.15` | CQT 구성음 근거 검증 | 음역에 따른 감도와 7음, 동일 녹음 비교 |
@@ -38,6 +39,12 @@ This append-only record tracks source scope, verification, and artifact hashes. 
 | `0.0.03` | 포터블 개발 프리뷰 빌드 완료 | 포터블 개발 ZIP, 한·영 handoff, 로그·빌드 이력, NumPy 코드/보이싱 분석(실험) |
 | `0.0.02` | 기능 통합 이정표, 0.0.03으로 승계 | 한국어/English, 장치 선택, 최대 20분, Demucs guitar stem, PC 재생음/입력 녹음, 취소 |
 | `0.0.01` | 검증된 최초 비공개 프리뷰 | 짧은 로컬 오디오 DSP, TMP 추천 3개, JSON/HTML, 개발자 코드 뷰 |
+
+## v0.1.18 ChordFormer, method list and private feedback handoff
+
+전체 음원에서 ChordFormer와 기존 3종 조합을 선택할 수 있습니다. 드롭다운 안에 용도를 표시하고 하단 추천과 설명 문단을 제거했습니다. 피드백 입력과 미리보기의 크기와 색상을 맞추고 비공개 서버가 연결되지 않았을 때 직접 전달할 수 있도록 내용 복사를 추가했습니다.
+
+Local CPU inference was compared on 182 recordings. MuQ-BTC was evaluated only from public predictions. Native UI and listening checks remain deferred. [QA](QA_REPORT_v0.1.18.json) · [Study](parent-session-runs/v0-1-18/session-summary.md)
 
 ## v0.1.17 Feedback drafts, method recommendations and window icons
 

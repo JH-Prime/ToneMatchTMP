@@ -1,5 +1,6 @@
 """실제 Tk의 색상·글꼴·선택 상태로 코드 UI 회귀를 검증한다."""
 from pathlib import Path
+from i18n import chord_method_choice
 from types import SimpleNamespace
 import tempfile
 from tkinter import ttk, font
@@ -51,7 +52,7 @@ class ChordControlTests(unittest.TestCase):
             for method in ('CQT', 'FFT'):
                 for chords_only in (False, True):
                     app.worker = None
-                    app.chord_method_var.set(method)
+                    app.chord_method_var.set(chord_method_choice(method.lower(), app.language))
                     app.chords_only_var.set(chords_only)
                     with patch.object(app, '_parse_inputs', return_value=('fixture.wav', 0, 3)), patch('app.threading.Thread') as thread:
                         app._start_analysis()
@@ -86,11 +87,11 @@ class ChordControlTests(unittest.TestCase):
             self.assertEqual(len(app.purpose_buttons), 2)
             app.purpose_buttons[1].invoke()
             self.assertTrue(app.chords_only_var.get())
-            app.chord_method_var.set('FFT')
+            app.chord_method_var.set(chord_method_choice('fft', app.language))
             app.language_var.set(LANGUAGE_LABELS['en'])
             app._change_language()
             self.assertTrue(app.chords_only_var.get())
-            self.assertEqual(app.chord_method_var.get(), 'FFT')
+            self.assertEqual(app.chord_method_var.get(), chord_method_choice('fft', 'en'))
             app.worker = Mock(is_alive=lambda: True)
             app._update_analysis_availability()
             self.assertTrue(all('disabled' in button.state() for button in app.purpose_buttons))

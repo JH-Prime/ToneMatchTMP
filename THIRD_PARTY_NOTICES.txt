@@ -19,6 +19,22 @@ Font notice: licenses/NanumGothic-OFL.txt.
 Font source: https://github.com/google/fonts/tree/main/ofl/nanumgothic
 No code from the Reddit-linked GPL chordid project was copied.
 
+Optional ChordFormer inference
+-------------------------------
+The application implements local CPU inference for the ChordFormer checkpoints
+published by Muhammad Waseem Akram and collaborators. It uses the six-head encoding
+from the large-vocabulary work of Jiang et al. and a local windowed inference
+and decoding path. The software does not bundle upstream code, model weights,
+research recordings, reference annotations or competition predictions.
+https://github.com/mwaseemrandhawa/ChordFormer/tree/3da11c078c802b3f5a2ff0f6f8ec184a41537844
+https://github.com/music-x-lab/ISMIR2019-Large-Vocabulary-Chord-Recognition
+
+Selecting a ChordFormer method downloads five frozen checkpoint files directly
+from the publisher's GitHub revision above. No explicit redistribution grant
+for those checkpoints was identified. The app's source license does not grant
+rights to third-party weights. Check applicable permissions for your use.
+MuQ-BTC is referenced only in the evaluation documentation.
+
 Optional madmom DeepChroma and chord CRF
 ----------------------------------------
 Filip Korzeniowski and Gerhard Widmer, Feature Learning for Chord Recognition:

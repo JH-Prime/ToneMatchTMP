@@ -30,6 +30,17 @@ def chord_result():
 
 
 class FeedbackContractTests(unittest.TestCase):
+    def test_chordformer_provenance_without_private_fields(self):
+        result = chord_result()
+        analysis = result['chord_voicing']
+        analysis['method_id'] = 'chordformer_combo'
+        analysis['events'][0]['evidence']['engine_labels']['chordformer'] = 'C7'
+        details = f.chord_details(result, 0, 'recording', 'Cmaj7/E')
+        data = f.serialize_payload(f.make_report('chord', details, '0.1.18'))
+        self.assertIn(b'chordformer_combo', data)
+        self.assertEqual(details['engine_labels']['chordformer'], 'C7')
+        self.assertNotIn(b'PRIVATE', data)
+
     def test_preserve_original_and_correction_without_source_or_song_time(self):
         details = f.chord_details(chord_result(), 0, "recording", "Cmaj7/E")
         report = f.make_report("chord", details, "0.1.17")
@@ -178,17 +189,18 @@ class FeedbackConsentTests(unittest.TestCase):
         report = general()
         for endpoint in (None, ("https://intake.example/v1/feedback","Operator","30 days")):
             with self.subTest(endpoint=endpoint), ExitStack() as stack:
-                for name in ("tk.Toplevel","tk.StringVar","ttk.Label","ttk.Frame"):
+                for name in ("tk.Toplevel","tk.StringVar","ttk.Label","ttk.Frame","ttk.Style"):
                     stack.enter_context(patch("feedback_ui."+name))
                 buttons = stack.enter_context(patch("feedback_ui.ttk.Button"))
-                display = stack.enter_context(patch("feedback_ui.ScrolledText"))
+                display = stack.enter_context(patch("feedback_ui._editor"))
                 stack.enter_context(patch("feedback_ui.feedback.operator_intake",return_value=endpoint))
                 post = stack.enter_context(patch("feedback_ui.feedback.send_report"))
                 ui.FeedbackDialog._preview(view, report)
                 display.return_value.insert.assert_called_once_with("1.0", f.serialize_payload(report).decode("utf-8"))
                 texts = [c.kwargs["text"] for c in buttons.call_args_list]
                 self.assertEqual("Consent and submit privately" in texts, bool(endpoint))
-                self.assertIn("Save draft",texts)
+                self.assertIn("Save JSON", texts)
+                self.assertEqual("Copy report" in texts, not endpoint)
                 post.assert_not_called()
 
 

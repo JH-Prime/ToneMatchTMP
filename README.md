@@ -1,22 +1,26 @@
-# ToneMatch TMP 0.1.17 · Chord method guide and feedback
+# ToneMatch TMP 0.1.18 · ChordFormer and full-mix recognition
 
-Choose **Root first** or **Chord name first** to see a recommendation beside the method selector. Your choice of engine remains manual. On two full mixes, TMP FFT + madmom + Chordino led for roots at 80.01%. Chordino and the three-engine method tied for full labels at 61.52%. On 180 guitar recordings the three-engine method led for full labels at 50.46%. These are percentages of annotated time. [Measurement details](TRANSCRIPTION_RESEARCH_KO.md)
+Choose a purpose directly from the **Chord analysis method** list. Use **ChordFormer** to follow roots, **Chordino** for detailed chord names, or **ChordFormer + legacy trio** to compare the full mix with TMP FFT, madmom and Chordino.
 
-Open **Send feedback** at the top right to describe an issue or select one analyzed chord interval. The mixer also accepts feedback on the selected guitar interval. Preview the exact report, then save or reopen a local JSON draft. Private submission requires a verified intake service. This distribution ships with local drafts enabled and live intake unconfigured. [Privacy](PRIVACY.md)
+### Share feedback privately
 
-The window uses a locally installed Pro Control icon when available. The portable executable includes an original pedalboard icon. [Unsigned Windows developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.17)
+1. Open **Send feedback** at the top right. Describe your task and symptom or select a **Chord interval** after analysis. You can also select an interval in the guitar mixer.
+2. Choose **Preview** and remove any names, file paths and personal details before sharing.
+3. Choose **Copy report** and paste into a private chat with the developer, or **Save JSON** and attach the file privately. **Open draft** lets you review a saved report.
+
+This distribution has no private intake endpoint configured. Copying or saving a report does not submit it. [Privacy](PRIVACY.md)
+
+The window uses a locally installed Pro Control icon when available. The portable executable includes an original pedalboard icon. [Unsigned Windows developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.18)
 
 ## Analyze chords in the full mix and guitar part
 
-1. Open the original recording to analyze the band's harmony. Under **Analysis priority** choose **Root first** or **Chord name first**, then select a **Chord analysis method**. Use CQT, FFT, madmom or Chordino on its own, or choose **TMP FFT + madmom**, **TMP FFT + Chordino**, **madmom + Chordino** or **TMP FFT + madmom + Chordino**. The chord details show the selected label's source and estimates from the participating engines.
+1. Open the original recording to analyze the band's harmony. Under **Analysis priority** choose **Root first** or **Chord name first**, then select a **Chord analysis method**. Use CQT, FFT, madmom, Chordino or ChordFormer on its own, or choose **TMP FFT + madmom**, **TMP FFT + Chordino**, **madmom + Chordino** **TMP FFT + madmom + Chordino** or **ChordFormer + legacy trio**. The chord details show the selected label's source and estimates from the participating engines.
 2. For the guitar part, choose **Open instrument mixer…**, then **Separate current input / prepare again**. Once the stems are ready, choose **Analyze guitar stem (FFT)**. This reads the prepared guitar directly.
 3. Select an interval in the mixer's **Guitar stem chord (FFT)** chart to see observed notes, alternatives and reasons for uncertain readings. Times refer to the original recording. Use **Show guitar FFT chart** to revisit the result in the same mixer session. The main chart retains its edits and export controls.
 
-**Which method should I choose?** On two annotated full mixes, using all three engines with **Root first** matched the root for 80.01% of annotated time and the strict chord label for 58.83% of supported time. **Chord name first** scored 77.51% and 61.52% respectively on the same audio. Chordino alone also scored 61.52% on strict labels. madmom predicts major and minor triads and no chord. Check the other engines' estimates for sevenths and inversions. [Comparison of all eight methods](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.16/parent-session-runs/v0-1-16/selector-study.json)
+The first analysis using an external method downloads the selected engine's resources. ChordFormer requires five checkpoints totaling about 368 MB. The madmom models total about 2.16 MB and are licensed for noncommercial use under CC BY-NC-SA 4.0. The Windows tools used by Chordino total about 9.44 MB. Subsequent analyses can use the verified cache offline. All audio is processed on your PC. [Privacy and storage](PRIVACY.md) · [Third-party notices](THIRD_PARTY_NOTICES.txt)
 
-The first analysis using an external method downloads the selected engine's resources. The madmom models total about 2.16 MB and are licensed for noncommercial use under CC BY-NC-SA 4.0. The Windows tools used by Chordino total about 9.44 MB. Subsequent analyses can use the verified cache offline. All audio is processed on your PC. [Privacy and storage](PRIVACY.md) · [Third-party notices](THIRD_PARTY_NOTICES.txt)
-
-On two matched full songs, FFT root agreement rose from 43.18% to 51.17%. Strict agreement including chord tones and bass rose from 20.19% to 21.55%. On 180 GuitarSet accompaniment recordings, strict agreement rose from 24.55% to 27.97%. The guitar part and the whole band can imply different symbols when another instrument supplies a root or seventh. [Unsigned Windows developer ZIP](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.16) · [Paired results](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.16/parent-session-runs/v0-1-16/real-summary.json)
+[Developer measurement notes](TRANSCRIPTION_RESEARCH_KO.md)
 
 ## v0.1.15 · Chords and guitar parts
 

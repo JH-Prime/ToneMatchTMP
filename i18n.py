@@ -9,17 +9,33 @@ import re
 LANGUAGE_LABELS = {"ko": "한국어", "en": "English"}
 
 
+# Only the selector includes usage guidance. Reports and saved methods retain canonical names.
+_METHOD_USES = {
+    "cqt": ("음높이 비교", "Pitch detail"),
+    "fft": ("기본 분석", "Basic analysis"),
+    "madmom": ("장·단화음", "Major & minor"),
+    "chordino": ("상세 코드 추천", "Detailed chords"),
+    "tmp_madmom": ("근음 비교", "Compare roots"),
+    "tmp_chordino": ("7음·분수코드 비교", "7ths & inversions"),
+    "madmom_chordino": ("근음·코드명 비교", "Roots & labels"),
+    "all_three": ("후보 비교", "Compare candidates"),
+    "chordformer": ("근음 추천", "Recommended for roots"),
+    "chordformer_combo": ("전체 믹스 추천", "Full mix pick"),
+}
+
+
+def chord_method_choice(method, language):
+    """드롭다운 안에서 분석 방식 옆에 용도를 짧게 표시한다."""
+    from chord_methods import method_label
+    use = _METHOD_USES[method][0 if language == "ko" else 1]
+    return f"{method_label(method, language)}  ·  {use}"
+
+
 TEXT: dict[str, dict[str, str]] = {
     "practice.open": {"ko": "연습 반주…", "en": "Practice backing…"},
     "analysis.method": {"ko": "코드 분석 방식", "en": "Chord analysis method"},
     "analysis.method_used": {"ko": "분석 방식: {method}", "en": "Analysis method: {method}"},
     "analysis.priority": {"ko": "분석 기준", "en": "Analysis priority"},
-    "analysis.recommend_root": {
-        "ko": "근음 1순위  TMP FFT + madmom + Chordino\n전체 믹스 2곡에서 80.01% 일치 · 단일 엔진 1위는 madmom 79.62%",
-        "en": "For roots, use TMP FFT + madmom + Chordino. Root agreement was 80.01% on two full mixes. Among single engines, madmom led at 79.62%."},
-    "analysis.recommend_chord": {
-        "ko": "7음·분수코드 등 상세 코드 추천\nChordino와 TMP FFT + madmom + Chordino는 전체 믹스 2곡에서 61.52%로 공동 1위입니다. 기타 실연 180개는 세 엔진 조합이 50.46%로 1위입니다.",
-        "en": "For detailed chords including sevenths and inversions, use Chordino or TMP FFT + madmom + Chordino. Both matched the full label 61.52% of the time on two mixes. On 180 guitar takes the three-engine option led at 50.46%."},
     "feedback.open": {"ko": "피드백 보내기", "en": "Send feedback"},
     "analysis.priority_root": {"ko": "근음 중심", "en": "Root first"},
     "analysis.priority_chord": {"ko": "코드명 중심", "en": "Chord name first"},
@@ -28,9 +44,6 @@ TEXT: dict[str, dict[str, str]] = {
     "analysis.engine_estimates": {"ko": "엔진별 후보", "en": "Engine estimates"},
     "analysis.label_source": {"ko": "채택한 엔진", "en": "Label source"},
     "analysis.legacy_method": {"ko": "이전 결과 · 방식 미기록", "en": "Legacy result · method not recorded"},
-    "analysis.external_hint": {"ko": "처음 사용할 때 필요한 파일을 내려받아 SHA-256을 확인합니다. 음원은 PC에서만 처리합니다.", "en": "First use downloads the required files and verifies their SHA-256. Audio stays on your PC."},
-    "analysis.madmom_hint": {"ko": "madmom 모델은 비상업용(CC BY-NC-SA 4.0)입니다.", "en": "The madmom models are for noncommercial use (CC BY-NC-SA 4.0)."},
-    "analysis.method_hint": {"ko": "CQT: 로그 음높이 · FFT: 기존 방식. 곡에 따라 결과가 다를 수 있습니다.", "en": "CQT: logarithmic pitches · FFT: legacy method. Results depend on the recording."},
     "progress.chord_method": {"ko": "전체 음원의 코드 분석 중 · {method}", "en": "Analyzing chords in the full recording · {method}"},
     "analysis.chords": {"ko": "코드만 분석", "en": "Chords only"},
     "analysis.tone": {"ko": "톤 + 코드 분석", "en": "Tone + chords"},

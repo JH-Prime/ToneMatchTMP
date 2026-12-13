@@ -8,17 +8,25 @@
 from __future__ import annotations
 
 
-APP_VERSION = "0.1.17"
+APP_VERSION = "0.1.18"
 TARGET_FIRMWARE = "1.8.58"
 MODEL_GUIDE_REVISION = "Rev. J (2026-07)"
-BUILD_DATE = "2026-12-12"
+BUILD_DATE = "2026-12-13"
 
 
 # 앱 내부의 변경 기록 화면과 배포 문서가 함께 사용하는 단일 원본이다.
 # 기능 버전 0.1.01 이후 수정 릴리스는 0.1.02부터 올리며 공개 산출물을 덮어쓰지 않는다.
 CHANGELOG: list[dict] = [
     {
-        "version": "0.1.17", "date": BUILD_DATE,
+        "version": "0.1.18", "date": BUILD_DATE,
+        "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
+        "changes": ["코드 분석에 ChordFormer 단독 및 기존 3종 조합 추가", "분석 방식 목록에 추천 용도를 표시하고 하단 추천·설명 문구 제거"],
+        "changes_en": ["Add ChordFormer alone or combined with the previous trio", "Add usage guidance to the method list and remove the paragraphs below it"],
+        "known_issues": ["MuQ-BTC는 공개 예측 비교만 지원", "실제 UI와 청감 검증 보류"],
+        "known_issues_en": ["MuQ-BTC evaluated using published predictions only", "Native layout and listening remain unverified"],
+    },
+    {
+        "version": "0.1.17", "date": "2026-12-12",
         "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
         "changes": ["근음·상세 코드별 추천 방식과 녹음별 일치율 표시", "메인 화면에서 일반 오류와 코드 구간 피드백을 미리 보고 저장", "설치된 Pro Control 창 아이콘과 휴대용 페달보드 아이콘 적용"],
         "changes_en": ["Show recommended methods for roots and full chords with measured agreement", "Preview and save general issue reports and chord feedback from the main screen", "Use the installed Pro Control window icon or the portable pedalboard icon"],

@@ -51,7 +51,7 @@ import numpy as np
 
 from catalog import APP_VERSION, BUILD_DATE, CHANGELOG, MODEL_GUIDE_REVISION, TARGET_FIRMWARE
 from chord_chart import build_chord_chart, initial_chart_settings, uncertainty_description
-from chord_methods import METHODS, PRIORITIES, method_label
+from chord_methods import METHODS, PRIORITIES
 from chord_edits import effective_voicing, set_correction, load_result
 from chord_edit_ui import ChordEditor
 from debug_info import (
@@ -78,7 +78,7 @@ from engine import (
     relocalize_result,
     save_json,
 )
-from i18n import (LANGUAGE_LABELS, choice_code, choice_label, choice_values, language_code, tr, voicing_context_lines,
+from i18n import (LANGUAGE_LABELS, chord_method_choice, choice_code, choice_label, choice_values, language_code, tr, voicing_context_lines,
                   chord_display_labels, engine_evidence_line)
 from harmony_reference import (
     chord_options, scale_options, diatonic_options,
@@ -501,8 +501,8 @@ class ToneMatchApp:
         self.compute_var.set(choice_label("compute", self.compute_backend_code, self.language))
         self.stem_compute_var.set(choice_label("compute", self.stem_compute_backend_code, self.language))
         self.input_method_var.set(_input_method_label(self.input_method_code, self.language))
-        self.chord_method_labels = {method_label(code, self.language): code for code in METHODS}
-        self.chord_method_var.set(method_label(self.chord_method_code, self.language))
+        self.chord_method_labels = {chord_method_choice(code, self.language): code for code in METHODS}
+        self.chord_method_var.set(chord_method_choice(self.chord_method_code, self.language))
 
         shell = ttk.Frame(self.root, padding=(14, 12, 14, 10))
         shell.pack(fill="both", expand=True)
@@ -587,18 +587,13 @@ class ToneMatchApp:
             self.chord_priority_buttons.append(button)
         method_row = ttk.Frame(purpose, style='Panel.TFrame')
         method_row.pack(fill='x', pady=(0, 6))
-        ttk.Label(method_row, text=tr('analysis.method', self.language), style='Panel.TLabel').pack(side='left')
+        ttk.Label(method_row, text=tr('analysis.method', self.language), style='Panel.TLabel').pack(anchor='w', pady=(0, 3))
         self.chord_method_combo = ttk.Combobox(method_row, textvariable=self.chord_method_var,
-            values=tuple(self.chord_method_labels), state='readonly', width=29, font=(self.ui_font, 10))
-        self.chord_method_combo.pack(side='right')
+            values=tuple(self.chord_method_labels), state='readonly', width=1, height=len(METHODS), font=(self.ui_font, 10))
+        self.chord_method_combo.pack(fill='x')
         self.chord_method_combo.bind('<<ComboboxSelected>>', self._change_chord_options)
-        self.chord_recommendation = tk.StringVar(self.root)
-        ttk.Label(purpose, textvariable=self.chord_recommendation, style='Panel.TLabel',
-                  foreground=COLORS["accent"], wraplength=340, justify="left").pack(anchor="w", pady=(0, 4))
-        self.chord_method_hint = tk.StringVar(self.root)
-        ttk.Label(purpose, textvariable=self.chord_method_hint, style='Muted.TLabel',
-                  wraplength=340).pack(anchor='w', pady=(0, 5))
-        ttk.Label(purpose, textvariable=self.device_description_var, style="Muted.TLabel", wraplength=340).pack(anchor='w')
+        self.device_description_label = ttk.Label(method_row, textvariable=self.device_description_var,
+                                                  style="Muted.TLabel", wraplength=340)
         self.qc_options = ttk.Frame(purpose, style='Panel.TFrame')
         ttk.Label(self.qc_options, text='Quad Cortex · CorOS', style='Panel.TLabel').pack(side='left')
         from quad_cortex import load_catalog
@@ -3794,17 +3789,11 @@ class ToneMatchApp:
             or self.hardware_probe_active
         )
         chord_only = self.chords_only_var.get()
-        method = self.chord_method_labels[self.chord_method_var.get()]
-        if method in ('cqt', 'fft'):
-            hint = tr('analysis.method_hint', self.language)
+        if chord_only:
+            self.device_description_label.pack_forget()
         else:
-            hint = tr('analysis.external_hint', self.language)
-            if 'madmom' in method or method == 'all_three':
-                hint += ' ' + tr('analysis.madmom_hint', self.language)
-        self.chord_recommendation.set(tr('analysis.recommend_' + self.chord_priority_var.get(), self.language))
-        self.chord_method_hint.set(hint)
-        self.device_description_var.set(tr('analysis.chords_notice', self.language, method=self.chord_method_var.get()) if chord_only
-                                        else device_description(self.device_id, self.language))
+            self.device_description_var.set(device_description(self.device_id, self.language))
+            self.device_description_label.pack(anchor='w', pady=(4, 0))
         enabled = (chord_only or is_supported_device(self.device_id)) and not busy
         self.analyze_button.configure(state="normal" if enabled else "disabled")
         self.language_combo.configure(state="disabled" if busy else "readonly")
@@ -3998,7 +3987,7 @@ class ToneMatchApp:
         destination = filedialog.asksaveasfilename(title=tr("dialog.debug_bundle_title", self.language), defaultextension=".zip", initialfile=initial, filetypes=(("ZIP", "*.zip"),))
         if not destination:
             return
-        source_names = ("app.py", "catalog.py", "chord_chart.py", "debug_info.py", "devices.py", "engine.py", "guitar_shapes.py", "harmony_reference.py", "i18n.py", "native_dsp.py", "native/tonematch_dsp.cpp", "native/tonematch_dsp.h", "recorder.py", "reference_compare.py", "report.py", "separator.py", "spectrum.py", "stem_removal.py", "stem_diagnostics.py", "voicing.py", "song_chords.py", "window_icon.py", "feedback.py", "feedback_ui.py", "chord_methods.py", "chord_assets.py", "chord_madmom.py", "chord_chordino.py", "playback.py", "playback_ui.py", "chord_edits.py", "chord_edit_ui.py", "stem_mixer.py", "stem_mixer_ui.py", "chart_pdf.py", "music_diagnostics.py")
+        source_names = ("app.py", "catalog.py", "chord_chart.py", "debug_info.py", "devices.py", "engine.py", "guitar_shapes.py", "harmony_reference.py", "i18n.py", "native_dsp.py", "native/tonematch_dsp.cpp", "native/tonematch_dsp.h", "recorder.py", "reference_compare.py", "report.py", "separator.py", "spectrum.py", "stem_removal.py", "stem_diagnostics.py", "voicing.py", "song_chords.py", "window_icon.py", "feedback.py", "feedback_ui.py", "chord_methods.py", "chord_assets.py", "chord_madmom.py", "chord_chordino.py", "chord_former.py", "playback.py", "playback_ui.py", "chord_edits.py", "chord_edit_ui.py", "stem_mixer.py", "stem_mixer_ui.py", "chart_pdf.py", "music_diagnostics.py")
         diagnostics = {
             "app_version": APP_VERSION,
             "build_date": BUILD_DATE,
@@ -4369,11 +4358,12 @@ def run_update_https_diagnostic(output_path: str | Path) -> int:
 def main() -> int:
     """자체 진단 인수를 처리하거나 한·영 데스크톱 GUI 이벤트 루프를 시작한다."""
     multiprocessing.freeze_support()
-    if "--self-test-chord-engines" in sys.argv[1:]:
-        if len(sys.argv) != 3 or sys.argv[1] != "--self-test-chord-engines":
+    engine_checks = ("--self-test-chord-engines", "--self-test-chordformer")
+    if any(option in sys.argv[1:] for option in engine_checks):
+        if len(sys.argv) != 3 or sys.argv[1] not in engine_checks:
             return 2
         from music_diagnostics import check_optional_chord_engines
-        payload = check_optional_chord_engines()
+        payload = check_optional_chord_engines(chordformer=sys.argv[1] == "--self-test-chordformer")
         Path(sys.argv[2]).write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
         return 0
     if "--self-test-update-https" in sys.argv[1:]:

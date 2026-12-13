@@ -1,6 +1,12 @@
-# ToneMatch TMP v0.1.17 · 개발 인수인계 / Developer Handoff
+# ToneMatch TMP v0.1.18 · 개발 인수인계 / Developer Handoff
 
-피드백은 메인 화면과 기타 믹서에서 연다. 일반 오류는 음원 선택 전에도 작성할 수 있다. 선택한 구간의 원본 판정은 chord_voicing.events에서, 사용자 제안은 chord_corrections에서 읽는다. 분석 방식 추천은 기준을 변경할 때만 안내가 바뀌며 기존 설정의 엔진을 그대로 사용한다. 배포본의 실제 비공개 제출은 운영 접수처 검증을 기다린다. [접수 서버 운영](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.17/feedback_service/README_KO.md)
+전체 믹스의 코드 분석에서 ChordFormer 단독과 기존 세 엔진을 더한 조합을 선택할 수 있다. 코드명 중심에서는 기존 방식과 근음이 일치하면 기존 화음을 유지한다. ChordFormer가 근음을 변경하려면 기존 엔진 중 하나 이상의 지지가 필요하다. 기타 믹서의 별도 FFT 분석과 이전 설정은 그대로 유지한다. MuQ-BTC는 구간 예측 연구에만 사용했다. [검증 기록](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.18/parent-session-runs/v0-1-18/session-summary.md)
+
+Use the complete mix for the two optional ChordFormer choices. Keep guitar stem FFT separate. The root selector defers to a unanimous legacy root. The detail selector changes an existing label only when another estimator supports the new root. Unavailable assets fail visibly. An unknown interval can fall back to an observed candidate. No MuQ-BTC classifier is shipped or emulated.
+
+## 피드백 / Feedback
+
+피드백은 메인 화면과 기타 믹서에서 연다. 일반 오류는 음원 선택 전에도 작성할 수 있다. 선택한 구간의 원본 판정은 chord_voicing.events에서, 사용자 제안은 chord_corrections에서 읽는다. 추천 용도는 드롭다운 안에서만 표시하며 기존 설정의 엔진을 유지한다. 접수처 미설정 시 사용자가 미리 본 JSON을 복사해 개인 대화로 전달할 수 있다. 배포본의 실제 비공개 제출은 운영 접수처 검증을 기다린다. [접수 서버 운영](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.17/feedback_service/README_KO.md)
 
 The desktop and private broker share the validation contract in feedback.py. The broker has a separate deployment and receipt database. Keep credentials on the operator's server. The desktop previews the serialized body and requires consent for submission. Version 0.1.17 scores the additional stem evidence as an experiment. The decision rule stays out of the runtime because it lost correct labels on the controlled guitar samples. [Paired results](https://github.com/JH-Prime/ToneMatchTMP/blob/v0.1.17/parent-session-runs/v0-1-17/accuracy-study.json)
 
