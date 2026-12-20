@@ -1,0 +1,157 @@
+"""Field-specific, offline help. Every topic contains a Korean and an English pair."""
+import tkinter as tk
+from tkinter import ttk
+
+HELP = {
+    'source': (
+        ('처음 분석하기', '코드 진행을 보려면 코드 분석을, 기타 소리를 맞추려면 톤 분석을 고르세요.\n\n파일을 선택한 뒤 분석을 시작하세요. 처음에는 짧은 구간으로 시험하면 결과를 비교하기 쉽습니다.'),
+        ('First analysis', 'Choose chord analysis for a progression or tone analysis to match a guitar sound.\n\nChoose a file and start analysis. Try a short passage first to compare results.')),
+    'priority': (
+        ('근음과 코드명', '화음의 중심음을 빠르게 보려면 근음 중심을, 화음의 종류까지 보려면 코드명 중심을 고르세요.\n\nC/E의 근음은 C이고 낮게 연주하는 음은 E입니다.'),
+        ('Roots and names', 'Use Root first for harmonic roots and Chord name first for chord quality and inversions.\n\nIn C/E the root is C and the bass is E.')),
+    'method': (
+        ('코드 분석 방식 고르기', '근음은 ChordFormer, 상세 코드는 Chordino, 전체 믹스는 ChordFormer 조합부터 시도해 보세요.\n\nFFT는 기본 분석, CQT는 음높이 비교에 적합합니다. 외부 모델은 처음에 다운로드가 필요할 수 있습니다.'),
+        ('Choosing a method', 'Try ChordFormer for roots, Chordino for detailed chords or the ChordFormer combination for a full mix.\n\nUse FFT for a baseline and CQT to compare pitches. Some models need an initial download.')),
+    'ui.input_method': (
+        ('입력 방법', '저장된 곡은 파일 입력을 선택하고 파일 선택 버튼을 누르세요. 직접 연주를 분석할 때는 녹음 입력을 고른 뒤 장치를 확인하세요.'),
+        ('Input method', 'Choose file input and browse for a recording. For a live take, select recording input and check the capture device first.')),
+    'ui.record_device': (
+        ('녹음 장치', '기타를 연결한 오디오 인터페이스나 마이크를 선택하세요. 새로 연결했다면 장치 목록을 새로 고치세요.'),
+        ('Input device', 'Choose the audio interface or microphone connected to your instrument. Refresh the list after plugging it in.')),
+    'ui.record_limit': (
+        ('최대 녹음 시간', '녹음을 얼마 동안 받을지 초 단위로 정하세요. 예를 들어 60은 1분입니다. 연주가 끝나면 먼저 녹음을 멈춰도 됩니다.'),
+        ('Recording limit', 'Enter the maximum recording duration in seconds. Enter 60 for one minute. You can stop sooner once the take is complete.')),
+    'ui.start_seconds': (
+        ('시작 위치', '원곡에서 분석을 시작할 위치를 초로 적으세요. 1분 30초부터 분석하려면 90을 입력하세요.'),
+        ('Start time', 'Enter seconds from the start of the original file. For a passage starting at 1 minute 30 seconds, enter 90.')),
+    'ui.end_seconds': (
+        ('끝 위치', '분석 길이 대신 원곡의 끝 위치를 입력하세요. 30초부터 10초간 분석하려면 시작 30, 끝 40입니다. 0 또는 빈칸은 곡 끝까지이며 최대 20분입니다.'),
+        ('End time', 'For ten seconds starting at 30, set Start to 30 and End to 40. Zero or blank uses the rest of the track, up to 20 minutes.')),
+    'ui.pickup': (
+        ('내 기타 픽업', '내가 연주할 기타의 픽업에 맞춰 선택하세요. 톤 추천에서 출력과 음색 차이를 보정할 때 참고합니다.'),
+        ('Guitar pickup', 'Select the pickup you will play through. Tone recommendations use it to account for differences in output and sound.')),
+    'ui.mix': (
+        ('소스 구성', '밴드 전체가 들리면 전체 믹스를, 기타만 녹음했다면 기타 단독을 고르세요. 톤 분석에서 전체 믹스는 기타를 분리해 사용합니다. 코드 분석은 원래 음원을 사용합니다.'),
+        ('Source type', 'Select a full mix for a band recording or solo guitar for an isolated take. Tone analysis separates guitar from a mix. Song chords use the original input.')),
+    'ui.output': (
+        ('출력 연결', '멀티이펙터 뒤에 실제로 연결할 장비에 맞추세요. 결과에서 캐비닛이나 출력 처리에 관한 안내를 확인한 후 적용하세요.'),
+        ('Output connection', 'Select the equipment connected after your processor. Check the cabinet and output advice in the recipe before applying it.')),
+    'tone': (
+        ('기타 톤 분석', '기존 TMP는 소리의 특징으로 추천합니다. 효과 종류를 비교하려면 AFx-Rep을 선택하세요. 처음에 약 1.16 GB를 받습니다.\n\n후보는 소리가 비슷한 효과이며 실제 사용한 페달과 다를 수 있습니다.'),
+        ('Guitar tone', 'Classic TMP uses sound features. Choose AFx-Rep to compare effect types. Its first download is about 1.16 GB.\n\nMatches are similar sounds and may differ from the actual pedal.')),
+    'device': (
+        ('장비 선택', '톤을 적용할 장비를 고르세요. 선택한 장비에 따라 추천 가능한 모델이 달라집니다. 코드만 분석할 때는 톤 설정을 바꾸지 않아도 됩니다.'),
+        ('Device', 'Pick the processor you will use. This affects the models available for tone recommendations. For chords alone you can leave tone settings unchanged.')),
+    'chart': (
+        ('코드표 읽기', '큰 글씨가 선택한 분석 기준입니다. 박 숫자는 코드가 시작되는 위치입니다. ↳는 앞 마디에서 이어지는 음, *는 직접 수정한 코드, ?는 미확정입니다.\n\n코드를 두 번 누르면 아래에서 근거와 후보를 확인할 수 있습니다.'),
+        ('Reading the chart', 'Large type follows your selected priority. The beat marks each onset. ↳ carries over a chord, * marks an edit and ? means unresolved.\n\nDouble-click a chord to inspect its evidence and alternatives below.')),
+    'ui.chart_bpm': (
+        ('BPM 맞추기', '1분 동안의 박 수입니다. 박이 일정하게 밀리면 추정값을 조절하고 적용하세요. 범위는 20~300이며 곡 중간의 템포 변화는 따라가지 않습니다.'),
+        ('BPM', 'Set beats per minute from 20 to 300 and apply. If the grid drifts, adjust the estimate. A single tempo applies to the whole excerpt.')),
+    'ui.chart_meter': (
+        ('마디당 박', '한 마디 안에서 세는 박 수를 2~12 사이의 정수로 입력하세요. 4박자 곡은 4, 왈츠는 보통 3입니다.'),
+        ('Beats per bar', 'Enter the number of beats you count in one bar, from 2 to 12. Try 4 for common time or 3 for a waltz.')),
+    'ui.chart_downbeat': (
+        ('첫 마디 시작', '선택한 분석 구간이 시작된 뒤 첫 마디까지 걸리는 초를 입력하고 적용하세요.\n\n원곡 30초부터 분석했다면 2를 입력할 때 첫 마디가 원곡 32초에 맞춰집니다.'),
+        ('First downbeat', 'Enter seconds from the start of the selected excerpt to the first bar and apply.\n\nIf the excerpt begins 30 seconds into the track, entering 2 puts bar one at 32 seconds.')),
+    'playback': (
+        ('재생과 반복', '마디를 누르거나 좌우 방향키로 선택한 뒤 반복을 켜고 재생하세요. 따라가기를 켜면 재생 위치에 맞춰 페이지가 바뀝니다.\n\n저장한 결과를 열었다면 도구에서 원본 음원을 다시 연결하세요.'),
+        ('Playback and loop', 'Click a bar or select it with the arrow keys, enable loop and press play. Follow tracks the current page.\n\nAfter opening saved results, reconnect the original audio from Tools.')),
+    'edit': (
+        ('코드 수정과 PDF 저장', '마디를 선택하고 Enter를 누르세요. 구간을 골라 Dm9, C/E, Gsus4 또는 ?를 입력하고 적용합니다.\n\n도구 메뉴에서 실행 취소와 16마디 코드표 PDF 저장을 할 수 있습니다.'),
+        ('Editing and PDF', 'Select a bar and press Enter. Choose an interval, enter Dm9, C/E, Gsus4 or ? and apply.\n\nUse Tools to undo a change or save a 16-bar chart PDF.')),
+    'save': (
+        ('분석 결과 저장', '수정한 코드와 마디 설정을 다시 열려면 JSON으로 저장하세요. 브라우저에서 결과를 읽으려면 HTML을 선택하세요. 공유 전 파일 이름과 경로가 들어 있는지 확인하세요.'),
+        ('Save results', 'Save JSON to reopen edits and timing settings. Choose HTML to read a report in a browser. Check for filenames and paths before sharing.')),
+    'mixer': (
+        ('악기별 믹서', '입력을 고르고 분리를 준비하세요. 솔로로 한 파트를 듣거나 뮤트로 연습할 파트를 끕니다.\n\n각 악기 옆 WAV는 개별 저장, 믹스 WAV 저장은 조절한 반주 저장입니다.'),
+        ('Stem mixer', 'Choose input and prepare the stems. Solo one part to hear it alone or mute the part you want to play.\n\nUse WAV beside a part for a single stem and Save mix WAV for the adjusted backing.')),
+    'guitar': (
+        ('분리한 기타 분석', '분리 준비가 끝나면 기타 분석을 누르세요. WAV를 따로 저장하지 않고 기타 파트만 FFT로 확인합니다. 원래 전체 곡 코드표는 유지됩니다.'),
+        ('Isolated guitar', 'Prepare the stems and run guitar analysis to check the guitar part with FFT. No WAV export is needed. The full song chart stays intact.')),
+    'practice': (
+        ('연습 반주', '코드표에 | Dm7 | G7 | Cmaj7 | 처럼 마디를 나눠 입력하세요. 미리보기에서 코드를 확인한 뒤 반주 스타일과 빠르기를 고르고 재생하세요.'),
+        ('Practice backing', 'Type bars such as | Dm7 | G7 | Cmaj7 | in the chart. Check the preview, choose a style and tempo, then play.')),
+    'cadence': (
+        ('2–5–1 연습', '시작 키와 장조 또는 단조를 고르세요. 한 키에서 반복하거나 4도씩 이동하는 12키 순환을 선택하세요.\n\n코드표에 적용한 뒤 느린 BPM부터 연습하세요.'),
+        ('Practising ii–V–I', 'Choose the starting key and major or minor. Stay in one key or cycle through all twelve in fourths.\n\nApply the progression to the chart and start at a slow tempo.')),
+    'prompt': (
+        ('AI 질문', '제목과 원하는 키를 적고 질문을 복사하세요. 외부 AI에 직접 보낸 뒤 받은 코드표만 붙여넣으세요. 원곡과 다를 수 있으니 미리보기에서 확인하세요.'),
+        ('AI question', 'Enter the title and optional key. Copy the question, send it to your chosen AI and paste just the returned bars. Check them against the song.')),
+    'practice_mix': (
+        ('반주 믹스', 'BPM으로 빠르기를 바꾸고 카운트로 시작 전 준비 시간을 정하세요. 각 악기의 음량과 뮤트·솔로를 조절한 뒤 믹스를 내보내세요.'),
+        ('Backing mix', 'Set the tempo with BPM and use the count-in to prepare. Adjust part levels, mute and solo before exporting the mix.')),
+    'feedback': (
+        ('피드백 보내기', '어떤 작업에서 무엇이 잘못됐는지 적고 내용을 미리 보세요. 곡명, 개인 정보, 경로는 빼 주세요.\n\n비공개 제출 버튼이 없으면 내용을 복사하거나 JSON을 저장해 개발자에게 개인 메시지로 전달하세요.'),
+        ('Send feedback', 'Describe what you did and what went wrong. Preview the report without song titles, personal details or paths.\n\nIf private submission is unavailable, copy the report or save JSON and share it privately with the developer.')),
+    'harmony': (
+        ('코드와 스케일 찾기', '근음을 고른 뒤 코드, 스케일, 다이아토닉 중에서 선택하세요. 구성음과 도수를 보면서 분석 결과에 나온 음과 비교할 수 있습니다.'),
+        ('Chord and scale reference', 'Choose a root and select chords, scales or diatonic harmony. Compare the notes and degrees with the detected chord.')),
+    'remove': (
+        ('파트 제거', '원본 파일과 저장 위치를 고른 뒤 연습할 악기를 제거 대상으로 선택하세요. 소리가 조금 남을 수 있으므로 저장 후 결과를 확인하세요.'),
+        ('Remove a part', 'Choose the source, output location and part to remove for practice. Some sound may remain after separation.')),
+    'spectrum': (
+        ('실시간 소리 확인', '입력 장치를 선택하고 측정을 시작하세요. 연주하면서 레벨과 주파수 분포를 확인하고 끝나면 측정을 멈추세요.'),
+        ('Live spectrum', 'Select an input and start monitoring. Watch the level and spectrum as you play. Stop monitoring when you finish.')),
+    'reference': (
+        ('기준음과 비교', '먼저 분석을 마친 뒤 연주에 사용할 입력 장치를 고르세요. 같은 프레이즈를 연주하며 기준음과 음색 차이를 비교하세요.'),
+        ('Compare a reference', 'Analyze your reference first, then choose a live input. Play the same phrase to compare its tone with the reference.')),
+    'transpose': (
+        ('코드표 이조', '미리보기에서 마디를 확인한 다음 +1 또는 −1 반음 버튼을 누르세요. 분수코드는 베이스도 같이 바뀝니다. 예를 들어 C/E를 두 반음 올리면 D/F#이 됩니다.'),
+        ('Transposing a chart', 'Review the preview, then move by a semitone in either direction. Both the root and the bass of a slash chord move with the key.')),
+    'compute': (
+        ('분리 가속', '장치 확인 후 사용할 수 있는 처리 방식을 고르세요. 그래픽 장치 사용에 문제가 생기면 CPU로 다시 시도하세요.'),
+        ('Isolation acceleration', 'Check available processing devices. If graphics acceleration fails, try separation again on the CPU.')),
+}
+
+
+def help_button(parent, key, language):
+    title, text = HELP[key][0 if language == 'ko' else 1]
+    button = ttk.Button(parent, text='?', width=2, style='Help.TButton', takefocus=True,
+                        cursor='hand2', command=lambda: show_help(button, title, text, language))
+    def activate(_event):
+        button.invoke()
+        return 'break'
+
+    button.bind('<Return>', activate)
+    return button
+
+
+def show_help(button, title, text, language):
+    """One dismissible, nonblocking explanation per owning window. Never take a modal grab."""
+    owner = button.winfo_toplevel()
+    previous = getattr(owner, '_field_help', None)
+    if previous is not None and previous.winfo_exists():
+        previous.destroy()
+    popup = tk.Toplevel(button)
+    owner._field_help = popup
+    popup.withdraw()
+    popup.title(title)
+    popup.transient(owner)
+    popup.configure(bg='#13212c')
+    font = 'Malgun Gothic' if language == 'ko' else 'Arial Narrow'
+    width = min(420, popup.winfo_screenwidth() - 80)
+    tk.Label(popup, text=title, font=(font, 13, 'bold'), bg='#13212c', fg='#76ead1',
+             wraplength=width, justify='left').pack(anchor='w', padx=18, pady=(16, 6))
+    tk.Label(popup, text=text, font=(font, 11), bg='#13212c', fg='#f2f6f8',
+             wraplength=width, justify='left').pack(anchor='w', padx=18, pady=(0, 14))
+
+    def close(_event=None):
+        popup.destroy()
+        if button.winfo_exists():
+            button.focus_set()
+        return 'break'
+
+    dismiss = ttk.Button(popup, text='닫기' if language == 'ko' else 'Close', command=close)
+    dismiss.pack(anchor='e', padx=18, pady=(0, 14))
+    popup.bind('<Escape>', close)
+    popup.bind('<Return>', close)
+    popup.protocol('WM_DELETE_WINDOW', close)
+    popup.update_idletasks()
+    x = min(button.winfo_rootx(), popup.winfo_screenwidth() - popup.winfo_reqwidth() - 16)
+    y = button.winfo_rooty() + button.winfo_height() + 5
+    if y + popup.winfo_reqheight() > popup.winfo_screenheight() - 52:
+        y = button.winfo_rooty() - popup.winfo_reqheight() - 5
+    popup.geometry(f'+{max(0, x)}+{max(0, y)}')
+    popup.deiconify()
+    dismiss.focus_set()

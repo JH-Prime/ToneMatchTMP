@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import tkinter as tk
+from help_ui import help_button
 from tkinter import ttk, filedialog
 
 from chord_chart import uncertainty_description
@@ -116,6 +117,8 @@ class MixerWindow(tk.Toplevel):
         self.seek.bind("<KeyRelease>", self.seek_audio)
         self.export_button = ttk.Button(footer, text=tr("mixer.export", language), command=self.export)
         self.export_button.grid(row=0, column=3)
+        help_button(footer, 'mixer', language).grid(row=0, column=4, padx=(4, 0))
+        help_button(content, 'guitar', language).grid(row=2, column=6, pady=(0, 8))
         self.progress = ttk.Progressbar(footer, maximum=100)
         self.progress.grid(row=1, column=0, columnspan=4, sticky="ew", pady=(10, 4))
         self.status_var = tk.StringVar(self)

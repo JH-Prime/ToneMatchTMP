@@ -4,6 +4,10 @@
 
 This append-only record tracks source scope, verification, and artifact hashes. Keep the newest entry first and never rewrite dates or hashes for an artifact that was already shared.
 
+## v0.1.20 · 2026-12-20
+
+기능별 한국어·영어 도움말을 설정 옆에 배치했다. 코드표는 글자 폭에 따라 한 줄에 1·2·4마디를 배치하고 현재와 다음 코드를 표시한다. 마디 중간의 구간별 근거 이동과 PDF 4개 변화 표시를 보완했다. 음원 판정 및 정답률은 변경 대상에서 제외했다. 실제 UI·재생·설치는 검증하지 않았다. [검증 기록](QA_REPORT_v0.1.20.json)
+
 ## 버전 요약 / Version Map
 
 | 버전 | 상태 | 범위 |

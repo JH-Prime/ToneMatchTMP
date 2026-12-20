@@ -6,6 +6,7 @@ from pathlib import Path
 from queue import Queue
 import threading
 import tkinter as tk
+from help_ui import help_button
 from tkinter import filedialog, messagebox, ttk
 import webbrowser
 
@@ -253,6 +254,7 @@ class PracticeWindow:
         self._label(header, self._text('키 (선택)', 'Key (optional)')).grid(row=0, column=2, padx=8)
         ttk.Entry(header, textvariable=self.key, width=15, font=(self.font, 11)).grid(row=0, column=3)
 
+        help_button(header, 'practice', self.language).grid(row=0, column=4, padx=(5, 0))
         self.tabs = ttk.Notebook(body)
         self.tabs.grid(row=1, column=0, sticky='nsew', padx=(0, 12))
         self._build_chart_tab()
@@ -311,6 +313,7 @@ class PracticeWindow:
         ):
             self._button(controls, label, action).pack(side='left', padx=(0, 4))
 
+        help_button(controls, 'transpose', self.language).pack(side='left')
         table_frame = ttk.Frame(tab, style='Alt.TFrame')
         table_frame.grid(row=3, sticky='nsew')
         self.table = ttk.Treeview(table_frame, columns=('number', 'section', 'chords'), show='headings', height=6)
@@ -352,6 +355,7 @@ class PracticeWindow:
         ttk.Radiobutton(controls, text=self._text('단조', 'Minor'), variable=self.cadence_minor,
                         value=True, style='Alt.TRadiobutton').pack(side='left')
 
+        help_button(controls, 'cadence', self.language).pack(side='left', padx=6)
         modes = ttk.Frame(tab, style='Alt.TFrame')
         modes.grid(row=1, sticky='w', pady=(0, 10))
         ttk.Radiobutton(modes, text=self._text('한 키', 'One key'), variable=self.cadence_cycle,
@@ -401,6 +405,7 @@ class PracticeWindow:
         for name in self._PROVIDERS:
             self._button(controls, self._text(f'복사 + {name}', f'Copy + {name}'),
                          lambda provider=name: self._prompt(copy=True, provider=provider)).pack(side='left', padx=(0, 4))
+        help_button(controls, 'prompt', self.language).pack(side='left')
         frame, self.prompt = self._text_box(tab, 10)
         frame.grid(row=2, sticky='nsew', pady=(8, 0))
         self.prompt.configure(state='disabled')
@@ -432,6 +437,7 @@ class PracticeWindow:
         self._label(side, self._text('마스터', 'Master')).grid(row=5, column=0, sticky='w')
         ttk.Scale(side, from_=0, to=1, variable=self.master, command=self._mix_changed).grid(
             row=5, column=1, columnspan=3, sticky='ew', pady=5)
+        help_button(side, 'practice_mix', self.language).grid(row=6, column=0, sticky='w')
         self._label(side, self._text('뮤트', 'Mute')).grid(row=6, column=2)
         self._label(side, self._text('솔로', 'Solo')).grid(row=6, column=3)
         for index, (part, name) in enumerate(zip(PARTS, (

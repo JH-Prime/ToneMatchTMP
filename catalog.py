@@ -8,17 +8,25 @@
 from __future__ import annotations
 
 
-APP_VERSION = "0.1.19"
+APP_VERSION = "0.1.20"
 TARGET_FIRMWARE = "1.8.58"
 MODEL_GUIDE_REVISION = "Rev. J (2026-07)"
-BUILD_DATE = "2026-12-13"
+BUILD_DATE = "2026-12-20"
 
 
 # 앱 내부의 변경 기록 화면과 배포 문서가 함께 사용하는 단일 원본이다.
 # 기능 버전 0.1.01 이후 수정 릴리스는 0.1.02부터 올리며 공개 산출물을 덮어쓰지 않는다.
 CHANGELOG: list[dict] = [
     {
-        "version": "0.1.19", "date": BUILD_DATE,
+        "version": "0.1.20", "date": BUILD_DATE,
+        "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
+        "changes": ["기능 옆 ? 버튼으로 한국어·영어 도움말 열기", "코드표 너비에 맞춘 마디 배치와 현재·다음 코드, 구간별 근거 이동"],
+        "changes_en": ["Open bilingual help beside controls with ?", "Adaptive bars, current and next chords and direct access to evidence"],
+        "known_issues": ["실제 화면 배치와 청감 검증 보류"],
+        "known_issues_en": ["Native layout and listening remain unverified"],
+    },
+    {
+        "version": "0.1.19", "date": "2026-12-13",
         "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
         "changes": ["기타 톤 분석에 AFx-Rep과 기존 TMP 선택 추가", "효과 계열과 후보 표시, 불확실할 때 기존 레시피 유지"],
         "changes_en": ["Choose AFx-Rep or classic TMP for guitar tone", "Show effect families and candidates, keeping TMP recipes for ambiguous matches"],

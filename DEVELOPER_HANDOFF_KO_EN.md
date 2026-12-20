@@ -1,4 +1,10 @@
-# ToneMatch TMP v0.1.19 · 개발 인수인계 / Developer Handoff
+# ToneMatch TMP v0.1.20 · 개발 인수인계 / Developer Handoff
+
+코드 판정과 표시를 분리했다. 화면은 실제 글자 폭을 재고 4·2·1열 중 하나를 고른다. 기존 코드표 데이터의 4열 구조와 PDF 페이지를 그대로 유지한다. 재생 위치는 분석 구간 기준이며 같은 구간이 다음 페이지에 이어질 때 중복 예고하지 않는다. 기능 옆 도움말은 앱에 포함된다. 판정 모델과 임계값을 바꾸지 않았고 실곡 정확도를 다시 측정하지 않았다.
+
+ChartReader indexes excerpt-relative cues when results or settings change. Keep the raw beat offsets, unknown gaps and manual edits when updating the chart. Local help topics contain paired Korean and English strings. Keep their button callbacks independent of processing commands. When visual checks are authorized, check 960×600 and high DPI, keyboard focus, language changes, a later chord in the same bar, and popup dismissal while editing.
+
+## v0.1.19
 
 선택형 AFx-Rep은 기존 TMP의 기타 신호만 사용한다. 음색 후보와 코드표의 근거를 분리한다. 모델이 손상됐거나 오프라인에서 캐시를 쓸 수 없으면 TMP로 돌리고, 취소 요청은 전파한다. 변경한 파일과 자료 출처는 THIRD_PARTY_NOTICES.txt에서 확인한다.
 

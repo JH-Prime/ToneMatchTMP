@@ -1,6 +1,7 @@
 """코드표 하단의 작은 재생 도구막대와 접근 가능한 탐색 제어."""
 
 import tkinter as tk
+from help_ui import help_button
 from tkinter import ttk, messagebox
 
 from i18n import tr
@@ -28,6 +29,7 @@ class PlaybackControls(ttk.Frame):
         self.follow_var = tk.BooleanVar(self, value=True)
         ttk.Checkbutton(options, text=tr('play.follow', language), variable=self.follow_var,
                         style='Alt.TCheckbutton').pack(side='left')
+        help_button(options, 'playback', language).pack(side='left', padx=(4, 0))
         seek_row = ttk.Frame(self, style='Alt.TFrame')
         seek_row.grid(row=1, column=0, columnspan=3, sticky='ew')
         seek_row.columnconfigure(0, weight=1)
@@ -63,6 +65,7 @@ class PlaybackControls(ttk.Frame):
     def stop(self):
         """준비·재생을 멈추고 시간 표시를 즉시 갱신한다."""
         self.session.stop()
+        self.follow(0.0, self.follow_var.get())
         self.refresh()
 
     def change_loop(self):

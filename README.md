@@ -1,4 +1,12 @@
-# ToneMatch TMP 0.1.19 · Guitar tone matching
+# ToneMatch TMP 0.1.20 · Chord charts and contextual help
+
+Choose the small **?** beside a control for local guidance in Korean or English. Tab to it and press Enter or Space to open. Press Escape to return. The help works offline.
+
+The chart shows the current and next chord or root. Underlining tracks the current change, including within a bar. A question mark inside the score means unresolved, an arrow carries a chord over, and an asterisk marks an edit. Double-click a specific change for evidence and alternatives. Select a bar and press Enter to edit.
+
+Each page keeps 16 bars. Narrow panes reflow from four columns to two or one. Chart PDFs retain four columns and show up to four changes in a bar. Denser bars show three changes and an overflow count with complete details below.
+
+## Guitar tone matching
 
 Choose **Guitar tone → AFx-Rep · Effects** before analysis. The first use retrieves a pinned 1.16 GB checkpoint from Hugging Face. Only the model is downloaded. Audio processing stays local. Choose **Classic TMP** (the default) to avoid the additional download. A valid cache works offline.
 
@@ -16,7 +24,7 @@ Choose a purpose directly from the **Chord analysis method** list. Use **ChordFo
 
 This distribution has no private intake endpoint configured. Copying or saving a report does not submit it. [Privacy](PRIVACY.md)
 
-The window uses a locally installed Pro Control icon when available. The portable executable includes an original pedalboard icon. [Unsigned Windows developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.19)
+The window uses a locally installed Pro Control icon when available. The portable executable includes an original pedalboard icon. [Unsigned Windows developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.20)
 
 ## Analyze chords in the full mix and guitar part
 
@@ -373,7 +381,7 @@ First AI separation needs internet access and storage for the Demucs `htdemucs_6
 Weights are not bundled. Complete per-user caches are reused. The portable runtime is CPU-only.
 Stage progress and cancellation are shown; in-flight inference may delay cancellation.
 
-The chart uses four bars per row, sixteen per page. Manually adjust BPM, beats per bar and
+The chart uses up to four bars per row, sixteen per page. Manually adjust BPM, beats per bar and
 first-bar position, expressed in seconds **relative to the analysis range**. This is a
 constant-tempo display grid, not detected downbeats or tempo/meter changes.
 Playback uses the default output device; its processed-buffer clock is not a hardware

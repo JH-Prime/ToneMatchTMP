@@ -1,6 +1,7 @@
 """선택 마디의 원본 이벤트에 대응하는 수동 코드 수정 대화상자."""
 
 import tkinter as tk
+from help_ui import help_button
 from tkinter import ttk
 
 from chord_edits import effective_voicing
@@ -43,6 +44,7 @@ class ChordEditor(tk.Toplevel):
         for column, (key, command) in enumerate((('edit.apply', self.apply), ('edit.undo', self.undo),
                                                ('edit.restore', self.restore), ('edit.close', self.destroy))):
             ttk.Button(actions, text=tr(key, language), command=command).grid(row=0, column=column, padx=(0, 5))
+        help_button(actions, 'edit', language).grid(row=0, column=4)
         self.status_var = tk.StringVar(self)
         ttk.Label(body, textvariable=self.status_var, wraplength=470).grid(row=6, column=0, sticky='w', pady=8)
         self.bind('<Escape>', lambda event: self.destroy())

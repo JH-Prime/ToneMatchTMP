@@ -1,0 +1,58 @@
+{
+  "app_version": "0.1.20",
+  "checked_at": "2026-12-20 12:38:29 KST",
+  "distribution": "unsigned_development",
+  "public_signing_verified": false,
+  "headless": {
+    "ok": true,
+    "tests": 661,
+    "seconds": 231.154,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "gui_creation_guard": true,
+    "native_ui_tested": false,
+    "audio_output_guard": true,
+    "audible_output_tested": false,
+    "receipt_sha256": "ccc58f008ffcd2a77c2ff109b563092c1312e25e9fd5bd50a29f998aa5c37d33"
+  },
+  "deferred_gui_tests": 92,
+  "native_ui_tested": false,
+  "audible_output_tested": false,
+  "real_song_accuracy_measured": false,
+  "real_guitar_effects_measured": false,
+  "accuracy_study": {
+    "measured_in": "0.1.19",
+    "report": "parent-session-runs/v0-1-19/accuracy-study.json",
+    "report_sha256": "c14f0e70c402c5e0ab31a3627012a57084f47e5375cbfe818fa368d115e2ecd6",
+    "scope": "Unchanged reference bank provenance only. No recordings evaluated in this patch."
+  },
+  "chart": {
+    "logical_bars_per_page": 16,
+    "screen_columns": [
+      4,
+      2,
+      1
+    ],
+    "minimum_chord_points": 12,
+    "methods_changed": false,
+    "cases": [
+      "fractional beat",
+      "pickup",
+      "held across page",
+      "gap",
+      "slash bass",
+      "manual edit",
+      "follow on and off",
+      "second segment evidence",
+      "dense chart PDF"
+    ]
+  },
+  "help_topics": 33,
+  "help_languages": [
+    "ko",
+    "en"
+  ],
+  "help_scope": "Offline. Callbacks and simulated controls. No visual inspection.",
+  "native_install_tested": false
+}

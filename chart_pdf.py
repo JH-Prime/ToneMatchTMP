@@ -97,15 +97,16 @@ def _draw_chart_page(canvas, chart, page, title, subtitle, language):
             canvas.rect(x, y - cell_height, cell_width, cell_height, fill=0)
             canvas.setFillColorRGB(.4, .43, .45)
             _draw_text(canvas, x + 7, y - 14, f'{bar["number"]} | {bar["absolute_start_seconds"]:.2f}s', 8)
-            for index, segment in enumerate(bar["segments"][:3]):
+            visible = 4 if len(bar["segments"]) <= 4 else 3
+            for index, segment in enumerate(bar["segments"][:visible]):
                 label, _ = chord_display_labels(segment, chart["priority"], language)
                 label += " *" if segment.get("manual_edit") else ""
                 prefix = "~ " if segment["continues_from_previous"] else ""
                 size = min(15., (cell_width - 16) / max(.01, pdfmetrics.stringWidth(prefix + label, FONT, 1)))
                 canvas.setFillColorRGB(.06, .16, .2)
-                _draw_text(canvas, x + 8, y - 35 - 21 * index, prefix + label, size)
+                _draw_text(canvas, x + 8, y - 34 - 20 * index, prefix + label, size)
             canvas.setFillColorRGB(.4, .43, .45)
-            if len(bar["segments"]) > 3:
+            if len(bar["segments"]) > visible:
                 marker = f'+{len(bar["segments"]) - 3} ' + ("상세 참조" if language == "ko" else "see details")
                 _draw_text(canvas, x + 8, y - 95, marker, 8)
     _footer(canvas, language)

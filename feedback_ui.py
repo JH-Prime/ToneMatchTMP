@@ -2,6 +2,7 @@
 import queue
 import threading
 import tkinter as tk
+from help_ui import help_button
 from tkinter import filedialog, messagebox, ttk
 
 from catalog import APP_VERSION
@@ -96,6 +97,7 @@ class FeedbackDialog(tk.Toplevel):
                   "Leave out song titles, personal details and paths."), wraplength=390).grid(sticky="w", pady=(0, 10))
         actions = ttk.Frame(self.body)
         actions.grid(sticky="e")
+        help_button(actions, 'feedback', language).pack(side='left', padx=(0, 6))
         ttk.Button(actions, text=self.t("초안 열기", "Open draft"), command=self._open).pack(side="left")
         ttk.Button(actions, text=self.t("내용 미리보기", "Preview"), style="Accent.TButton",
                    command=self._compose).pack(side="left", padx=(6, 0))
