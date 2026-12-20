@@ -3,6 +3,15 @@ import tkinter as tk
 from tkinter import ttk
 
 HELP = {
+    'ui.tone_stems': (
+        ('톤 분석과 동시에 분리', '믹서에서 먼저 들을 악기를 선택하세요. 선택한 악기는 솔로로 켜집니다. 나머지 채널도 같은 구간에서 바로 조절할 수 있습니다. 아무것도 고르지 않으면 믹서용 파일을 만들지 않습니다. 기타 단독 입력과 코드 전용 분석에서는 생략합니다.'),
+        ('Separate during tone analysis', 'Choose what to solo in the mixer. All six tracks remain adjustable for this excerpt. Leave everything unchecked to skip mixer storage. This option is off for isolated guitar and chords only.')),
+    'shapes': (
+        ('연주 코드와 실음', '모든 줄을 같은 간격으로 내리거나 올린 값과 카포 위치를 고르세요. 큰 글씨는 연주 코드, 작은 글씨는 실제 소리입니다. 수정과 근거는 실음 기준입니다. 드롭 D처럼 일부 줄만 바꾸는 튜닝은 지원하지 않습니다.'),
+        ('Shapes and concert pitch', 'Set the tuning shift for all strings and the capo fret. Play the large chord. The smaller label, evidence and edits use concert pitch. Individual string tunings such as drop D are not represented.')),
+    'grid_view': (
+        ('코드표 읽기', '기본은 한 줄 한 마디입니다. 빈 칸은 앞 코드를 유지하고 ?는 미확정입니다. 4마디 묶음은 4/4에서 16박, 세부 보기는 한 박을 네 칸으로 나눕니다. 마디 설정에서 BPM과 첫 강박을 조정할 수 있습니다.'),
+        ('Reading beat cells', 'Each row shows a measure. Blank cells sustain a chord and ? means unresolved. Group four bars for 16 beats in 4/4 or divide each beat into four. Adjust tempo and the first downbeat in Grid settings.')),
     'source': (
         ('처음 분석하기', '코드 진행을 보려면 코드 분석을, 기타 소리를 맞추려면 톤 분석을 고르세요.\n\n파일을 선택한 뒤 분석을 시작하세요. 처음에는 짧은 구간으로 시험하면 결과를 비교하기 쉽습니다.'),
         ('First analysis', 'Choose chord analysis for a progression or tone analysis to match a guitar sound.\n\nChoose a file and start analysis. Try a short passage first to compare results.')),
@@ -105,9 +114,32 @@ HELP = {
 }
 
 
+def configure_help_style(root, style, font):
+    """Transparent circular icon with a larger keyboard and pointer target."""
+    size = max(24, round(root.winfo_fpixels("19p")))
+    if "HelpRing" not in style.element_names():
+        images = []
+        for stroke, fill in (("#eff6ff", "#1e3043"), ("#54e6bd", "#11453e")):
+            image = tk.PhotoImage(master=root, width=size, height=size)
+            radius = size / 2 - 2
+            for y in range(size):
+                for x in range(size):
+                    distance = ((x + .5 - size / 2) ** 2 + (y + .5 - size / 2) ** 2) ** .5
+                    if distance <= radius:
+                        image.put(stroke if distance > radius - max(1.4, size / 18) else fill, (x, y))
+            images.append(image)
+        root._help_images = images
+        style.element_create("HelpRing", "image", images[0], ("active", images[1]), ("focus", images[1]))
+    style.layout("Help.TButton", [("HelpRing", {"sticky": "", "children": [
+        ("Button.label", {"sticky": ""})]})])
+    style.configure("Help.TButton", anchor="center", foreground="#ffffff", padding=0,
+                    font=(font, 10, "bold"), borderwidth=0)
+    style.map("Help.TButton", foreground=[("active", "#76ffda"), ("focus", "#76ffda")])
+
+
 def help_button(parent, key, language):
     title, text = HELP[key][0 if language == 'ko' else 1]
-    button = ttk.Button(parent, text='?', width=2, style='Help.TButton', takefocus=True,
+    button = ttk.Button(parent, text='?', width=1, style='Help.TButton', takefocus=True,
                         cursor='hand2', command=lambda: show_help(button, title, text, language))
     def activate(_event):
         button.invoke()

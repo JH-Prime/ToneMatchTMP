@@ -856,6 +856,52 @@ def _application_steps(output_mode: str, language: str) -> list[str]:
     ]
 
 
+def estimate_grid_tempo(samples, sample_rate):
+    """One constant pulse from the original mix. Silence or weak periodicity leaves the grid manual."""
+    audio = np.asarray(samples)
+    hop = max(1, round(sample_rate / 200))
+    frames = len(audio) // hop
+    if frames < 3 * sample_rate / hop or audio.ndim not in (1, 2):
+        return None
+    # Preserve transients even for anti-phase stereo. Limit intermediate buffers to ~20 seconds.
+    levels = np.empty(frames)
+    for first in range(0, frames, 4096):
+        stop = min(first + 4096, frames)
+        block = audio[first * hop:stop * hop].reshape(stop-first, -1)
+        levels[first:stop] = np.sqrt(np.mean(np.square(block, dtype=np.float64), axis=1))
+    if not np.isfinite(levels).all() or levels.max() < 1e-5:
+        return None
+    envelope = np.convolve(np.log1p(levels * 50), [1, 2, 3, 2, 1], mode='same') / 9
+    onsets = np.maximum(0., np.diff(envelope))
+    onsets = np.maximum(0., onsets - np.mean(onsets))
+    onsets -= onsets.mean()
+    spectrum = np.fft.rfft(onsets, 2 * frames)
+    corr = np.fft.irfft(np.abs(spectrum) ** 2)
+    if corr[0] < 1e-7:
+        return None
+    corr /= corr[0]
+    minute = 60 * sample_rate / hop
+    lags = np.arange(round(minute / 195), min(round(minute / 60), frames // 3) + 1)
+    if not len(lags):
+        return None
+    # Multiples of a fractional beat can fall between adjacent lag bins.
+    def neighborhood(indices):
+        return np.maximum.reduce([corr[indices-1], corr[indices], corr[indices+1]])
+    score = corr[lags] + .45 * neighborhood(2 * lags) + .2 * neighborhood(3 * lags)
+    # Prefer the faster pulse only when its beats carry comparable evidence.
+    peak = int(lags[np.argmax(score)])
+    half = np.flatnonzero(np.abs(lags - peak / 2) <= 1)
+    if len(half) and score[half].max() >= .8 * score.max():
+        score[half] *= 1.26
+    lag = int(lags[np.argmax(score)])
+    if corr[lag] < .12 or score.max() < .2:
+        return None
+    # Refine the peak to avoid accumulating a whole-frame timing error at every beat.
+    a, b, c = corr[lag-1:lag+2]
+    shift = .5 * (a-c) / (a-2*b+c) if b > max(a, c) else 0.
+    return round(float(minute / (lag + shift)), 1)
+
+
 def _analyze_chords(samples, sample_rate, start_seconds, language, progress=None, cancel_requested=None,
                     progress_start=82, progress_span=3, chord_method='cqt', chord_priority='chord'):
     """이미 디코딩된 원본만 코드 분석에 쓰고 취소·실패를 명시적으로 전달한다."""
@@ -874,6 +920,7 @@ def _analyze_chords(samples, sample_rate, start_seconds, language, progress=None
                   "event_count": 0, "events": [], "tonal_coverage": 0,
                   "diagnostics": {"status": "unavailable", "reason": "invalid_chord_input"},
                   "limitations": []}
+    result["grid_bpm"] = estimate_grid_tempo(samples, sample_rate)
     result["analysis_source"] = "original_mix"
     result["source_start_seconds"] = float(start_seconds)
     result["priority"] = chord_priority
@@ -920,6 +967,7 @@ def analyze_file(
     chord_method: str = 'cqt',
     chord_priority: str = 'chord',
     tone_method: str = 'tmp',
+    stem_bank=None,
 ) -> dict:
     """디코딩·기타 분리·DSP 분석·장치 레시피 조립의 전체 순서를 실행한다."""
     if analysis_kind not in {'tone', 'chords'}:
@@ -955,7 +1003,7 @@ def analyze_file(
     if separation_requested:
         with tempfile.TemporaryDirectory(prefix="tonematch_isolate_") as tmp_dir:
             temporary = Path(tmp_dir)
-            mixture_wav = temporary / "selected_mix.wav"
+            mixture_wav = stem_bank.original_path if stem_bank is not None else temporary / "selected_mix.wav"
             guitar_wav = temporary / "guitar.wav"
             analysis_wav = temporary / "guitar_analysis.wav"
             duration = decode_to_pcm_wav(
@@ -968,14 +1016,14 @@ def analyze_file(
                 language,
             )
             try:
-                separation = separate_guitar_wav(
-                    mixture_wav,
-                    guitar_wav,
-                    progress,
-                    cancel_requested,
-                    language,
-                    compute_code,
-                )
+                if stem_bank is None:
+                    separation = separate_guitar_wav(mixture_wav, guitar_wav, progress, cancel_requested,
+                                                     language, compute_code)
+                else:
+                    with stem_bank.capture(start_seconds, end_seconds, compute_code, cancel_requested, language) as consume:
+                        separation = separate_guitar_wav(mixture_wav, guitar_wav, progress, cancel_requested,
+                                                         language, compute_code, consume_stems=consume)
+                        stem_bank.separation_info = separation
             except SeparationError as exc:
                 raise AnalysisError(str(exc)) from exc
             decode_to_pcm_wav(guitar_wav, 0, 0, analysis_wav, SAMPLE_RATE, None, language)

@@ -1,6 +1,6 @@
 """6개 분리음을 디스크에 보관하며 다시 추론하지 않는 믹서와 안전한 WAV 저장."""
 
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 import math
 import os
 import queue
@@ -71,6 +71,8 @@ class StemBank:
         self.source = Path(source).resolve(strict=True)
         if not self.source.is_file():
             raise ValueError("Mixer source is not a file")
+        self._identity = self._source_identity()
+        self._segment = None
         self._temporary = tempfile.TemporaryDirectory(prefix="tonematch-mixer-")
         self.directory = Path(self._temporary.name)
         self.original_path = self.directory / "original.wav"
@@ -89,41 +91,9 @@ class StemBank:
         bank.start_seconds = start
         try:
             _decode_input(bank.source, bank.original_path, start, duration, progress, cancel_requested, language)
-            with wave.open(str(bank.original_path)) as original:
-                expected_frames = original.getnframes()
-            if shutil.disk_usage(bank.directory).free < expected_frames * 2 * 4 * 6 + 64 * 1024 * 1024:
-                raise ValueError("분리음을 저장할 임시 디스크 공간이 부족합니다. / Not enough temporary disk space.")
-            bound = 0.0
-            with ExitStack() as resources:
-                files = {name: resources.enter_context(path.open("wb")) for name, path in bank.paths.items()}
-
-                def consume(stems):
-                    """여섯 조각의 정렬과 유한 값을 검사한 뒤 같은 길이로 기록한다."""
-                    nonlocal bound
-                    _check_cancelled(cancel_requested, language)
-                    if set(stems) != set(SEPARATOR_STEMS):
-                        raise ValueError("Missing mixer stems")
-                    arrays = [np.asarray(stems[name]) for name in SEPARATOR_STEMS]
-                    if len({array.shape for array in arrays}) != 1 or arrays[0].ndim != 2 or arrays[0].shape[0] != 2:
-                        raise ValueError("Unaligned mixer stems")
-                    if not arrays[0].shape[1] or any(not np.all(np.isfinite(array)) for array in arrays):
-                        raise ValueError("Invalid mixer PCM")
-                    peak = np.zeros_like(arrays[0], dtype=np.float64)
-                    for name, array in zip(SEPARATOR_STEMS, arrays):
-                        peak += np.abs(array)
-                        if np.max(np.abs(array)) > np.finfo(np.float32).max:
-                            raise ValueError("Mixer PCM outside float32 range")
-                        files[name].write(np.asarray(array.T, dtype="<f4").tobytes())
-                    bound = max(bound, float(np.max(peak)))
-                    bank.frames += arrays[0].shape[1]
-
+            with bank.capture(start, end, compute, cancel_requested, language) as consume:
                 bank.separation_info = separate_stem_chunks(
                     bank.original_path, SEPARATOR_STEMS, consume, progress, cancel_requested, language, compute)
-            _check_cancelled(cancel_requested, language)
-            if bank.frames != expected_frames:
-                raise ValueError("Stem duration differs from original")
-            # 모든 fader가 2배여도 클리핑하지 않는 공통 계수. 개별 정규화하지 않는다.
-            bank.headroom = min(1.0, .98 / max(1e-12, 2 * bound))
             return bank
         except SeparationCancelled as exc:
             bank.close()
@@ -132,8 +102,78 @@ class StemBank:
             bank.close()
             raise
 
+    def _source_identity(self):
+        stat = self.source.stat()
+        return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
+
+    def matches(self, source, start, end, compute):
+        """Never reuse a different file, time range or compute request."""
+        try:
+            return (self._segment == (*_segment_request(start, end), compute)
+                    and self.source == Path(source).resolve(strict=True)
+                    and self._identity == self._source_identity())
+        except (OSError, ValueError, RuntimeError):
+            return False
+
+    @contextmanager
+    def capture(self, start, end, compute, cancel_requested, language):
+        """Receive aligned channels from either the tone pass or a standalone mixer job."""
+        self.start_seconds = start
+        with wave.open(str(self.original_path)) as original:
+            expected_frames = original.getnframes()
+        if shutil.disk_usage(self.directory).free < expected_frames * 2 * 4 * 6 + 64 * 1024 * 1024:
+            raise ValueError("분리음을 저장할 임시 디스크 공간이 부족합니다. / Not enough temporary disk space.")
+        bound = 0.0
+        with ExitStack() as resources:
+            files = {name: resources.enter_context(path.open("wb")) for name, path in self.paths.items()}
+
+            def consume(stems):
+                """여섯 조각의 정렬과 유한 값을 검사한 뒤 같은 길이로 기록한다."""
+                nonlocal bound
+                _check_cancelled(cancel_requested, language)
+                if set(stems) != set(SEPARATOR_STEMS):
+                    raise ValueError("Missing mixer stems")
+                arrays = [np.asarray(stems[name]) for name in SEPARATOR_STEMS]
+                if len({array.shape for array in arrays}) != 1 or arrays[0].ndim != 2 or arrays[0].shape[0] != 2:
+                    raise ValueError("Unaligned mixer stems")
+                if not arrays[0].shape[1] or any(not np.all(np.isfinite(array)) for array in arrays):
+                    raise ValueError("Invalid mixer PCM")
+                peak = np.zeros_like(arrays[0], dtype=np.float64)
+                for name, array in zip(SEPARATOR_STEMS, arrays):
+                    peak += np.abs(array)
+                    if np.max(np.abs(array)) > np.finfo(np.float32).max:
+                        raise ValueError("Mixer PCM outside float32 range")
+                    files[name].write(np.asarray(array.T, dtype="<f4").tobytes())
+                bound = max(bound, float(np.max(peak)))
+                self.frames += arrays[0].shape[1]
+
+            yield consume
+        _check_cancelled(cancel_requested, language)
+        if self.frames != expected_frames:
+            raise ValueError("Stem duration differs from original")
+        # 모든 fader가 2배여도 클리핑하지 않는 공통 계수. 개별 정규화하지 않는다.
+        self.headroom = min(1.0, .98 / max(1e-12, 2 * bound))
+        if self._identity != self._source_identity():
+            raise ValueError("분석 중 파일이 변경되었습니다. / Source changed during analysis.")
+        self._segment = (*_segment_request(start, end), compute)
+
+    def replay(self, names, consume, cancel_requested, language, progress):
+        """Stream unscaled separation results. Fader and solo choices do not affect removal."""
+        with ExitStack() as stack:
+            streams = {name: stack.enter_context(self.paths[name].open("rb")) for name in names}
+            if any(os.fstat(f.fileno()).st_size != self.frames * 8 for f in streams.values()):
+                raise ValueError("분리음 길이 오류 / Invalid stem length")
+            for pos in range(0, self.frames, 65536):
+                _check_cancelled(cancel_requested, language)
+                count = min(65536, self.frames - pos)
+                consume({name: np.frombuffer(f.read(count * 8), '<f4').reshape(count, 2).T
+                         for name, f in streams.items()})
+                progress(18 + 50 * (pos + count) / self.frames, tr("progress.separation_done", language))
+        return self.separation_info
+
     def close(self):
         """재생·저장이 끝난 뒤 직접 만든 임시 파일만 회수한다."""
+        self._segment = None
         self._temporary.cleanup()
 
     def analyze_guitar(self, *, language="ko", progress=None, cancel_requested=None):
@@ -321,6 +361,18 @@ class MixerSession:
         worker = threading.Thread(target=run, name="ToneMatchMixer", daemon=True)
         self._workers.append(worker)
         worker.start()
+
+    def adopt(self, bank, selected):
+        """Accept a completed tone job without opening the output device."""
+        if not selected or len(set(selected)) != len(selected) or set(selected) - set(SEPARATOR_STEMS):
+            raise ValueError("Invalid instrument selection")
+        if self.busy or self.bank is bank or not bank._segment:
+            raise RuntimeError("Mixer not ready")
+        state = MixState()
+        state.update({name: {"solo": True} for name in selected})
+        self.clear()
+        self.bank, self.state = bank, state
+        self.progress = 100.0
 
     def prepare(self, source, start=0, end=0, *, compute="auto", language="ko"):
         """이전 자원을 회수하고 새 로컬 구간을 한 번만 분리한다."""

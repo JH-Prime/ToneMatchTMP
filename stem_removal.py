@@ -379,6 +379,7 @@ def remove_stems_from_file(
     cancel_requested: Callable[[], bool] | None = None,
     language: str = "ko",
     require_cached_model: bool = False,
+    prepared_bank=None,
 ) -> dict[str, object]:
     """입력의 선택 stem을 제외한 나머지를 새 PCM16 stereo WAV로 안전하게 저장한다.
 
@@ -400,15 +401,20 @@ def remove_stems_from_file(
             temporary = Path(temporary_directory)
             decoded_wav = temporary / "input.wav"
             raw_mix = temporary / "kept_mix.float32le"
-            duration = _decode_input(
-                source_path,
-                decoded_wav,
-                start,
-                requested_duration,
-                progress,
-                cancel_requested,
-                language,
-            )
+            reuse = prepared_bank is not None and prepared_bank.matches(
+                source_path, start_seconds, end_seconds, compute_preference)
+            if reuse:
+                duration = prepared_bank.frames / prepared_bank.sample_rate
+            else:
+                duration = _decode_input(
+                    source_path,
+                    decoded_wav,
+                    start,
+                    requested_duration,
+                    progress,
+                    cancel_requested,
+                    language,
+                )
             frame_count = 0
             peak_before_normalization = 0.0
 
@@ -447,16 +453,20 @@ def remove_stems_from_file(
                 _report(progress, 15 + 70 * fraction, message)
 
             try:
-                separation_info: StemSeparationInfo = separate_stem_chunks(
-                    decoded_wav,
-                    kept,
-                    consume_chunk,
-                    separation_progress,
-                    cancel_requested,
-                    language,
-                    compute_preference,
-                    **({"local_files_only": True} if require_cached_model else {}),
-                )
+                if reuse:
+                    separation_info = prepared_bank.replay(kept, consume_chunk, cancel_requested,
+                                                           language, separation_progress)
+                else:
+                    separation_info = separate_stem_chunks(
+                        decoded_wav,
+                        kept,
+                        consume_chunk,
+                        separation_progress,
+                        cancel_requested,
+                        language,
+                        compute_preference,
+                        **({"local_files_only": True} if require_cached_model else {}),
+                    )
             except SeparationCancelled as exc:
                 raise StemRemovalCancelled(
                     _message("스템 제거가 취소되었습니다.", "Stem removal was cancelled.", language)
@@ -506,6 +516,7 @@ def remove_stems_from_file(
                 "model": SEPARATOR_MODEL,
                 "backend": separation_info.backend,
                 "removed_stems": list(removed),
+                "reused_stems": reuse,
                 "kept_stems": list(kept),
                 "start_seconds": start,
                 "end_seconds": start + duration,

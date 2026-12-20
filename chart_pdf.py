@@ -10,6 +10,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.pagesizes import A4
 
+from chart_reading import playing_shift, shape_label
 from chord_chart import build_chord_chart, initial_chart_settings, uncertainty_description
 from i18n import chord_display_labels, engine_evidence_line, tr
 from chord_methods import method_label
@@ -100,11 +101,21 @@ def _draw_chart_page(canvas, chart, page, title, subtitle, language):
             visible = 4 if len(bar["segments"]) <= 4 else 3
             for index, segment in enumerate(bar["segments"][:visible]):
                 label, _ = chord_display_labels(segment, chart["priority"], language)
+                sound = label
+                label = shape_label(sound, chart.get("playing_shift", 0))
+                paired = label != sound
                 label += " *" if segment.get("manual_edit") else ""
                 prefix = "~ " if segment["continues_from_previous"] else ""
                 size = min(15., (cell_width - 16) / max(.01, pdfmetrics.stringWidth(prefix + label, FONT, 1)))
                 canvas.setFillColorRGB(.06, .16, .2)
-                _draw_text(canvas, x + 8, y - 34 - 20 * index, prefix + label, size)
+                if paired:
+                    pitch = ("실음 " if language == "ko" else "Sound ") + sound
+                    pitch_size = min(7.5, (cell_width - 16) / max(.01, pdfmetrics.stringWidth(pitch, FONT, 1)))
+                    _draw_text(canvas, x + 8, y - 29 - 20 * index, prefix + label, min(size, 12.))
+                    canvas.setFillColorRGB(.28, .37, .39)
+                    _draw_text(canvas, x + 8, y - 37 - 20 * index, pitch, pitch_size)
+                else:
+                    _draw_text(canvas, x + 8, y - 34 - 20 * index, prefix + label, size)
             canvas.setFillColorRGB(.4, .43, .45)
             if len(bar["segments"]) > visible:
                 marker = f'+{len(bar["segments"]) - 3} ' + ("상세 참조" if language == "ko" else "see details")
@@ -114,7 +125,7 @@ def _draw_chart_page(canvas, chart, page, title, subtitle, language):
     return top - 4 * cell_height - 26
 
 
-def _detail_lines(page, events, language, priority="chord"):
+def _detail_lines(page, events, language, priority="chord", shift=0):
     """마디 내 모든 구간과 원래 이벤트 ID·근거·후보를 빠짐없이 연결한다."""
     lines = []
     if events and all(event.get("chord_type", "unknown") == "unknown" for event in events) and any(event.get("alternatives") for event in events):
@@ -125,6 +136,9 @@ def _detail_lines(page, events, language, priority="chord"):
             index = segment["event_index"]
             identifier = f"#{index + 1} " if index is not None else ""
             label, secondary = chord_display_labels(segment, priority, language)
+            shape = shape_label(label, shift)
+            if shape != label:
+                label = shape + (" · 실음 " if language == "ko" else " · Sound ") + label
             label += " *" if segment.get("manual_edit") else ""
             line = (f'{bar["number"]} | {segment["absolute_start_seconds"]:.2f}-'
                     f'{segment["absolute_end_seconds"]:.2f}s | {identifier}{label} | {secondary}')
@@ -188,6 +202,9 @@ def save_chart_pdf(result, destination, *, cancel_requested=None):
     method = chord_method_id(analysis)
     method_name = method_label(method, language) if method != 'legacy' else tr('analysis.legacy_method', language)
     title = "코드 진행" if language == "ko" else "Chord progression"
+    tuning, capo = result.get("chart_tuning", 0), result.get("chart_capo", 0)
+    chart["playing_shift"] = playing_shift(tuning, capo)
+    pitch_info = f"Tuning {tuning:+d} / Capo {capo} | " if tuning or capo else ""
     source_name = Path(str(result.get("source", {}).get("file_name", "Audio")).replace("\\", "/")).name[:120]
     descriptor, temporary_name = tempfile.mkstemp(prefix=".chart-", suffix=".partial.pdf", dir=target.parent)
     os.close(descriptor)
@@ -199,7 +216,7 @@ def save_chart_pdf(result, destination, *, cancel_requested=None):
         canvas.setAuthor("ToneMatch TMP")
         for page in chart["pages"]:
             check()
-            subtitle = (f'{method_name} · {tr("analysis.priority_" + chart["priority"], language)} | '
+            subtitle = (f'{pitch_info}{method_name} · {tr("analysis.priority_" + chart["priority"], language)} | '
                         f'{source_name} | {chart["bpm"]:g} BPM | {chart["beats_per_bar"]}/4 | '
                         f'{page["first_bar_number"]}-{page["last_bar_number"]} | '
                         f'{page["page_index"] + 1}/{chart["page_count"]}')
@@ -208,7 +225,7 @@ def save_chart_pdf(result, destination, *, cancel_requested=None):
             detail_title = "구간별 근거 / 후보" if language == "ko" else "Segment evidence / candidates"
             _draw_text(canvas, MARGIN, y, detail_title, 11)
             y -= 20
-            for line in _detail_lines(page, analysis.get("events", []), language, chart["priority"]):
+            for line in _detail_lines(page, analysis.get("events", []), language, chart["priority"], chart["playing_shift"]):
                 check()
                 if y < 54:
                     canvas.showPage()

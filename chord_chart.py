@@ -87,7 +87,9 @@ def initial_chart_settings(result: dict) -> dict:
     if not isinstance(source, dict):
         source = {}
     try:
-        bpm = _finite_number(features.get("bpm"), "bpm")
+        harmony = result.get("chord_voicing")
+        candidate = harmony.get("grid_bpm", features.get("bpm")) if isinstance(harmony, dict) else features.get("bpm")
+        bpm = _finite_number(candidate, "bpm")
         if not 20 <= bpm <= 300:
             raise ValueError("bpm outside supported range")
     except ValueError:

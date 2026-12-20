@@ -743,6 +743,8 @@ def separate_guitar_wav(
     cancel_requested: Callable[[], bool] | None = None,
     language: str = "ko",
     compute_preference: str = "auto",
+    *,
+    consume_stems: Callable[[dict[str, np.ndarray]], None] | None = None,
 ) -> SeparationInfo:
     """선택한 CPU·CUDA 장치로 44.1 kHz PCM에서 guitar stem WAV만 분리해 기록한다."""
     source_path = Path(source_wav)
@@ -864,6 +866,11 @@ def separate_guitar_wav(
                                 "기타 stem 길이가 입력 조각과 다릅니다. "
                                 "/ Guitar stem length does not match the input chunk."
                             )
+                        if consume_stems is not None:
+                            if any(name not in stems for name in SEPARATOR_STEMS):
+                                raise SeparationError("악기 분리 결과 누락 / Missing mixer channels")
+                            consume_stems({name: stereo if name == "guitar" else _tensor_to_stereo_array(stems[name])
+                                           for name in SEPARATOR_STEMS})
                         pcm, chunk_square, chunk_peak, chunk_samples = _stereo_to_pcm16(stereo)
                         output.writeframes(pcm)
                         square_sum += chunk_square

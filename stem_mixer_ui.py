@@ -237,7 +237,7 @@ class MixerWindow(tk.Toplevel):
 
     def export(self, stem=None):
         """기존 파일을 덮어쓰지 않는 새 WAV 경로를 사용자에게 받는다."""
-        if self.session.busy or not self.session.bank:
+        if self.session.busy or not self.session.bank or not self.can_start():
             return
         bank = self.session.bank
         path = filedialog.asksaveasfilename(
@@ -254,7 +254,10 @@ class MixerWindow(tk.Toplevel):
         """메인 앱 타이머에서 상태를 읽고 정지·오류·저장 완료를 표시한다."""
         self.session.poll()
         ready = self.session.bank is not None and not self.session.busy
-        self.prepare_button.configure(state="disabled" if self.session.busy else "normal")
+        source, start, end, compute = self.request
+        matching = ready and self.session.bank.matches(source, start, end, compute)
+        self.prepare_button.configure(state="disabled" if self.session.busy or matching else "normal",
+                                      text=tr("mixer.prepared" if matching else "mixer.prepare", self.language))
         self.cancel_button.configure(state="normal" if self.session.operation else "disabled")
         self.guitar_button.configure(state="normal" if ready else "disabled", text=tr(
             "mixer.show_guitar" if self.session.guitar_analysis is not None else "mixer.analyze_guitar", self.language))

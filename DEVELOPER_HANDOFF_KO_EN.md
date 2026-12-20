@@ -1,4 +1,10 @@
-# ToneMatch TMP v0.1.20 · 개발 인수인계 / Developer Handoff
+# ToneMatch TMP v0.1.21 · 개발 인수인계 / Developer Handoff
+
+전체 믹스에서 추정한 고정 템포는 chord_voicing.grid_bpm에 둔다. 미확정이면 120을 적용하고, 기존 결과는 features.bpm을 사용할 수 있다. 직접 입력한 설정을 우선한다. 연주 표기는 실음에서 전체 줄 튜닝과 카포를 뺀다. 화면과 PDF용 복사본에서만 적용하며 코드 판정, 수정 데이터와 재생 시각은 유지한다. 부분 튜닝과 변속 추적은 지원하지 않는다.
+
+For tone analysis on a mixed source, the optional StemBank consumes the same six aligned channels as the guitar extractor. Transfer ownership only on success. Reuse requires matching file identity, time bounds and compute request. Keep removal independent of solo and gain. Test partial bars, fractional changes and pitch conversion including slash bass. Live layout, playback and installation still require separate permission.
+
+## v0.1.20
 
 코드 판정과 표시를 분리했다. 화면은 실제 글자 폭을 재고 4·2·1열 중 하나를 고른다. 기존 코드표 데이터의 4열 구조와 PDF 페이지를 그대로 유지한다. 재생 위치는 분석 구간 기준이며 같은 구간이 다음 페이지에 이어질 때 중복 예고하지 않는다. 기능 옆 도움말은 앱에 포함된다. 판정 모델과 임계값을 바꾸지 않았고 실곡 정확도를 다시 측정하지 않았다.
 
