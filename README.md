@@ -1,10 +1,16 @@
-# ToneMatch TMP 0.1.20 · Chord charts and contextual help
+# ToneMatch TMP 0.1.21 · Beat grids, guitar shapes and shared instrument separation
+
+Choose instruments during a mixed-source tone analysis to keep all six channels for the mixer and solo the selected tracks. Removing tracks from the same file, segment and compute setting reuses that separation. With no selection, tone analysis skips the extra mixer cache.
+
+The default view has four beats per bar. Set the tempo, meter and first beat if the estimate needs correction. Weak pulses default to 120 BPM. Four-bar groups show 16 beats in 4/4. Sixteenth-note mode divides each beat into four. Empty cells sustain the previous chord, which is restated on the next bar. Set a concert key to show scale degrees.
+
+Choose the tuning offset for all strings and the capo fret above the chart. Play the large shape. The smaller text gives the sounding pitch when different. A sounding D/F# becomes C/E with a capo on fret 2. PDFs include both names. Edits and evidence remain at concert pitch. Partial tunings such as drop D are outside the scope of this conversion.
 
 Choose the small **?** beside a control for local guidance in Korean or English. Tab to it and press Enter or Space to open. Press Escape to return. The help works offline.
 
 The chart shows the current and next chord or root. Underlining tracks the current change, including within a bar. A question mark inside the score means unresolved, an arrow carries a chord over, and an asterisk marks an edit. Double-click a specific change for evidence and alternatives. Select a bar and press Enter to edit.
 
-Each page keeps 16 bars. Narrow panes reflow from four columns to two or one. Chart PDFs retain four columns and show up to four changes in a bar. Denser bars show three changes and an overflow count with complete details below.
+Each page keeps 16 bars. In Overview, narrow panes reflow from four columns to two or one. Chart PDFs retain four columns and show up to four changes in a bar. Denser bars show three changes and an overflow count with complete details below.
 
 ## Guitar tone matching
 
@@ -24,7 +30,7 @@ Choose a purpose directly from the **Chord analysis method** list. Use **ChordFo
 
 This distribution has no private intake endpoint configured. Copying or saving a report does not submit it. [Privacy](PRIVACY.md)
 
-The window uses a locally installed Pro Control icon when available. The portable executable includes an original pedalboard icon. [Unsigned Windows developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.20)
+The window uses a locally installed Pro Control icon when available. The portable executable includes an original pedalboard icon. [Unsigned Windows developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.21)
 
 ## Analyze chords in the full mix and guitar part
 

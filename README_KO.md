@@ -34,7 +34,7 @@
 
 이 배포본에는 비공개 접수 서버가 연결되어 있지 않습니다. 복사하거나 저장해도 개발자에게 자동으로 전달되지 않습니다. [개인정보 안내](PRIVACY.md)
 
-시작할 때 표준 경로에 설치된 Pro Control에서 창 아이콘을 읽습니다. 해당 아이콘을 읽을 수 없으면 EXE와 같은 페달보드 아이콘을 사용합니다. [미서명 Windows 개발자 릴리스](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.20)
+시작할 때 표준 경로에 설치된 Pro Control에서 창 아이콘을 읽습니다. 해당 아이콘을 읽을 수 없으면 EXE와 같은 페달보드 아이콘을 사용합니다. [미서명 Windows 개발자 릴리스](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.21)
 
 ## 전체 음원 코드와 기타 파트 분석
 

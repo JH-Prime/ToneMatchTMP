@@ -1,0 +1,88 @@
+{
+  "app_version": "0.1.21",
+  "checked_at": "2026-12-20 22:14:02 KST",
+  "distribution": "unsigned_development",
+  "public_signing_verified": false,
+  "headless": {
+    "ok": true,
+    "tests": 672,
+    "seconds": 148.25,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "gui_creation_guard": true,
+    "native_ui_tested": false,
+    "audio_output_guard": true,
+    "audible_output_tested": false,
+    "receipt_sha256": "391588d9c14457d44bdcb333b3f0645ab413805074b89d180cd4db52f049b6a2"
+  },
+  "deferred_gui_tests": 92,
+  "native_ui_tested": false,
+  "audible_output_tested": false,
+  "real_song_accuracy_measured": false,
+  "real_guitar_effects_measured": false,
+  "accuracy_study": {
+    "measured_in": "0.1.19",
+    "report": "parent-session-runs/v0-1-19/accuracy-study.json",
+    "report_sha256": "c14f0e70c402c5e0ab31a3627012a57084f47e5375cbfe818fa368d115e2ecd6",
+    "scope": "Unchanged reference bank provenance only. No recordings evaluated in this patch."
+  },
+  "chart": {
+    "logical_bars_per_page": 16,
+    "modes": [
+      "beats",
+      "group",
+      "fine",
+      "overview"
+    ],
+    "meter_default": "4/4",
+    "manual_meter_and_downbeat": true,
+    "chord_recognition_changed": false,
+    "tempo_estimator": "Full mix, single fixed tempo, 120 BPM fallback",
+    "extra_checks": {
+      "tempo_within_1_bpm": 36,
+      "tempo_cases": 36,
+      "tuning_capo_root_and_slash": 3900,
+      "pdf_reopened": 4,
+      "real_recordings": 0
+    },
+    "pulse_rates_bpm": [
+      62,
+      72,
+      80,
+      90,
+      100,
+      108,
+      120,
+      130,
+      145,
+      157,
+      168,
+      185
+    ],
+    "sample_rates": [
+      16000,
+      22050,
+      44100
+    ],
+    "scope": "Synthetic pulses, root and slash inversion, concert vs. shape labels in Korean and English PDFs and simulated canvas actions. No listening, song or UI measurements."
+  },
+  "help_topics": 36,
+  "help_languages": [
+    "ko",
+    "en"
+  ],
+  "help_scope": "Offline. Callbacks and simulated controls. No visual inspection.",
+  "native_install_tested": false,
+  "stems": {
+    "cases": [
+      "six aligned channels from one tone pass",
+      "optional mixer handoff",
+      "prepared bank reuse for WAV export",
+      "reject changed source, range or device",
+      "no stems requested",
+      "failure cleanup"
+    ],
+    "scope": "Synthetic PCM and simulated separator. No new instrument quality claims."
+  }
+}
