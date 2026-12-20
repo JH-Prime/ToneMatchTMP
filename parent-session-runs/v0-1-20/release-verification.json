@@ -1,0 +1,89 @@
+{
+  "public": {
+    "ok": true,
+    "unauthenticated": true,
+    "actual_downloads_verified": true,
+    "previous_updater_live_check": {
+      "ok": true,
+      "tls_context_ok": true,
+      "certificate_verification_required": true,
+      "hostname_verification": true,
+      "app_version": "0.1.19",
+      "metadata_status": 200,
+      "release_version": "0.1.20",
+      "update_available": true,
+      "asset_status": 200,
+      "asset_prefix_bytes": 4
+    },
+    "frozen_exe_https_verified_after_publication": true,
+    "checked_at_kst": "2026-12-20T14:14:34.651504+09:00",
+    "url": "https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.20",
+    "published_at": "2026-12-20T05:12:59Z",
+    "tag_commit": "d5df29ee842b03eb4b0afa5fb87662a099255f31",
+    "assets": [
+      {
+        "name": "ToneMatchTMP-v0.1.20-ARCHIVE-VERIFICATION.json",
+        "size": 2599,
+        "digest": "sha256:3175c02127f3d7db7d3f7d381c2bfbc98249a6961b4850d2401ac7f01cda5adf",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.20/ToneMatchTMP-v0.1.20-ARCHIVE-VERIFICATION.json",
+        "downloaded_bytes": 2599,
+        "downloaded_sha256": "sha256:3175c02127f3d7db7d3f7d381c2bfbc98249a6961b4850d2401ac7f01cda5adf"
+      },
+      {
+        "name": "ToneMatchTMP-v0.1.20-SHA256SUMS.txt",
+        "size": 595,
+        "digest": "sha256:af2d1ec68d6edc586b36a1cf683d28f32fc4e8102e1cfaca9fe19789a98920c6",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.20/ToneMatchTMP-v0.1.20-SHA256SUMS.txt",
+        "downloaded_bytes": 595,
+        "downloaded_sha256": "sha256:af2d1ec68d6edc586b36a1cf683d28f32fc4e8102e1cfaca9fe19789a98920c6"
+      },
+      {
+        "name": "ToneMatchTMP-v0.1.20-Windows-x64-Portable-Dev.zip",
+        "size": 359035676,
+        "digest": "sha256:cea09842cccb937fa419a029c2d7774247cbcca9f30c037434abaf1795fd7fbb",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.20/ToneMatchTMP-v0.1.20-Windows-x64-Portable-Dev.zip",
+        "downloaded_bytes": 359035676,
+        "downloaded_sha256": "sha256:cea09842cccb937fa419a029c2d7774247cbcca9f30c037434abaf1795fd7fbb"
+      }
+    ]
+  },
+  "preservation": {
+    "old_release_metadata_and_assets_preserved": true,
+    "old_tag_refs_preserved": true,
+    "previous_assets": 73,
+    "prior_releases": 28,
+    "prior_tag_refs": 55
+  },
+  "setup_local_only": {
+    "version": "0.1.20",
+    "unsigned": true,
+    "native_installation_tested": false,
+    "extraction_matched_files": 4924,
+    "offline_model_resources": 12,
+    "sha256": "012ae1f27c199935704d66709e6cfb8aab5d73b04847c2a6b51ac12b6cbcb840"
+  },
+  "font_metrics": {
+    "rendered_with_tk": false,
+    "languages": [
+      "ko",
+      "en"
+    ],
+    "widths": [
+      280,
+      360,
+      480,
+      640,
+      860,
+      1080
+    ],
+    "scales": [
+      1,
+      1.25,
+      1.5,
+      2
+    ],
+    "measured_combinations": 48,
+    "minimum_pt": 12,
+    "wrapping_combinations": 1
+  }
+}
