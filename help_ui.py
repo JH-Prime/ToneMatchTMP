@@ -3,6 +3,9 @@ import tkinter as tk
 from tkinter import ttk
 
 HELP = {
+    'youtube': (
+        ('YouTube 링크 분석', 'YouTube와 권리자가 다운로드·분석을 허용한 영상만 이용하세요. 주소를 복사해 링크 붙여넣기를 누른 뒤 분석을 시작하세요. 브라우저나 녹음이 필요 없습니다. 링크에 시작 시각이 있으면 반영하며 직접 바꿀 수 있습니다. 처음에는 GitHub에서 도구를 받고 검증합니다. 공개 영상도 서비스 제한으로 실패할 수 있습니다. 최대 256 MiB이며 임시 음원은 정상 종료 시 삭제합니다.'),
+        ('Analyze a YouTube link', 'Use only if YouTube and the rights holder permit downloads and analysis. Copy the link, click Paste and start analysis. No browser or recording required. You can edit the link start time. First use retrieves verified tools from GitHub. Public videos can still be unavailable. Temporary audio is limited to 256 MiB and removed on normal exit.')),
     'ui.tone_stems': (
         ('톤 분석과 동시에 분리', '믹서에서 먼저 들을 악기를 선택하세요. 선택한 악기는 솔로로 켜집니다. 나머지 채널도 같은 구간에서 바로 조절할 수 있습니다. 아무것도 고르지 않으면 믹서용 파일을 만들지 않습니다. 기타 단독 입력과 코드 전용 분석에서는 생략합니다.'),
         ('Separate during tone analysis', 'Choose what to solo in the mixer. All six tracks remain adjustable for this excerpt. Leave everything unchecked to skip mixer storage. This option is off for isolated guitar and chords only.')),
@@ -22,8 +25,8 @@ HELP = {
         ('코드 분석 방식 고르기', '근음은 ChordFormer, 상세 코드는 Chordino, 전체 믹스는 ChordFormer 조합부터 시도해 보세요.\n\nFFT는 기본 분석, CQT는 음높이 비교에 적합합니다. 외부 모델은 처음에 다운로드가 필요할 수 있습니다.'),
         ('Choosing a method', 'Try ChordFormer for roots, Chordino for detailed chords or the ChordFormer combination for a full mix.\n\nUse FFT for a baseline and CQT to compare pitches. Some models need an initial download.')),
     'ui.input_method': (
-        ('입력 방법', '저장된 곡은 파일 입력을 선택하고 파일 선택 버튼을 누르세요. 직접 연주를 분석할 때는 녹음 입력을 고른 뒤 장치를 확인하세요.'),
-        ('Input method', 'Choose file input and browse for a recording. For a live take, select recording input and check the capture device first.')),
+        ('입력 방법', '파일을 고르거나 허용된 YouTube 영상의 링크를 붙여넣으세요. 직접 연주를 분석할 때는 녹음 입력을 고른 뒤 장치를 확인하세요.'),
+        ('Input method', 'Choose a recording or paste a permitted YouTube video link. For a live take, select recording input and check the capture device first.')),
     'ui.record_device': (
         ('녹음 장치', '기타를 연결한 오디오 인터페이스나 마이크를 선택하세요. 새로 연결했다면 장치 목록을 새로 고치세요.'),
         ('Input device', 'Choose the audio interface or microphone connected to your instrument. Refresh the list after plugging it in.')),

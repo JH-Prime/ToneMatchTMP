@@ -19,6 +19,7 @@ source_files = [
     ("quad_cortex.py", "devsource"),
     ("qc_catalog_ui.py", "devsource"),
     ("app.py", "devsource"),
+    ("youtube_input.py", "devsource"),
     ("package_runtime.py", "devsource"),
     ("window_icon.py", "devsource"),
     ("feedback.py", "devsource"),

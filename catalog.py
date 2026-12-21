@@ -11,7 +11,7 @@ from __future__ import annotations
 APP_VERSION = "0.1.21"
 TARGET_FIRMWARE = "1.8.58"
 MODEL_GUIDE_REVISION = "Rev. J (2026-07)"
-BUILD_DATE = "2026-12-20"
+BUILD_DATE = "2026-12-21"
 
 
 # 앱 내부의 변경 기록 화면과 배포 문서가 함께 사용하는 단일 원본이다.
@@ -20,8 +20,8 @@ CHANGELOG: list[dict] = [
     {
         "version": "0.1.21", "date": BUILD_DATE,
         "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
-        "changes": ["톤 분석 중 악기 선택과 분리 결과 재사용", "전체 음원 BPM과 박별 코드표, 튜닝·카포 연주 코드와 실음 PDF", "버튼 테두리와 원형 도움말 개선"],
-        "changes_en": ["Select tracks in tone analysis and reuse separated audio", "Mix tempo, beat grids and tuning/capo shapes with concert pitch in charts and PDFs", "Outlined actions and round help controls"],
+        "changes": ["허용된 YouTube 링크를 브라우저 없이 분석", "톤 분석 중 악기 선택과 분리 결과 재사용", "전체 음원 BPM과 박별 코드표, 튜닝·카포 연주 코드와 실음 PDF", "버튼 테두리와 원형 도움말 개선"],
+        "changes_en": ["Analyze permitted YouTube links without a browser", "Select tracks in tone analysis and reuse separated audio", "Mix tempo, beat grids and tuning/capo shapes with concert pitch in charts and PDFs", "Outlined actions and round help controls"],
         "known_issues": ["고정 BPM 추정과 첫 박은 직접 보정 가능. 실제 화면과 청감 검증 보류"],
         "known_issues_en": ["Adjust the fixed tempo and first beat manually. Native layout and listening remain unverified."],
     },

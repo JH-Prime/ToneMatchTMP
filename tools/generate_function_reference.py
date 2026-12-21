@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 SOURCE_NAMES = (
-    "package_runtime.py", "update_startup.py", "auto_update.py",
+    "youtube_input.py", "package_runtime.py", "update_startup.py", "auto_update.py",
     "tools/package_msix.py", "tools/finalize_signed_release.py", "tools/prepare_ci.py",
     "quad_cortex.py", "qc_catalog_ui.py", "tools/import_quad_cortex.py", "tools/verify_qc_chords.py",
     "song_chords.py", "window_icon.py", "feedback.py", "feedback_ui.py", "feedback_service/broker.py", "chord_methods.py", "chord_assets.py", "tone_afx.py", "chord_madmom.py", "chord_chordino.py", "chord_former.py", "playback.py", "playback_ui.py", "chord_edits.py", "chord_edit_ui.py",

@@ -21,6 +21,8 @@ import time
 import traceback
 import wave
 import webbrowser
+
+import youtube_input
 import zipfile
 from copy import deepcopy
 from datetime import datetime
@@ -662,6 +664,13 @@ class ToneMatchApp:
         self.file_entry.grid(row=0, column=0, sticky="ew", padx=(0, 6))
         self.choose_file_button = ttk.Button(file_row, text=tr("ui.choose_file", self.language), command=self._choose_audio)
         self.choose_file_button.grid(row=0, column=1)
+        link_row = ttk.Frame(file_row, style="Panel.TFrame")
+        link_row.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(4, 0))
+        self.link_button = ttk.Button(link_row, text=tr("link.paste", self.language), command=self._paste_link)
+        self.link_button.pack(side="left")
+        help_button(link_row, "youtube", self.language).pack(side="left", padx=4)
+        ttk.Label(link_row, text=tr("link.notice", self.language), style="Muted.TLabel",
+                  wraplength=145).pack(side="left")
 
         recording = ttk.Frame(left, style="Panel.TFrame")
         recording.grid(row=5, column=0, sticky="ew")
@@ -3111,6 +3120,7 @@ class ToneMatchApp:
             widget.configure(state=state)
         self.file_entry.configure(state="readonly" if recording else "normal")
         self.choose_file_button.configure(state="disabled" if recording else "normal")
+        self.link_button.configure(state="disabled" if recording else "normal")
         self.start_entry.configure(state="disabled" if recording else "normal")
         self.end_entry.configure(state="disabled" if recording else "normal")
         if not is_supported_device(self.device_id):
@@ -3445,8 +3455,15 @@ class ToneMatchApp:
             self._set_stem_source(path)
 
     def _use_analysis_source_for_stem(self) -> None:
-        """현재 톤 분석 입력이 실제 로컬 파일일 때 악기 제거 입력으로 복사한다."""
+        """사용자가 현재 지정한 원본만 악기 제거로 연결한다."""
         path = self.file_var.get().strip().strip('"')
+        if youtube_input.is_link(path):
+            try:
+                url, _ = youtube_input.parse_link(path)
+            except youtube_input.LinkError:
+                url = None
+            linked, audio = getattr(self, "_completed_link", (None, None))
+            path = str(audio) if url and linked == url and audio is not None else ""
         if not path or not Path(path).is_file():
             messagebox.showwarning(APP_NAME, tr("error.stem_choose_source", self.language))
             return
@@ -3639,16 +3656,39 @@ class ToneMatchApp:
             self.file_var.set(path)
             self.status_var.set(tr("status.ready", self.language))
 
+    def _paste_link(self):
+        """Read the clipboard only on a deliberate click. Do not make a network request."""
+        try:
+            link, seconds = youtube_input.parse_link(self.root.clipboard_get().strip(), self.language)
+        except (tk.TclError, youtube_input.LinkError):
+            messagebox.showwarning(APP_NAME, tr("link.bad", self.language))
+            return
+        self.file_var.set(link)
+        self.start_var.set(str(seconds))
+        self.end_var.set("0")
+        self.status_var.set(tr("link.ready", self.language))
+
+    def _link_tools_root(self):
+        return Path(os.environ.get("LOCALAPPDATA") or self.data_root) / "ToneMatchTMP" / "cache" / "link-tools"
+
     def _parse_inputs(self) -> tuple[str, float, float]:
         """화면 문자열을 분석 요청으로 바꾸고 파일·시간·장치 조건을 검증한다."""
         if not self.chords_only_var.get() and not is_supported_device(self.device_id):
             raise AnalysisError(tr("error.unsupported_device", self.language))
         path = self.file_var.get().strip().strip('"')
-        if not path or not Path(path).is_file():
+        linked_start = 0
+        if youtube_input.is_link(path):
+            try:
+                path, linked_start = youtube_input.parse_link(path, self.language)
+            except youtube_input.LinkError as exc:
+                raise AnalysisError(str(exc)) from None
+        elif not path or not Path(path).is_file():
             raise AnalysisError(tr("error.choose_file", self.language))
         try:
             start = float(self.start_var.get().strip() or "0")
             end = float(self.end_var.get().strip() or "0")
+            if not start and linked_start:
+                start = linked_start
         except ValueError as exc:
             raise AnalysisError(tr("error.time_number", self.language)) from exc
         if not math.isfinite(start) or not math.isfinite(end) or start < 0 or end < 0:
@@ -3675,6 +3715,13 @@ class ToneMatchApp:
         except AnalysisError as exc:
             messagebox.showwarning(APP_NAME, str(exc))
             return
+        online = youtube_input.is_link(path)
+        approved = False
+        if online and not youtube_input.consent_recorded(self._link_tools_root()):
+            if not messagebox.askokcancel(tr("link.paste", self.language), tr("link.consent", self.language),
+                                         default=messagebox.CANCEL, parent=self.root):
+                return
+            approved = True
         self.pickup_code = choice_code("pickup", self.pickup_var.get())
         self.mix_code = choice_code("mix", self.mix_var.get())
         self.output_code = choice_code("output", self.output_var.get())
@@ -3686,13 +3733,14 @@ class ToneMatchApp:
         self.selected_chart_bar = self.playing_chart_bar = None
         self._reset_chart_reader()
         self._draw_chart_page()
-        self._analysis_source_path = path
+        self._completed_link = None, None
+        self._analysis_source_path = None if online else path
         self.completed_debug_blocks = {"boot"}
         self.active_debug_block = "input"
         self._draw_debug_diagram()
         range_label = f"{start:.3f}s–{'full' if end == 0 else f'{end:.3f}s'}"
         self._append_debug_log(
-            f"analysis request · {Path(path).name} · {range_label} · "
+            f"analysis request · {'YouTube' if online else Path(path).name} · {range_label} · "
             f"separation={self.mix_code} · compute={self.compute_backend_code}"
         )
         self.analysis_cancel_event.clear()
@@ -3726,6 +3774,9 @@ class ToneMatchApp:
             "chord_method": self.chord_method_labels[self.chord_method_var.get()],
             "chord_priority": self.chord_priority_var.get(),
         }
+        if online:
+            request["link_tools"] = self._link_tools_root()
+            request["link_approved"] = approved
         self.worker = threading.Thread(target=self._analysis_worker, args=(request,), daemon=True)
         self.worker.start()
         self._update_analysis_availability()
@@ -3760,21 +3811,36 @@ class ToneMatchApp:
             self.events.put(("progress", value, text))
 
         selected = request.pop("selected_stems", ())
-        bank = None
+        tools_root = request.pop("link_tools", None)
+        bank = media = None
+        link = request["source"] if tools_root is not None else None
         try:
+            if tools_root is not None:
+                media = youtube_input.fetch_audio(request["source"], tools_root, request.pop("link_approved", False),
+                                                  self.analysis_cancel_event.is_set, progress, request["language"])
+                request["source"] = str(media)
             if selected:
                 bank = StemBank(request["source"])
                 request["stem_bank"] = bank
             result = analyze_file(**request, progress=progress, cancel_requested=self.analysis_cancel_event.is_set)
             if self.analysis_cancel_event.is_set():
                 raise AnalysisError(tr("error.cancelled", request.get("language", "ko")))
-            self.events.put(("done", result, bank, selected, request["end_seconds"] if selected else 0))
-            bank = None  # the UI event owns the completed bank
+            if media is not None:
+                self.temporary_recordings.add(media)
+            self.events.put(("done", result, bank, selected, request["end_seconds"] if selected else 0, media, link))
+            bank = media = None  # ownership passes to the UI session
+        except youtube_input.LinkError as exc:
+            self.events.put(("error", AnalysisError(str(exc)), ""))
         except Exception as exc:
             self.events.put(("error", exc, traceback.format_exc()))
         finally:
             if bank is not None:
                 bank.close()
+            if media is not None:
+                try:
+                    media.unlink(missing_ok=True)
+                except OSError:
+                    self.temporary_recordings.add(media)
 
     def _drain_events(self) -> None:
         """백그라운드 분석·녹음·스펙트럼 제어 이벤트를 Tk 메인 스레드에서 처리한다."""
@@ -3805,11 +3871,21 @@ class ToneMatchApp:
                     # returning. Retire it before availability checks run.
                     self.worker = None
                     bank = event[2] if len(event) > 2 else None
-                    if bank is not None:
-                        if self.analysis_cancel_event.is_set():
+                    media = event[5] if len(event) > 5 else None
+                    if self.analysis_cancel_event.is_set():
+                        if bank is not None:
                             bank.close()
-                            self._show_error(AnalysisError(tr("error.cancelled", self.language)), "")
-                            continue
+                        if media is not None:
+                            try:
+                                media.unlink(missing_ok=True)
+                            except OSError:
+                                pass  # shutdown retries the registered temporary file
+                        self._show_error(AnalysisError(tr("error.cancelled", self.language)), "")
+                        continue
+                    if media is not None:
+                        self._analysis_source_path = str(media)
+                        self._completed_link = event[6], media
+                    if bank is not None:
                         try:
                             self._accept_tone_stems(bank, event[3], event[4])
                         except Exception as exc:
@@ -4112,6 +4188,8 @@ class ToneMatchApp:
             self.device_description_label.pack(anchor='w', pady=(4, 0))
         enabled = (chord_only or is_supported_device(self.device_id)) and not busy
         self.analyze_button.configure(state="normal" if enabled else "disabled")
+        if hasattr(self, "link_button"):
+            self.link_button.configure(state="disabled" if busy or self.input_method_code == "record" else "normal")
         self.language_combo.configure(state="disabled" if busy else "readonly")
         self._set_compute_controls_enabled(not busy)
         for button in self.purpose_buttons + self.chord_priority_buttons:
@@ -4316,7 +4394,7 @@ class ToneMatchApp:
         destination = filedialog.asksaveasfilename(title=tr("dialog.debug_bundle_title", self.language), defaultextension=".zip", initialfile=initial, filetypes=(("ZIP", "*.zip"),))
         if not destination:
             return
-        source_names = ("app.py", "catalog.py", "chord_chart.py", "chart_reading.py", "help_ui.py", "debug_info.py", "devices.py", "engine.py", "guitar_shapes.py", "harmony_reference.py", "i18n.py", "native_dsp.py", "native/tonematch_dsp.cpp", "native/tonematch_dsp.h", "recorder.py", "reference_compare.py", "report.py", "separator.py", "spectrum.py", "stem_removal.py", "stem_diagnostics.py", "voicing.py", "song_chords.py", "window_icon.py", "feedback.py", "feedback_ui.py", "chord_methods.py", "chord_assets.py", "chord_madmom.py", "chord_chordino.py", "chord_former.py", "playback.py", "playback_ui.py", "chord_edits.py", "chord_edit_ui.py", "stem_mixer.py", "stem_mixer_ui.py", "chart_pdf.py", "music_diagnostics.py")
+        source_names = ("app.py", "youtube_input.py", "catalog.py", "chord_chart.py", "chart_reading.py", "help_ui.py", "debug_info.py", "devices.py", "engine.py", "guitar_shapes.py", "harmony_reference.py", "i18n.py", "native_dsp.py", "native/tonematch_dsp.cpp", "native/tonematch_dsp.h", "recorder.py", "reference_compare.py", "report.py", "separator.py", "spectrum.py", "stem_removal.py", "stem_diagnostics.py", "voicing.py", "song_chords.py", "window_icon.py", "feedback.py", "feedback_ui.py", "chord_methods.py", "chord_assets.py", "chord_madmom.py", "chord_chordino.py", "chord_former.py", "playback.py", "playback_ui.py", "chord_edits.py", "chord_edit_ui.py", "stem_mixer.py", "stem_mixer_ui.py", "chart_pdf.py", "music_diagnostics.py")
         diagnostics = {
             "app_version": APP_VERSION,
             "build_date": BUILD_DATE,
