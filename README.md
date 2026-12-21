@@ -1,5 +1,7 @@
 # ToneMatch TMP 0.1.21 · Beat grids, guitar shapes and shared instrument separation
 
+Paste a single YouTube video URL in the file input or use the paste button. Start chord or tone analysis. Only use content YouTube and the rights holder permit you to download and analyze. On first use, confirm a separate verified download of yt-dlp and Deno from GitHub. No browser, login or capture is used. Live streams and restricted videos are unsupported. The complete audio may be retrieved even for an excerpt. The limit is 256 MiB. Temporary audio is removed on normal exit. Use a permitted local file to relink a saved result.
+
 Choose instruments during a mixed-source tone analysis to keep all six channels for the mixer and solo the selected tracks. Removing tracks from the same file, segment and compute setting reuses that separation. With no selection, tone analysis skips the extra mixer cache.
 
 The default view has four beats per bar. Set the tempo, meter and first beat if the estimate needs correction. Weak pulses default to 120 BPM. Four-bar groups show 16 beats in 4/4. Sixteenth-note mode divides each beat into four. Empty cells sustain the previous chord, which is restated on the next bar. Set a concert key to show scale degrees.

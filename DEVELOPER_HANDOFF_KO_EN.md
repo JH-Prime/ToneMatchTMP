@@ -1,5 +1,9 @@
 # ToneMatch TMP v0.1.21 · 개발 인수인계 / Developer Handoff
 
+YouTube 링크는 최초 동의와 해시 검증을 거친 외부 도구만 사용한다. 영상 주소의 추가 정보는 버리고 재생목록·쿠키·실시간 영상은 사용하지 않는다. 임시 파일은 정상 종료 시 삭제한다. 실제 영상 성공률을 보장하지 않는다.
+
+Keep the tool release pins, consent version and notice in sync. Never bundle downloader binaries, login tokens or temporary media. Link tests use simulated transfers and a separate local metadata fixture.
+
 전체 믹스에서 추정한 고정 템포는 chord_voicing.grid_bpm에 둔다. 미확정이면 120을 적용하고, 기존 결과는 features.bpm을 사용할 수 있다. 직접 입력한 설정을 우선한다. 연주 표기는 실음에서 전체 줄 튜닝과 카포를 뺀다. 화면과 PDF용 복사본에서만 적용하며 코드 판정, 수정 데이터와 재생 시각은 유지한다. 부분 튜닝과 변속 추적은 지원하지 않는다.
 
 For tone analysis on a mixed source, the optional StemBank consumes the same six aligned channels as the guitar extractor. Transfer ownership only on success. Reuse requires matching file identity, time bounds and compute request. Keep removal independent of solo and gain. Test partial bars, fractional changes and pitch conversion including slash bass. Live layout, playback and installation still require separate permission.

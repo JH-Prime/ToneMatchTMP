@@ -197,3 +197,13 @@ used only to describe compatibility. This project is not affiliated with,
 endorsed by, sponsored by, or approved by Fender Musical Instruments
 Corporation. No Fender firmware, modeled DSP, proprietary preset, or private
 model identifier is included.
+
+Optional external YouTube input tools (downloaded separately only with consent)
+The app calls these independent command-line programs. Neither program is bundled.
+yt-dlp 2026.12.12, Windows executable (GPL-3.0-or-later)
+https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12
+https://github.com/yt-dlp/yt-dlp/tree/2026.12.12
+https://www.gnu.org/licenses/gpl-3.0.html
+Deno v2.9.9 (MIT and its third-party notices)
+https://github.com/denoland/deno/releases/tag/v2.9.9
+https://github.com/denoland/deno/blob/v2.9.9/LICENSE.md

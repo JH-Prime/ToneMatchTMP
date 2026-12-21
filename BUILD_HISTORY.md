@@ -4,7 +4,9 @@
 
 This append-only record tracks source scope, verification, and artifact hashes. Keep the newest entry first and never rewrite dates or hashes for an artifact that was already shared.
 
-## v0.1.21 · 2026-12-20
+## v0.1.21 · 2026-12-21
+
+YouTube와 권리자가 허용한 동영상 한 개의 오디오를 로컬에서 분석할 수 있게 했다. 최초 동의 후 외부 도구 두 개를 검증하며 일반 파일 분석에는 필요하지 않다. 링크 입력과 도구 동작은 합성 데이터와 로컬 메타데이터로 시험했다.
 
 톤 분석과 동시에 악기를 선택할 수 있게 하고 같은 구간의 분리 결과를 믹서·악기 제거에서 재사용한다. 작업 버튼과 도움말의 경계를 보완했다. 전체 믹스의 고정 BPM으로 마디 격자를 초기화하고 세 가지 박별 보기와 기존 전체 보기를 제공한다. 튜닝·카포를 반영한 연주 코드와 실음을 화면 및 16마디 PDF에 병기한다. 실제 UI·청감·설치·실곡 정답률은 검증하지 않았다. [검증 기록](QA_REPORT_v0.1.21.json)
 

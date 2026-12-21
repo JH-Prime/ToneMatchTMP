@@ -5,6 +5,12 @@ on the user's PC. Its analysis workflow does not upload the input audio to an an
 service. Recordings, analysis results, settings, and logs are local files. Logs can
 contain file paths and error details; review them before sharing them with maintainers.
 
+## 선택 기능으로 제공하는 YouTube 링크 분석 / Optional link analysis
+
+분석을 시작하면 입력 주소에서 영상 ID만 가져와 YouTube에 요청합니다. 처음 동의할 때와 도구가 손상된 경우 GitHub에서 yt-dlp와 Deno를 받습니다. 브라우저 쿠키나 계정 정보는 요청하지 않습니다. 음원은 이 PC에서 분석하며 정상 종료 시 임시 음원을 지웁니다. 비정상 종료 시 캐시 폴더에 파일이 남을 수 있습니다. 도구, 동의 기록 및 임시 파일 경로는 README_KO.md를 참조하세요.
+
+After consent, the optional tools contact GitHub for software and YouTube and its content servers for the selected media. These services can see the request and IP address. Analysis is on device. Temporary audio is retained for playback until normal exit and can remain after an interrupted shutdown. Remove the link-tools cache when the app is closed to reset consent and cached tools.
+
 ## 피드백과 초안 / Feedback and drafts
 
 오류를 작성하거나 미리보기를 열면 PC에서 처리됩니다. 비공개 접수처가 없을 때 내용 복사를 누르면 검토한 JSON이 시스템 클립보드에 복사됩니다. 클립보드 기록과 동기화는 Windows 설정을 따릅니다. 저장은 사용자가 지정한 파일에만 이뤄집니다. 복사와 저장은 전송하지 않습니다. 개발자와의 개인 대화에서 직접 공유하세요. JSON 파일은 평문입니다. 일반 오류에는 직접 적은 작업과 증상이 포함되므로 곡명·개인정보·경로를 빼고 작성하세요. 코드 피드백에는 선택한 한 구간의 원래 판정과 수정안, 사용자 판단, 분석 방식·버전·입력 종류·구간 길이와 관측 음급 및 엔진 후보가 들어갑니다. 음원, 이름, 전체 코드표, 파일 경로와 로그는 자동으로 첨부하지 않습니다. 각 초안에는 임의의 접수 번호와 앱 버전이 있습니다.

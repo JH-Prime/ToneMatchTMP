@@ -1,12 +1,12 @@
 {
   "app_version": "0.1.21",
-  "checked_at": "2026-12-20 22:14:02 KST",
+  "checked_at": "2026-12-21 21:08:29 KST",
   "distribution": "unsigned_development",
   "public_signing_verified": false,
   "headless": {
     "ok": true,
-    "tests": 672,
-    "seconds": 148.25,
+    "tests": 680,
+    "seconds": 116.456,
     "failures": 0,
     "errors": 0,
     "skipped": 0,
@@ -14,7 +14,7 @@
     "native_ui_tested": false,
     "audio_output_guard": true,
     "audible_output_tested": false,
-    "receipt_sha256": "391588d9c14457d44bdcb333b3f0645ab413805074b89d180cd4db52f049b6a2"
+    "receipt_sha256": "6c1b3ae82d5dd3a8a4b2a0300fb0ae1c728474f65a497d54ff5d1e94131b78d8"
   },
   "deferred_gui_tests": 92,
   "native_ui_tested": false,
@@ -67,7 +67,7 @@
     ],
     "scope": "Synthetic pulses, root and slash inversion, concert vs. shape labels in Korean and English PDFs and simulated canvas actions. No listening, song or UI measurements."
   },
-  "help_topics": 36,
+  "help_topics": 37,
   "help_languages": [
     "ko",
     "en"
@@ -83,6 +83,53 @@
       "no stems requested",
       "failure cleanup"
     ],
-    "scope": "Synthetic PCM and simulated separator. No new instrument quality claims."
+    "scope": "Synthetic PCM and simulated separator. No new instrument quality claims.",
+    "additional_offline_check": {
+      "inference_passes": 1,
+      "model": "htdemucs_6s",
+      "sample_rate": 44100,
+      "stereo_frames": 352800,
+      "channels": 6,
+      "full_mix_bpm": 120.1,
+      "offline": true,
+      "removal_reused": true,
+      "source": "synthetic"
+    }
+  },
+  "youtube_input": {
+    "sources": [
+      "standard",
+      "short",
+      "shorts",
+      "music",
+      "mobile",
+      "embed"
+    ],
+    "offline_metadata_fixture": "yt-dlp 2026.12.12 selected track.m4a with isolated mock metadata",
+    "tool_versions": [
+      "yt-dlp 2026.12.12",
+      "Deno 2.9.9"
+    ],
+    "official_asset_sha256_matched": true,
+    "video_retrieved": false,
+    "consent_and_cancel_tested": true,
+    "external_binaries_bundled": false,
+    "local_workflows": [
+      {
+        "mode": "chords",
+        "bpm": 120.1,
+        "events": 1,
+        "mixer": false,
+        "source": "simulated link delivery, local 9s synthetic AAC"
+      },
+      {
+        "mode": "tone",
+        "bpm": 120.1,
+        "events": 1,
+        "mixer": true,
+        "source": "simulated link delivery, local 9s synthetic AAC"
+      }
+    ],
+    "other_fixture": "A separate synthetic signal with a near-silent separated guitar track was rejected in tone mode."
   }
 }
