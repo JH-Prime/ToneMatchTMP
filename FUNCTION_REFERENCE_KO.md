@@ -1,4 +1,4 @@
-# ToneMatch TMP 0.1.21 함수 설명서
+# ToneMatch TMP 0.1.22 함수 설명서
 
 이 문서는 배포 소스의 모든 함수와 한국어 docstring을 자동으로 모은 색인입니다.
 앱의 `개발자 옵션`에서는 처리 순서 블록을 클릭해 같은 함수의 실제 소스와 원본 줄 번호를 볼 수 있습니다.
@@ -268,14 +268,14 @@
 
 | 줄 | 함수 | 설명 |
 |---:|---|---|
-| 21 | `method_label` | 분석 결과와 내보내기에서 같은 분석기 이름을 사용한다. |
-| 32 | `_parse` | 설명 누락 |
-| 37 | `_choose` | 근음·코드명 목표별 기준 엔진을 고르며 별도 엔진의 음을 임의로 합치지 않는다. |
-| 54 | `_legacy_choice` | 설명 누락 |
-| 68 | `_timeline` | 검출기의 반올림 오차는 마지막 경계에서만 잘라내고 잘못된 구간은 거부한다. |
-| 87 | `_event` | 설명 누락 |
-| 112 | `combine_predictions` | 서로 다른 시간축을 교집합 경계로 맞추고 공백·미확정·근거를 보존한다. |
-| 150 | `analyze_external` | 선택한 엔진만 한 번씩 실행하고 결과 출처와 판정 목표를 저장한다. |
+| 24 | `method_label` | 분석 결과와 내보내기에서 같은 분석기 이름을 사용한다. |
+| 35 | `_parse` | 설명 누락 |
+| 40 | `_choose` | 근음·코드명 목표별 기준 엔진을 고르며 별도 엔진의 음을 임의로 합치지 않는다. |
+| 57 | `_legacy_choice` | 설명 누락 |
+| 71 | `_timeline` | 검출기의 반올림 오차는 마지막 경계에서만 잘라내고 잘못된 구간은 거부한다. |
+| 90 | `_event` | 설명 누락 |
+| 115 | `combine_predictions` | 서로 다른 시간축을 교집합 경계로 맞추고 공백·미확정·근거를 보존한다. |
+| 153 | `analyze_external` | 선택한 엔진만 한 번씩 실행하고 결과 출처와 판정 목표를 저장한다. |
 
 ## `chord_assets.py`
 
@@ -402,12 +402,13 @@
 |---:|---|---|
 | 23 | `_note_pc` | 검증된 음이름의 임시표를 반영해 pitch class로 바꾼다. |
 | 28 | `parse_symbol` | 지원 코드 문법만 허용하며 6/9와 마지막 베이스 음표를 구분한다. |
-| 46 | `_validated_corrections` | 수정 지도는 기존 이벤트 범위의 정규화된 문자열 키만 받는다. |
-| 60 | `set_correction` | 새 결과 사본에만 수정·복원을 적용하여 검증 실패의 부분 변경을 막는다. |
-| 73 | `effective_voicing` | 표시용 수정 이벤트를 만들고 자동 분석의 근거·신뢰도는 원본에 남긴다. |
-| 90 | `_validate_tree` | 작은 로컬 JSON만 허용하고 비유한 숫자·과도한 깊이와 컬렉션을 거부한다. |
-| 112 | `_separation_diagnostics` | 기존 보고서의 분리 측정값을 복원하고 파일 경로를 가져오지 않는다. |
-| 135 | `load_result` | 검증된 분석 JSON만 다시 열고 파일 경로·명령·임의 재생 요청은 가져오지 않는다. |
+| 46 | `validated_lyrics` | 마디 번호별로 직접 입력한 한 줄 가사를 검증한다. |
+| 57 | `_validated_corrections` | 수정 지도는 기존 이벤트 범위의 정규화된 문자열 키만 받는다. |
+| 71 | `set_correction` | 새 결과 사본에만 수정·복원을 적용하여 검증 실패의 부분 변경을 막는다. |
+| 84 | `effective_voicing` | 표시용 수정 이벤트를 만들고 자동 분석의 근거·신뢰도는 원본에 남긴다. |
+| 101 | `_validate_tree` | 작은 로컬 JSON만 허용하고 비유한 숫자·과도한 깊이와 컬렉션을 거부한다. |
+| 123 | `_separation_diagnostics` | 기존 보고서의 분리 측정값을 복원하고 파일 경로를 가져오지 않는다. |
+| 146 | `load_result` | 검증된 분석 JSON만 다시 열고 파일 경로·명령·임의 재생 요청은 가져오지 않는다. |
 
 ## `chord_edit_ui.py`
 
@@ -435,33 +436,34 @@
 | 119 | `StemBank.capture` | Receive aligned channels from either the tone pass or a standalone mixer job. |
 | 160 | `StemBank.replay` | Stream unscaled separation results. Fader and solo choices do not affect removal. |
 | 174 | `StemBank.close` | 재생·저장이 끝난 뒤 직접 만든 임시 파일만 회수한다. |
-| 179 | `StemBank.analyze_guitar` | 준비된 스테레오 기타를 원래 레벨로 읽어 선택 구간의 FFT 코드표를 만든다. |
-| 218 | `StemBank.export` | 레벨 사본을 새 WAV에 기록하고 취소·이름 충돌 시 기존 파일을 보호한다. |
-| 248 | `MixReader.__init__` | 파일 핸들을 한 재생 작업자에 한정하고 배열은 블록만 할당한다. |
-| 259 | `MixReader.__enter__` | 읽기 범위 동안 핸들을 소유한다. |
-| 263 | `MixReader.__exit__` | 모든 파일 핸들을 닫은 뒤 임시 폴더 정리를 허용한다. |
-| 267 | `MixReader.getnframes` | 원본과 정렬된 전체 길이를 반환한다. |
-| 271 | `MixReader.getframerate` | 분리 모델과 같은 샘플레이트를 반환한다. |
-| 275 | `MixReader.getnchannels` | 출력은 스테레오이다. |
-| 279 | `MixReader.getsampwidth` | 공통 헤드룸이 적용된 PCM16을 출력한다. |
-| 283 | `MixReader.setpos` | 읽기 위치만 검증해 바꾸며 fader 상태는 유지한다. |
-| 289 | `MixReader.readframes` | 동일 시점의 분리음을 더하고 모든 채널에 같은 헤드룸을 적용한다. |
-| 320 | `MixerSession.__init__` | 파일과 출력 장치를 열지 않는 빈 세션을 만든다. |
-| 336 | `MixerSession.busy` | 완료 큐 처리 전이나 취소 후 정리 중에도 중복 작업을 막는다. |
-| 340 | `MixerSession._start` | 작업자는 Tk에 접근하지 않고 세대가 붙은 이벤트만 전달한다. |
-| 349 | `MixerSession._start.<local>.report` | 설명 누락 |
-| 352 | `MixerSession._start.<local>.run` | 설명 누락 |
-| 365 | `MixerSession.adopt` | Accept a completed tone job without opening the output device. |
-| 377 | `MixerSession.prepare` | 이전 자원을 회수하고 새 로컬 구간을 한 번만 분리한다. |
-| 388 | `MixerSession.export` | 저장 시점 레벨을 고정하고 내보내기를 백그라운드에서 실행한다. |
-| 401 | `MixerSession.analyze_guitar` | 분리된 기타를 작업자에게 빌려주고 세션의 별도 코드 결과만 갱신한다. |
-| 410 | `MixerSession.toggle` | 명시적인 재생 클릭 때만 장치를 열고 같은 분리음 파일을 사용한다. |
-| 422 | `MixerSession.stop` | 준비된 분리음을 유지하며 오디오 출력만 멈춘다. |
-| 427 | `MixerSession.cancel` | 현재 파일 작업만 취소하며 이미 준비된 분리음을 보존한다. |
-| 431 | `MixerSession.clear` | 새 세대로 바꾸고 작업자 종료 후에만 임시 파일을 정리한다. |
-| 446 | `MixerSession.poll` | 오래된 완료는 버리고 파일과 출력 작업자 종료를 확인해 회수한다. |
-| 485 | `MixerSession.suspend` | 캡처·AI 시작 전에 출력 해제와 파일 작업 종료 여부를 확인한다. |
-| 491 | `MixerSession.is_closed` | 종료 시 마지막 작업자와 임시 파일이 모두 회수되었는지 확인한다. |
+| 179 | `StemBank.guitar_pcm` | 준비된 스테레오 기타를 원래 레벨로 읽어 선택 구간의 Chordino 코드표를 만든다. |
+| 213 | `StemBank.analyze_guitar` | 분리된 기타를 Chordino로 분석하고 원본 구간 시작점을 기록한다. |
+| 224 | `StemBank.export` | 레벨 사본을 새 WAV에 기록하고 취소·이름 충돌 시 기존 파일을 보호한다. |
+| 254 | `MixReader.__init__` | 파일 핸들을 한 재생 작업자에 한정하고 배열은 블록만 할당한다. |
+| 265 | `MixReader.__enter__` | 읽기 범위 동안 핸들을 소유한다. |
+| 269 | `MixReader.__exit__` | 모든 파일 핸들을 닫은 뒤 임시 폴더 정리를 허용한다. |
+| 273 | `MixReader.getnframes` | 원본과 정렬된 전체 길이를 반환한다. |
+| 277 | `MixReader.getframerate` | 분리 모델과 같은 샘플레이트를 반환한다. |
+| 281 | `MixReader.getnchannels` | 출력은 스테레오이다. |
+| 285 | `MixReader.getsampwidth` | 공통 헤드룸이 적용된 PCM16을 출력한다. |
+| 289 | `MixReader.setpos` | 읽기 위치만 검증해 바꾸며 fader 상태는 유지한다. |
+| 295 | `MixReader.readframes` | 동일 시점의 분리음을 더하고 모든 채널에 같은 헤드룸을 적용한다. |
+| 326 | `MixerSession.__init__` | 파일과 출력 장치를 열지 않는 빈 세션을 만든다. |
+| 342 | `MixerSession.busy` | 완료 큐 처리 전이나 취소 후 정리 중에도 중복 작업을 막는다. |
+| 346 | `MixerSession._start` | 작업자는 Tk에 접근하지 않고 세대가 붙은 이벤트만 전달한다. |
+| 355 | `MixerSession._start.<local>.report` | 설명 누락 |
+| 358 | `MixerSession._start.<local>.run` | 설명 누락 |
+| 371 | `MixerSession.adopt` | Accept a completed tone job without opening the output device. |
+| 383 | `MixerSession.prepare` | 이전 자원을 회수하고 새 로컬 구간을 한 번만 분리한다. |
+| 394 | `MixerSession.export` | 저장 시점 레벨을 고정하고 내보내기를 백그라운드에서 실행한다. |
+| 407 | `MixerSession.analyze_guitar` | 분리된 기타를 작업자에게 빌려주고 세션의 별도 코드 결과만 갱신한다. |
+| 416 | `MixerSession.toggle` | 명시적인 재생 클릭 때만 장치를 열고 같은 분리음 파일을 사용한다. |
+| 428 | `MixerSession.stop` | 준비된 분리음을 유지하며 오디오 출력만 멈춘다. |
+| 433 | `MixerSession.cancel` | 현재 파일 작업만 취소하며 이미 준비된 분리음을 보존한다. |
+| 437 | `MixerSession.clear` | 새 세대로 바꾸고 작업자 종료 후에만 임시 파일을 정리한다. |
+| 452 | `MixerSession.poll` | 오래된 완료는 버리고 파일과 출력 작업자 종료를 확인해 회수한다. |
+| 491 | `MixerSession.suspend` | 캡처·AI 시작 전에 출력 해제와 파일 작업 종료 여부를 확인한다. |
+| 497 | `MixerSession.is_closed` | 종료 시 마지막 작업자와 임시 파일이 모두 회수되었는지 확인한다. |
 
 ## `stem_mixer_ui.py`
 
@@ -472,7 +474,7 @@
 | 147 | `MixerWindow.change_mix` | fader만 바꾸며 분리 모델을 호출하지 않는다. |
 | 155 | `MixerWindow.toggle` | 사용자가 누른 재생만 허용하며 다른 오디오 작업과 겹치지 않게 한다. |
 | 165 | `MixerWindow.seek_audio` | 스케일의 명시적 마우스·키보드 조작만 재생 위치를 바꾼다. |
-| 170 | `MixerWindow.analyze_guitar` | 완료된 기타 코드표를 다시 열거나 같은 분리음에서 FFT를 시작한다. |
+| 170 | `MixerWindow.analyze_guitar` | 완료된 기타 코드표를 다시 열거나 같은 분리음에서 Chordino를 시작한다. |
 | 185 | `MixerWindow.render_guitar_result` | 현재 믹서의 결과가 바뀔 때만 읽기 전용 구간 목록을 채운다. |
 | 209 | `MixerWindow.guitar_feedback` | 선택한 기타 분석 구간을 피드백 미리보기에 연결한다. |
 | 218 | `MixerWindow.show_guitar_evidence` | 기타 코드 아래에 선택 구간의 실제 관측음·후보·미확정 이유를 표시한다. |
@@ -484,16 +486,16 @@
 
 | 줄 | 함수 | 설명 |
 |---:|---|---|
-| 33 | `_font` | 설치된 OS 글꼴이 아니라 배포에 포함한 OFL 글꼴만 사용한다. |
-| 43 | `_text` | 제어 문자와 글꼴에 없는 문자는 안전한 표시로 대체한다. |
-| 50 | `_wrap` | 한글과 긴 코드 이름도 실제 글꼴 폭으로 줄바꿈해 잘리지 않게 한다. |
-| 63 | `_draw_text` | 문자열을 PDF 명령이나 마크업으로 평가하지 않는다. |
-| 69 | `_header` | 일관된 제목과 페이지 머리말을 그린다. |
-| 80 | `_footer` | 수동 격자·수정·미확정의 의미를 모든 페이지에 남긴다. |
-| 90 | `_draw_chart_page` | 16마디 본문은 기호 우선으로 그리고 밀집 변화는 상세 영역을 참조한다. |
-| 128 | `_detail_lines` | 마디 내 모든 구간과 원래 이벤트 ID·근거·후보를 빠짐없이 연결한다. |
-| 173 | `save_chart_pdf` | 완료된 PDF만 배타적으로 확정하고 실패·취소 시 임시 출력만 정리한다. |
-| 175 | `save_chart_pdf.<local>.check` | 설명 누락 |
+| 32 | `_font` | 설치된 OS 글꼴이 아니라 배포에 포함한 OFL 글꼴만 사용한다. |
+| 42 | `_text` | 제어 문자와 글꼴에 없는 문자는 안전한 표시로 대체한다. |
+| 49 | `_wrap` | 한글과 긴 코드 이름도 실제 글꼴 폭으로 줄바꿈해 잘리지 않게 한다. |
+| 62 | `_draw_text` | 문자열을 PDF 명령이나 마크업으로 평가하지 않는다. |
+| 68 | `_header` | 일관된 제목과 페이지 머리말을 그린다. |
+| 79 | `_footer` | 수동 격자·수정·미확정의 의미를 모든 페이지에 남긴다. |
+| 89 | `_draw_chart_page` | 16마디 본문은 기호 우선으로 그리고 밀집 변화는 상세 영역을 참조한다. |
+| 127 | `_overflow_lines` | Only continue measures whose chord changes did not fit the printed grid. |
+| 140 | `save_chart_pdf` | 완료된 PDF만 배타적으로 확정하고 실패·취소 시 임시 출력만 정리한다. |
+| 142 | `save_chart_pdf.<local>.check` | 설명 누락 |
 
 ## `music_diagnostics.py`
 
@@ -501,10 +503,10 @@
 |---:|---|---|
 | 20 | `run_practice_self_test` | 합성 반주를 생성하고 프레임·이조·내보내기를 장치 출력 없이 확인한다. |
 | 76 | `_check_mixer_guitar_fft` | 기타 PCM 하나만으로 FFT 코드와 원본 구간 시점을 배포 환경에서 확인한다. |
-| 96 | `run_music_self_test` | CQT·수정·파일 기반 믹싱·한글 PDF·PortAudio 로딩을 실제 실행한다. |
-| 113 | `run_music_self_test.<local>.tone` | 설명 누락 |
-| 124 | `run_music_self_test.<local>.matches_at` | 설명 누락 |
-| 291 | `check_optional_chord_engines` | 같은 합성 PCM으로 배포본의 실제 선택 경로와 모든 엔진의 결과를 검사한다. |
+| 97 | `run_music_self_test` | CQT·수정·파일 기반 믹싱·한글 PDF·PortAudio 로딩을 실제 실행한다. |
+| 114 | `run_music_self_test.<local>.tone` | 설명 누락 |
+| 125 | `run_music_self_test.<local>.matches_at` | 설명 누락 |
+| 295 | `check_optional_chord_engines` | 같은 합성 PCM으로 배포본의 실제 선택 경로와 모든 엔진의 결과를 검사한다. |
 
 ## `practice_chart.py`
 
@@ -665,10 +667,10 @@
 | 줄 | 함수 | 설명 |
 |---:|---|---|
 | 14 | `PlaybackUiTests.test_analysis_does_not_autoplay_and_bar_seek_is_relative` | 30초 원본 오프셋이 있어도 선택 마디의 구간 상대 시각으로 탐색한다. |
-| 34 | `PlaybackUiTests.test_following_playhead_changes_page_without_losing_labels` | 재생 마디가 다음 페이지로 넘어가도 모든 코드와 근거를 유지한다. |
-| 46 | `PlaybackUiTests.test_missing_source_controls_and_work_exclusion` | 원본 연결이 없으면 재생은 비활성화하고 다른 작업 중에는 시작하지 않는다. |
-| 57 | `PlaybackUiTests.test_grid_edit_clears_obsolete_loop_and_selection` | 마디 격자를 바꾸면 예전 마디 시간으로 반복하지 않는다. |
-| 69 | `PlaybackUiTests.test_connected_transport_retains_chart_height_with_expanded_settings` | 원본이 연결된 최소 창·150% 배율에서도 설정과 악보 공간을 유지한다. |
+| 33 | `PlaybackUiTests.test_following_playhead_changes_page_without_losing_labels` | 재생 마디가 다음 페이지로 넘어가도 모든 코드와 근거를 유지한다. |
+| 45 | `PlaybackUiTests.test_missing_source_controls_and_work_exclusion` | 원본 연결이 없으면 재생은 비활성화하고 다른 작업 중에는 시작하지 않는다. |
+| 56 | `PlaybackUiTests.test_grid_edit_clears_obsolete_loop_and_selection` | 마디 격자를 바꾸면 예전 마디 시간으로 반복하지 않는다. |
+| 68 | `PlaybackUiTests.test_connected_transport_retains_chart_height_with_expanded_settings` | 원본이 연결된 최소 창·150% 배율에서도 설정과 악보 공간을 유지한다. |
 
 ## `tests/test_chord_edits.py`
 
@@ -700,19 +702,19 @@
 |---:|---|---|
 | 15 | `fake_decode` | 입력 대신 3초 PCM을 만들어 분리 경계 밖을 재현한다. |
 | 23 | `fake_separate` | 서로 다른 고정값의 정렬된 6 stem을 두 조각으로 전달한다. |
-| 32 | `StemMixerTests.test_guitar_fft_uses_only_prepared_stereo_and_preserves_original_times` | 직접 분석은 분리·저장·출력을 재시작하지 않고 구간 시작점을 한 번만 더한다. |
-| 75 | `StemMixerTests.test_guitar_fft_cancel_clear_and_late_completion` | 늦은 결과를 무시하고 작업자가 임시 파일을 놓은 뒤에만 회수한다. |
+| 32 | `StemMixerTests.test_guitar_chordino_uses_only_prepared_stereo_and_preserves_original_times` | 직접 분석은 분리·저장·출력을 재시작하지 않고 구간 시작점을 한 번만 더한다. |
+| 75 | `StemMixerTests.test_guitar_chordino_cancel_clear_and_late_completion` | 늦은 결과를 무시하고 작업자가 임시 파일을 놓은 뒤에만 회수한다. |
 | 112 | `StemMixerTests.test_unavailable_or_truncated_guitar_leaves_bank_reusable` | 파일이 잘리면 명시적 실패를 남기고 같은 세션에서 재시도할 수 있다. |
-| 140 | `StemMixerTests.test_mixer_button_displays_independent_timed_chart_and_reuses_it` | 가짜 위젯으로 실제 버튼·표시 콜백을 호출하고 새 창·원본 차트 쓰기를 막는다. |
-| 189 | `StemMixerTests.test_separator_cancellation_is_normalized_and_temp_files_cleaned` | 실제 모델의 취소 예외를 UI가 오류로 오인하지 않고 임시 파일도 회수한다. |
-| 195 | `StemMixerTests.test_separator_cancellation_is_normalized_and_temp_files_cleaned.<local>.close` | 실제 정리 뒤 경로만 남겨 파일 수명을 검사한다. |
-| 210 | `StemMixerTests.test_session_prepares_once_exports_and_retires_resources` | 비동기 세션은 fader마다 재추론하지 않고 내보내기와 종료를 기다린다. |
-| 239 | `StemMixerTests.test_session_cancelled_late_preparation_cannot_replace_state` | 취소 후 도착한 모델 결과는 표시하거나 재생하지 않고 회수한다. |
-| 268 | `StemMixerTests.test_player_uses_mixer_pcm_without_an_extra_wav` | 실제 재생 작업자가 믹서 reader를 소비하고 명시적 요청 전 출력하지 않는다. |
-| 296 | `StemMixerTests.prepare` | 모델 실행만 대체하고 임시 파일·믹싱·내보내기는 실제 구현을 쓴다. |
-| 302 | `StemMixerTests.test_gain_mute_solo_and_reader_reuse` | 분리 한 번 이후 상태 변경만으로 같은 파일의 믹스를 바꾼다. |
-| 324 | `StemMixerTests.test_export_is_aligned_and_does_not_overwrite` | 개별·믹스 WAV 길이와 기존 파일·원본 보호를 확인한다. |
-| 346 | `StemMixerTests.test_invalid_levels_and_stem_alignment_are_rejected` | 범위를 벗어난 gain과 모델의 누락·길이 불일치는 즉시 거절한다. |
+| 141 | `StemMixerTests.test_mixer_button_displays_independent_timed_chart_and_reuses_it` | 가짜 위젯으로 실제 버튼·표시 콜백을 호출하고 새 창·원본 차트 쓰기를 막는다. |
+| 190 | `StemMixerTests.test_separator_cancellation_is_normalized_and_temp_files_cleaned` | 실제 모델의 취소 예외를 UI가 오류로 오인하지 않고 임시 파일도 회수한다. |
+| 196 | `StemMixerTests.test_separator_cancellation_is_normalized_and_temp_files_cleaned.<local>.close` | 실제 정리 뒤 경로만 남겨 파일 수명을 검사한다. |
+| 211 | `StemMixerTests.test_session_prepares_once_exports_and_retires_resources` | 비동기 세션은 fader마다 재추론하지 않고 내보내기와 종료를 기다린다. |
+| 240 | `StemMixerTests.test_session_cancelled_late_preparation_cannot_replace_state` | 취소 후 도착한 모델 결과는 표시하거나 재생하지 않고 회수한다. |
+| 269 | `StemMixerTests.test_player_uses_mixer_pcm_without_an_extra_wav` | 실제 재생 작업자가 믹서 reader를 소비하고 명시적 요청 전 출력하지 않는다. |
+| 297 | `StemMixerTests.prepare` | 모델 실행만 대체하고 임시 파일·믹싱·내보내기는 실제 구현을 쓴다. |
+| 303 | `StemMixerTests.test_gain_mute_solo_and_reader_reuse` | 분리 한 번 이후 상태 변경만으로 같은 파일의 믹스를 바꾼다. |
+| 325 | `StemMixerTests.test_export_is_aligned_and_does_not_overwrite` | 개별·믹스 WAV 길이와 기존 파일·원본 보호를 확인한다. |
+| 347 | `StemMixerTests.test_invalid_levels_and_stem_alignment_are_rejected` | 범위를 벗어난 gain과 모델의 누락·길이 불일치는 즉시 거절한다. |
 
 ## `tests/test_stem_mixer_ui.py`
 
@@ -731,7 +733,7 @@
 | 41 | `ChartPdfTests.test_method_identity_is_visible_on_every_page` | 설명 누락 |
 | 53 | `ChartPdfTests.test_a4_pages_manual_edits_korean_evidence_and_no_fingering` | 설명 누락 |
 | 75 | `ChartPdfTests.test_dense_events_survive_in_linked_details` | 설명 누락 |
-| 87 | `ChartPdfTests.test_existing_destination_cancel_and_partial_cleanup` | 설명 누락 |
+| 86 | `ChartPdfTests.test_existing_destination_cancel_and_partial_cleanup` | 설명 누락 |
 
 ## `tests/test_chart_pdf_ui.py`
 
@@ -763,209 +765,200 @@
 
 | 줄 | 함수 | 설명 |
 |---:|---|---|
-| 41 | `_ensure_standard_streams` | 콘솔 없는 EXE에서도 외부 라이브러리가 표준 출력에 안전하게 쓰도록 한다. |
-| 137 | `_window_work_area` | 작업 표시줄을 제외한 Windows 주 모니터 영역을 얻고 다른 환경에서는 화면으로 대체한다. |
-| 153 | `_center_window` | 작업 영역과 창 테두리 여유 안에서 초기 크기와 최소 크기를 함께 정한다. |
-| 168 | `_portable_root` | 소스 실행 또는 PyInstaller onedir 실행의 포터블 루트를 반환한다. |
-| 179 | `_runtime_data_root` | 패키지 사용자 데이터 또는 기존 포터블 데이터 경로를 준비한다. |
-| 200 | `_input_method_label` | 입력 방법의 안정적인 코드에 대응하는 언어별 화면 라벨을 만든다. |
-| 205 | `_input_method_code` | 한국어 또는 영어 입력 방법 라벨을 안정적인 코드로 되돌린다. |
-| 216 | `ToneMatchApp.__init__` | 영구 상태를 준비하고 전체 Tkinter 화면과 이벤트 루프를 구성한다. |
-| 338 | `ToneMatchApp.ui_font` | 현재 언어에 맞춰 사용자가 지정한 기본 UI 글꼴을 반환한다. |
-| 342 | `ToneMatchApp._load_settings` | 이전 실행의 언어·장치·연산 백엔드 선택을 읽되 손상된 파일은 무시한다. |
-| 367 | `ToneMatchApp._save_settings` | 다음 실행에서도 유지할 언어·장치·연산 백엔드 선택을 작은 JSON으로 저장한다. |
-| 382 | `ToneMatchApp._configure_style` | 현재 언어 글꼴과 어두운 색상표를 모든 공통 위젯 스타일에 적용한다. |
-| 444 | `ToneMatchApp._panel` | 공통 배경과 여백을 가진 카드형 패널을 만들어 즉시 배치한다. |
-| 450 | `ToneMatchApp._field_label` | Keep each caption and its help target together, including in the two-column panel. |
-| 462 | `ToneMatchApp._sync_left_scroll_region` | 입력 내용이 짧아져도 빈 영역을 스크롤하지 않도록 범위와 현재 위치를 제한한다. |
-| 474 | `ToneMatchApp._resize_left_scroll_content` | 창 너비가 바뀌어도 입력 카드 내부 프레임이 캔버스 폭을 정확히 채우게 한다. |
-| 480 | `ToneMatchApp._refresh_status_text` | 긴 상태 메시지를 고정 높이의 읽기 전용 스크롤 영역에 표시한다. |
-| 488 | `ToneMatchApp._resize_result_labels` | 긴 결과 제목과 요약을 실제 결과 패널 너비에 맞춰 줄바꿈한다. |
-| 494 | `ToneMatchApp._resize_header` | 작은 창에서는 장식 제목을 접고 언어·장비 선택을 같은 행으로 배치한다. |
-| 518 | `ToneMatchApp._enable_left_mousewheel` | 포인터가 입력 카드 위에 있을 때 휠을 해당 세로 스크롤에 연결한다. |
-| 522 | `ToneMatchApp._disable_left_mousewheel` | 포인터가 입력 카드를 벗어나면 다른 화면의 휠 동작을 방해하지 않게 연결을 푼다. |
-| 526 | `ToneMatchApp._scroll_left_panel` | Windows 마우스 휠 회전량을 입력 카드의 세로 이동 단위로 변환한다. |
-| 531 | `ToneMatchApp._build_ui` | 입력·결과·개발자·변경 기록과 하단 상태를 현재 언어로 구성한다. |
-| 885 | `ToneMatchApp._build_voicing_tab` | 16마디 악보형 보기와 기존 전체 근거 타임라인을 같은 분석 탭에 만든다. |
-| 1005 | `ToneMatchApp._build_chart_display_options` | 설명 누락 |
-| 1021 | `ToneMatchApp._build_chart_display_options.<local>.change` | 설명 누락 |
-| 1031 | `ToneMatchApp._build_chart_display_options.<local>.selector` | 설명 누락 |
-| 1052 | `ToneMatchApp._shape_shift` | 설명 누락 |
-| 1055 | `ToneMatchApp._grid_notice` | 설명 누락 |
-| 1068 | `ToneMatchApp._resize_chart` | 실제 창 너비에 맞춰 한 줄의 마디 수와 설명 줄바꿈을 갱신한다. |
-| 1076 | `ToneMatchApp._toggle_chart_settings` | 좁은 창의 코드표 높이를 확보하면서 필요할 때만 수동 마디 설정을 펼친다. |
-| 1087 | `ToneMatchApp._scroll_chart` | 악보 위의 휠만 해당 세로 스크롤로 전달해 다른 입력 패널과 충돌하지 않게 한다. |
-| 1099 | `ToneMatchApp._apply_chart_settings` | 입력한 일정 템포·마디당 박 수·첫 마디 위치를 검증한 뒤 음원 재분석 없이 재배치한다. |
-| 1135 | `ToneMatchApp._previous_chart_page` | 16마디씩 이전 묶음으로 이동하고 세로 위치를 맨 위로 돌린다. |
-| 1141 | `ToneMatchApp._next_chart_page` | 16마디씩 다음 묶음으로 이동하되 마지막 페이지를 넘지 않는다. |
-| 1147 | `ToneMatchApp._chart_pointer` | Resolve the exact clicked segment without registering callbacks on every redraw. |
-| 1172 | `ToneMatchApp._show_chart_bar_details` | 코드표 아래의 해당 근거·후보로 이동하고 동일한 작업 화면을 유지한다. |
-| 1182 | `ToneMatchApp._draw_chart_shape` | 이론상 후보의 6현·프렛·개방현·뮤트를 그리고 추정하지 않은 손가락 번호는 생략한다. |
-| 1210 | `ToneMatchApp._draw_chart_page` | 코드 길이에 맞춰 마디 열 수를 조절하고 구간별 박과 근거를 유지한다. |
-| 1322 | `ToneMatchApp._can_play_audio` | 녹음·AI·장치 진단과 원본 재생이 장치를 동시에 잡지 않게 한다. |
-| 1334 | `ToneMatchApp._open_chord_editor` | 현재 마디의 이벤트를 편집하며 자동 추정과 사용자의 입력을 분리한다. |
-| 1347 | `ToneMatchApp._apply_chord_edit` | 검증된 수정 지도만 반영하고 제한된 되돌리기 이력을 보존한다. |
-| 1357 | `ToneMatchApp._undo_chord_edit` | 원본 분석은 건드리지 않고 가장 최근 수정 지도만 복원한다. |
-| 1364 | `ToneMatchApp._open_result` | 검증을 마친 로컬 결과만 열고 이전 오디오 연결과 되돌리기 이력은 지운다. |
-| 1381 | `ToneMatchApp._link_playback_source` | 사용자가 직접 고른 원본만 재생 구간에 연결하고 자동 재생하지 않는다. |
-| 1393 | `ToneMatchApp._suspend_playback` | 장치 작업 진입 전에 재생을 멈추고 남은 출력의 종료 여부를 반환한다. |
-| 1403 | `ToneMatchApp._open_practice` | 연습 프로젝트를 독립 창에서 열고 이미 열린 창의 편집을 보존한다. |
-| 1419 | `ToneMatchApp._release_practice` | 종료한 연습 창만 현재 참조에서 해제한다. |
-| 1424 | `ToneMatchApp._can_start_practice` | 원본 출력의 해제가 끝나고 다른 장치 작업이 없을 때만 재생한다. |
-| 1429 | `ToneMatchApp._open_mixer` | 코드표와 별도 창에서 악기별 레벨과 WAV 저장을 제공한다. |
-| 1449 | `ToneMatchApp._can_start_mixer` | 믹서 자신의 재생은 유지하되 다른 장치·모델 작업과 충돌하지 않게 한다. |
-| 1455 | `ToneMatchApp._select_chart_bar` | 마디를 선택하고 원본 오프셋을 중복 더하지 않은 위치로 탐색한다. |
-| 1469 | `ToneMatchApp._step_chart_bar` | 키보드 좌우로 마디를 선택해 마우스 없이 탐색·반복할 수 있게 한다. |
-| 1483 | `ToneMatchApp._reset_chart_reader` | 설명 누락 |
-| 1492 | `ToneMatchApp._mark_cue` | 설명 누락 |
-| 1501 | `ToneMatchApp._display_cue` | 설명 누락 |
-| 1511 | `ToneMatchApp._follow_playback` | Use the excerpt clock for both the current chord and the highlighted measure. |
-| 1528 | `ToneMatchApp._scroll_to_bar` | 설명 누락 |
-| 1534 | `ToneMatchApp._highlight_chart_bars` | 코드 글자는 보존하고 테두리·태그로 선택과 재생 마디를 구분한다. |
-| 1552 | `ToneMatchApp._render_chord_chart` | 분석 이벤트는 변경하지 않고 수동 마디 설정에 따른 별도 화면 모델을 만든다. |
-| 1576 | `ToneMatchApp._build_harmony_reference_tab` | 음원 분석과 분리된 코드·스케일 이론 사전을 스크롤 가능한 상위 탭에 만든다. |
-| 1594 | `ToneMatchApp._build_harmony_reference_tab.<local>.label` | 가변 폭의 이론 설명 라벨을 만들고 창 너비에 맞춰 줄바꿈하도록 등록한다. |
-| 1656 | `ToneMatchApp._populate_harmony_types` | 현재 분류의 이론 목록을 번역해 채우되 언어 전환 시 선택 코드를 보존한다. |
-| 1669 | `ToneMatchApp._change_harmony_root` | 사전 기준음을 바꾸고 화음·음계 및 건반 표시를 함께 갱신한다. |
-| 1674 | `ToneMatchApp._change_harmony_category` | 코드·스케일·다이어토닉 분류를 전환하고 각각의 이전 선택을 복원한다. |
-| 1679 | `ToneMatchApp._change_harmony_type` | 종류 선택을 언어와 무관한 키로 저장하고 이론 정보를 갱신한다. |
-| 1684 | `ToneMatchApp._change_harmony_size` | 다이어토닉 건반 예시를 삼화음 또는 7화음으로 전환한다. |
-| 1689 | `ToneMatchApp._select_harmony_degree` | 선택한 다이어토닉 도수의 화음을 표시하되 분석 결과는 변경하지 않는다. |
-| 1696 | `ToneMatchApp._refresh_harmony_reference` | 사전 데이터만 읽어 이론 설명과 건반을 갱신하며 음원 분석을 호출하지 않는다. |
-| 1717 | `ToneMatchApp._show_harmony_degree` | 다이어토닉 행의 이론적 철자를 유지하며 선택 화음의 표시 데이터를 만든다. |
-| 1725 | `ToneMatchApp._display_harmony_tones` | 음정과 구성음을 실제 검출 결과가 아닌 이론 건반 예시로 표시한다. |
-| 1734 | `ToneMatchApp._draw_harmony_keyboard` | 선택 화음·스케일의 실제 음정 위치만 두세 옥타브 건반에 색칠한다. |
-| 1764 | `ToneMatchApp._resize_harmony_content` | 사전 내용 폭과 설명 줄바꿈을 실제 탭 폭에 맞춰 가로 넘침을 막는다. |
-| 1771 | `ToneMatchApp._sync_harmony_scroll_region` | 작은 창에서도 이론 설명과 다이어토닉 표 전체를 세로 스크롤로 제공한다. |
-| 1777 | `ToneMatchApp._bind_harmony_mousewheel` | 사전 내부 컨트롤에서만 휠을 연결해 다른 작업 탭의 스크롤을 보존한다. |
-| 1783 | `ToneMatchApp._scroll_harmony_reference` | 사전 페이지의 세로 위치만 바꾸고 콤보박스 선택은 휠로 변경하지 않는다. |
-| 1788 | `ToneMatchApp._track_options` | 설명 누락 |
-| 1798 | `ToneMatchApp._build_stem_removal_tab` | 원본과 분리된 악기 선택을 받는 독립적인 스크롤 탭을 만든다. |
-| 1952 | `ToneMatchApp._sync_stem_scroll_region` | 내용 전체와 현재 뷰포트 중 큰 높이를 악기 제거 탭 스크롤 범위로 사용한다. |
-| 1960 | `ToneMatchApp._resize_stem_scroll_content` | 창 폭이 달라져도 악기 제거 폼이 탭의 가로 공간을 채우게 한다. |
-| 1970 | `ToneMatchApp._bind_stem_mousewheel` | 캔버스 안의 자식 위젯 위에서도 폼을 스크롤할 수 있게 연결한다. |
-| 1976 | `ToneMatchApp._refresh_stem_status_text` | 긴 단계 안내가 고정 하단 영역의 높이를 늘리지 않게 표시한다. |
-| 1986 | `ToneMatchApp._scroll_stem_tab` | 악기 제거 탭 위의 Windows 마우스 휠을 해당 캔버스에만 적용한다. |
-| 1992 | `ToneMatchApp._build_debug_tab` | 처리 순서도, 클릭형 실제 소스, 런타임 로그와 디버그 번들 버튼을 만든다. |
-| 2035 | `ToneMatchApp._build_changelog_tab` | 패치 버전·변경사항·알려진 제한을 현재 언어로 읽는 탭을 만든다. |
-| 2046 | `ToneMatchApp._build_spectrum_tab` | 선택한 입력 장치의 파형·주파수·레벨을 보여주는 실시간 탭을 만든다. |
-| 2158 | `ToneMatchApp._build_reference_compare_tab` | 분석한 기준 스펙트럼과 실시간 입력의 레벨 정규화 차이 탭을 만든다. |
-| 2273 | `ToneMatchApp._spectrum_is_running` | 실시간 스펙트럼 세션이 종료 이벤트 처리 전까지 활성인지 반환한다. |
-| 2278 | `ToneMatchApp._spectrum_plot_x` | 20 Hz~20 kHz 로그 축의 주파수를 캔버스 가로 좌표로 바꾼다. |
-| 2287 | `ToneMatchApp._spectrum_plot_y` | -120~0 dBFS 레벨을 스펙트럼 캔버스 세로 좌표로 바꾼다. |
-| 2294 | `ToneMatchApp._spectrum_canvas_resized` | 스펙트럼 탭 크기가 바뀌면 축과 마지막 측정 프레임을 다시 그린다. |
-| 2304 | `ToneMatchApp._draw_waveform_grid` | 파형 캔버스에 기준 레벨과 시간 방향 보조선을 그린다. |
-| 2324 | `ToneMatchApp._draw_spectrum_grid` | 주파수 캔버스에 로그 주파수축과 dBFS 기준선을 그린다. |
-| 2358 | `ToneMatchApp._draw_waveform` | 최신 PCM 파형을 현재 캔버스 폭에 맞춰 줄여 그린다. |
-| 2381 | `ToneMatchApp._draw_spectrum` | 평활화된 FFT 레벨과 스펙트럼 중심을 로그 주파수축에 그린다. |
-| 2424 | `ToneMatchApp._reference_plot_y` | ±18 dB 비교 차이를 캔버스 세로 좌표로 제한해 변환한다. |
-| 2431 | `ToneMatchApp._reference_canvas_resized` | 비교 탭 크기가 바뀌면 차이 축과 마지막 유효 곡선을 다시 그린다. |
-| 2439 | `ToneMatchApp._draw_reference_grid` | 레퍼런스 차이 캔버스에 로그 주파수축과 ±18 dB 기준선을 그린다. |
-| 2463 | `ToneMatchApp._draw_reference_difference` | 현재−기준의 주파수별 정규화 dB 차이를 로그 축에 그린다. |
-| 2494 | `ToneMatchApp._format_frequency_range` | 대역 경계를 Hz 또는 kHz가 섞인 짧은 화면 문자열로 바꾼다. |
-| 2496 | `ToneMatchApp._format_frequency_range.<local>.compact` | 한 주파수 값을 읽기 쉬운 Hz/kHz 숫자로 축약한다. |
-| 2506 | `ToneMatchApp._reference_band_level` | 프로필 밴드의 버전 호환 레벨 키를 유한 실수로 읽는다. |
-| 2512 | `ToneMatchApp._populate_reference_rows` | 기준 프로필 또는 최신 비교를 Reference·Current·Δ 여섯 행으로 표시한다. |
-| 2548 | `ToneMatchApp._refresh_reference_profile` | 현재 분석 결과의 기준 파일·밴드·상태를 비교 탭에 반영한다. |
-| 2580 | `ToneMatchApp._apply_spectrum_frame` | 최신 스펙트럼 프레임의 수치와 두 캔버스를 Tk 메인 스레드에서 갱신한다. |
-| 2609 | `ToneMatchApp._clear_spectrum_frame_queue` | 새 세션 전에 남아 있는 이전 스펙트럼 화면 프레임을 버린다. |
-| 2617 | `ToneMatchApp._offer_latest_spectrum` | 최신 프레임과 같은 입력 시점의 숫자 진단을 원자적으로 bounded 큐 하나에 남긴다. |
-| 2634 | `ToneMatchApp._drain_spectrum_frames` | bounded 큐의 최신 측정치만 꺼내 메인 스레드에서 화면에 반영한다. |
-| 2660 | `ToneMatchApp._toggle_spectrum_monitor` | 선택한 장치의 공용 실시간 스펙트럼 또는 레퍼런스 비교를 토글한다. |
-| 2716 | `ToneMatchApp._spectrum_monitor_worker` | 단일 장치의 PCM을 스트리밍 DSP로 처리하고 최신 결과와 상태만 큐에 넣는다. |
-| 2729 | `ToneMatchApp._spectrum_monitor_worker.<local>.handle_block` | 첫 PCM에서 엔진을 만들고 임의 길이 블록을 고정 FFT 구간으로 누적한다. |
-| 2785 | `ToneMatchApp._spectrum_backend_text` | 실제 선택된 DSP와 대체 사유를 개인 경로 없는 짧은 한 줄로 만든다. |
-| 2799 | `ToneMatchApp._spectrum_diagnostics_text` | 마지막 push 시간과 엔진 내부 창·대기 프레임 수를 높이 고정 한 줄로 표시한다. |
-| 2820 | `ToneMatchApp._apply_spectrum_backend` | 현재 활성 세션의 DSP 선택 이벤트만 Tk 스레드에서 화면과 진단에 반영한다. |
-| 2834 | `ToneMatchApp._finish_spectrum_monitor` | 현재 세션의 종료·오류를 반영하고 잠근 컨트롤을 안전하게 복구한다. |
-| 2861 | `ToneMatchApp._update_spectrum_availability` | 다른 작업과 장치 상태를 보고 실시간 스펙트럼 컨트롤을 잠그거나 푼다. |
-| 2909 | `ToneMatchApp._change_language` | 선택값과 결과 수치를 보존한 채 전체 화면을 새 언어와 글꼴로 다시 만든다. |
-| 2963 | `ToneMatchApp._change_device` | 멀티이펙터 선택을 갱신하고 미구현 장치에서는 분석을 비활성화한다. |
-| 2974 | `ToneMatchApp._start_hardware_probe` | PyTorch·CUDA 확인을 UI 밖의 스레드에서 시작해 창 멈춤을 방지한다. |
-| 2993 | `ToneMatchApp._hardware_probe_worker` | Demucs와 GPU 런타임을 검사하고 메인 UI 큐로 결과를 전달한다. |
-| 3001 | `ToneMatchApp._apply_hardware_status` | 하드웨어 검사 결과를 저장하고 가능한 선택값·진단표·로그를 갱신한다. |
-| 3025 | `ToneMatchApp._change_compute_backend` | 표시된 AI 가속 선택을 안정적인 auto·cuda·cpu 코드로 저장한다. |
-| 3033 | `ToneMatchApp._set_compute_controls_enabled` | 하드웨어 검사·분석 상태에 맞춰 가속 선택과 재검사 버튼을 함께 잠그거나 푼다. |
-| 3048 | `ToneMatchApp._format_bytes` | 바이트 값을 진단표에서 읽기 쉬운 MiB 또는 GiB 문자열로 바꾼다. |
-| 3060 | `ToneMatchApp._populate_diagnostics` | 하드웨어·AI 분리 벤치마크·DSP 특징을 한 진단표에 순서대로 표시한다. |
-| 3067 | `ToneMatchApp._populate_diagnostics.<local>.add` | 번역된 항목명과 문자열 값을 진단표 끝에 추가한다. |
-| 3111 | `ToneMatchApp._change_input_method` | 로컬 파일과 PC 재생음 녹음 모드에 맞춰 관련 컨트롤 상태를 바꾼다. |
-| 3138 | `ToneMatchApp._refresh_capture_devices` | Windows 오디오 장치를 다시 열거하고 기존 선택이 가능하면 유지한다. |
-| 3165 | `ToneMatchApp._capture_device_changed` | 녹음 콤보박스의 표시 라벨을 실제 장치 식별자로 저장한다. |
-| 3171 | `ToneMatchApp._toggle_recording` | 현재 상태에 따라 PC 재생음 녹음을 시작하거나 중지 요청을 보낸다. |
-| 3216 | `ToneMatchApp._recording_worker` | 오디오 녹음을 백그라운드에서 실행하고 UI 큐에 상태를 전달한다. |
-| 3218 | `ToneMatchApp._recording_worker.<local>.progress` | 녹음 경과 시간을 메인 UI가 읽는 이벤트로 바꾼다. |
-| 3229 | `ToneMatchApp._toggle_developer_mode` | 개발자 순서도와 변경 기록 탭을 표시하거나 숨긴다. |
-| 3243 | `ToneMatchApp._draw_debug_diagram` | 실제 실행 순서대로 클릭 가능한 세로 블록과 연결 화살표를 그린다. |
-| 3274 | `ToneMatchApp._select_debug_block` | 선택한 처리 블록의 언어별 설명과 연결된 실제 함수 원문을 표시한다. |
-| 3302 | `ToneMatchApp._append_debug_log` | 시각 포함 이벤트를 화면과 EXE 옆 일별 UTF-8 로그 파일에 함께 남긴다. |
-| 3320 | `ToneMatchApp._set_debug_progress` | 진행률로 활성·완료 블록을 계산하고 순서도와 로그를 갱신한다. |
-| 3330 | `ToneMatchApp._refresh_analysis_progress` | 실제 콜백의 전체 단계 진행률과 독립적인 경과 시간을 표시한다. |
-| 3338 | `ToneMatchApp._tick_analysis_progress` | 분석·악기 제거 콜백을 기다리는 동안에도 각 경과 시간을 계속 갱신한다. |
-| 3349 | `ToneMatchApp._finish_analysis_progress` | 완료·오류·취소 시 마지막 진행률과 소요 시간을 화면에 보존한다. |
-| 3354 | `ToneMatchApp._stem_is_running` | 작업자의 종료 이벤트를 UI가 반영할 때까지 새 작업 시작을 막는다. |
-| 3359 | `ToneMatchApp._set_stem_status` | 언어 전환 뒤에도 다시 만들 수 있도록 악기 제거 상태 키와 값을 보존한다. |
-| 3365 | `ToneMatchApp._localized_stem_names` | 코어가 반환한 안정적인 stem 코드를 현재 언어의 쉼표 목록으로 바꾼다. |
-| 3371 | `ToneMatchApp._render_stem_summary` | 마지막 출력 파일과 제거·유지 항목, 처리 장치를 한영 요약으로 표시한다. |
-| 3391 | `ToneMatchApp._refresh_stem_localization` | 재구성된 탭의 상태·결과·가속 라벨을 현재 언어에 맞춰 복원한다. |
-| 3398 | `ToneMatchApp._refresh_stem_progress` | AI 콜백 진행률과 별개로 악기 제거 작업의 실제 경과 시간을 표시한다. |
-| 3408 | `ToneMatchApp._finish_stem_progress` | 완료·실패·취소 시 마지막 악기 제거 경과 시간을 고정한다. |
-| 3413 | `ToneMatchApp._change_stem_compute_backend` | 악기 제거 전용 가속 선택을 auto·cuda·cpu 코드로 보존한다. |
-| 3419 | `ToneMatchApp._default_stem_destination` | 원본 옆에서 기존 파일과 충돌하지 않는 새 WAV 기본 이름을 찾는다. |
-| 3430 | `ToneMatchApp._set_stem_source` | 유휴 상태에서 입력을 선택하면 이전 결과를 비우고 새 출력 기본값을 채운다. |
-| 3450 | `ToneMatchApp._choose_stem_source` | 악기 제거 전용 로컬 오디오·영상 입력을 파일 선택기로 받는다. |
-| 3457 | `ToneMatchApp._use_analysis_source_for_stem` | 사용자가 현재 지정한 원본만 악기 제거로 연결한다. |
-| 3472 | `ToneMatchApp._choose_stem_destination` | 개별 stem이 아닌 최종 혼합 WAV의 새 저장 경로를 선택한다. |
-| 3486 | `ToneMatchApp._parse_stem_removal_inputs` | 악기 제거 입력·출력·시간·선택을 검증하고 코어 호출 인자로 바꾼다. |
-| 3538 | `ToneMatchApp._start_stem_removal` | 검증된 악기 제거 요청을 UI 밖의 작업 스레드에서 시작한다. |
-| 3578 | `ToneMatchApp._cancel_stem_removal` | 현재 AI 조각 경계에서 악기 제거를 멈추도록 취소 신호를 보낸다. |
-| 3586 | `ToneMatchApp._stem_removal_worker` | 코어 분리를 실행하고 Tk에서 처리할 진행·결과 이벤트만 큐에 넣는다. |
-| 3588 | `ToneMatchApp._stem_removal_worker.<local>.progress` | 코어 진행 콜백을 Tk 메인 스레드용 불변 이벤트로 복사한다. |
-| 3602 | `ToneMatchApp._show_stem_result` | 완료된 출력과 처리 요약을 표시하고 모든 공통 컨트롤을 복구한다. |
-| 3619 | `ToneMatchApp._show_stem_error` | 악기 제거 실패·취소를 구분해 표시하고 작업 전 컨트롤 상태로 돌아간다. |
-| 3631 | `ToneMatchApp._update_stem_availability` | 다른 모든 장시간 작업과 악기 제거 컨트롤을 상호 배타적으로 잠근다. |
-| 3651 | `ToneMatchApp._choose_audio` | 파일 선택 창에서 오디오 또는 영상 경로를 받아 입력 상태를 갱신한다. |
-| 3659 | `ToneMatchApp._paste_link` | Read the clipboard only on a deliberate click. Do not make a network request. |
-| 3671 | `ToneMatchApp._link_tools_root` | 설명 누락 |
-| 3674 | `ToneMatchApp._parse_inputs` | 화면 문자열을 분석 요청으로 바꾸고 파일·시간·장치 조건을 검증한다. |
-| 3704 | `ToneMatchApp._start_analysis` | 검증된 요청을 별도 스레드에서 시작하고 취소·내보내기 상태를 설정한다. |
-| 3784 | `ToneMatchApp._cancel_analysis` | 다운로드 또는 Demucs 내부 처리 구간 경계에서 멈추도록 취소 신호를 보낸다. |
-| 3792 | `ToneMatchApp._selected_tone_stems` | 설명 누락 |
-| 3797 | `ToneMatchApp._accept_tone_stems` | Transfer one finished bank to the mixer, without changing any removal choices. |
-| 3807 | `ToneMatchApp._analysis_worker` | 전체 기타 분석을 실행하고 결과 또는 오류를 메인 UI 큐에 전달한다. |
-| 3809 | `ToneMatchApp._analysis_worker.<local>.progress` | 엔진 콜백을 Tk 메인 스레드용 진행 이벤트로 변환한다. |
-| 3845 | `ToneMatchApp._drain_events` | 백그라운드 분석·녹음·스펙트럼 제어 이벤트를 Tk 메인 스레드에서 처리한다. |
-| 3958 | `ToneMatchApp._recording_completed` | 완료된 임시 녹음을 현재 분석 파일로 연결하고 버튼 상태를 복구한다. |
-| 3971 | `ToneMatchApp._recording_failed` | 녹음 실패 메시지와 상세 로그를 남기고 UI를 다시 사용할 수 있게 한다. |
-| 3981 | `ToneMatchApp._show_error` | 분석 실패 상태를 복구하고 사용자 메시지와 영구 개발 로그를 남긴다. |
-| 3995 | `ToneMatchApp._show_result` | 추천 체인 세 개, 기타 stem 진단과 상태를 현재 언어 화면에 표시한다. |
-| 4051 | `ToneMatchApp._render_recipe` | 한 추천 체인의 모델·순서·파라미터·이유를 읽기 쉬운 서식으로 그린다. |
-| 4084 | `ToneMatchApp._render_voicing` | 코드·보이싱 타임라인의 근거와 대안 해석 및 연주 후보를 구분해 표시한다. |
-| 4158 | `ToneMatchApp._format_time` | 초 단위 위치를 긴 곡에서도 읽기 쉬운 분:초 문자열로 바꾼다. |
-| 4168 | `ToneMatchApp._change_chord_options` | 선택한 분석 엔진과 표시 기준을 저장하고 준비 안내를 갱신한다. |
-| 4174 | `ToneMatchApp._update_analysis_availability` | 장치 지원과 분석·녹음·스펙트럼 상태를 보고 공통 컨트롤을 갱신한다. |
-| 4223 | `ToneMatchApp._update_copy_availability` | 현재 탭에 복사할 표시 내용이 있고 작업 중이 아닐 때만 복사 버튼을 켠다. |
-| 4241 | `ToneMatchApp._update_result_header_layout` | 코드 보기에서는 톤 레시피 전용 제목·요약을 접고 내보내기와 악보 높이를 보존한다. |
-| 4259 | `ToneMatchApp._default_export_name` | 입력 파일명을 안전한 기본 내보내기 파일명으로 바꾼다. |
-| 4265 | `ToneMatchApp._export_json` | 현재 전체 분석 데이터와 분리 진단을 UTF-8 JSON으로 저장한다. |
-| 4277 | `ToneMatchApp._export_html` | 현재 결과를 외부 자원이 없는 한·영 HTML 리포트로 저장하고 선택 시 연다. |
-| 4291 | `ToneMatchApp._mark_export` | 내보내기 단계를 순서도에 표시하고 상태와 영구 로그를 갱신한다. |
-| 4300 | `ToneMatchApp._export_chart_pdf` | 유효 코드표 사본을 저장하고 명시적 미리보기 요청만 OS 문서 뷰어로 연다. |
-| 4319 | `ToneMatchApp._run_chart_pdf_export` | PDF 작업자는 Tk에 접근하지 않고 완료·취소·오류만 전달한다. |
-| 4331 | `ToneMatchApp._copy_recipe` | 현재 선택한 결과·진단·개발자 탭의 표시 내용을 클립보드에 복사한다. |
-| 4391 | `ToneMatchApp._export_debug_bundle` | 다른 PC에서 진단·개발을 이어갈 소스, 로그, 이력, 환경 정보를 ZIP으로 묶는다. |
-| 4428 | `ToneMatchApp._on_close` | 모든 작업에 중지 신호를 보내고 임시 녹음을 정리한 뒤 창을 닫는다. |
-| 4450 | `ToneMatchApp._finish_close_after_stem_cleanup` | 백그라운드 작업이 임시 음원과 장치를 해제할 때까지 기다린다. |
-| 4489 | `_write_self_test_audio` | 패키지 자체 진단에 사용할 재현 가능한 기타 유사 스테레오 WAV를 만든다. |
-| 4519 | `_self_test_native_dsp` | 실제 DLL 또는 명시적 대체 경로에서 합성 PCM 누적·위상·평활화·초기화를 검증한다. |
-| 4614 | `_self_test_voicing` | 동결 EXE의 확장화음·모호성 근거와 단음 거부를 모델 다운로드 없이 확인한다. |
-| 4620 | `_self_test_voicing.<local>.analyze_notes` | 작은 합성 신호를 실제 코드 분석기에 전달한다. |
-| 4641 | `_self_test_harmony_reference` | 동결 앱의 이론 사전이 확장음·음이름·펜타토닉·다이어토닉 자료를 실제 계산하는지 확인한다. |
-| 4659 | `_self_test_chord_chart` | 마디 페이지·변화 보존·미확정·원본 믹스 안전 표시와 확장 운지 모듈을 검사한다. |
-| 4683 | `_self_test_feedback` | 개인 피드백 초안과 번들 아이콘을 오프라인으로 점검한다. |
-| 4696 | `run_self_test` | 합성 기타로 오프라인 분석·한영 변환·개발자 소스와 런타임을 검사한다. |
-| 4766 | `run_update_https_diagnostic` | Run the portable updater's HTTPS probe without constructing a window. |
-| 4778 | `main` | 자체 진단 인수를 처리하거나 한·영 데스크톱 GUI 이벤트 루프를 시작한다. |
+| 40 | `_ensure_standard_streams` | 콘솔 없는 EXE에서도 외부 라이브러리가 표준 출력에 안전하게 쓰도록 한다. |
+| 132 | `_window_work_area` | 작업 표시줄을 제외한 Windows 주 모니터 영역을 얻고 다른 환경에서는 화면으로 대체한다. |
+| 148 | `_center_window` | 작업 영역과 창 테두리 여유 안에서 초기 크기와 최소 크기를 함께 정한다. |
+| 163 | `_portable_root` | 소스 실행 또는 PyInstaller onedir 실행의 포터블 루트를 반환한다. |
+| 174 | `_runtime_data_root` | 패키지 사용자 데이터 또는 기존 포터블 데이터 경로를 준비한다. |
+| 195 | `_input_method_label` | 입력 방법의 안정적인 코드에 대응하는 언어별 화면 라벨을 만든다. |
+| 200 | `_input_method_code` | 한국어 또는 영어 입력 방법 라벨을 안정적인 코드로 되돌린다. |
+| 211 | `ToneMatchApp.__init__` | 영구 상태를 준비하고 전체 Tkinter 화면과 이벤트 루프를 구성한다. |
+| 321 | `ToneMatchApp.ui_font` | 현재 언어에 맞춰 사용자가 지정한 기본 UI 글꼴을 반환한다. |
+| 325 | `ToneMatchApp._load_settings` | 이전 실행의 언어·장치·연산 백엔드 선택을 읽되 손상된 파일은 무시한다. |
+| 348 | `ToneMatchApp._save_settings` | 다음 실행에서도 유지할 언어·장치·연산 백엔드 선택을 작은 JSON으로 저장한다. |
+| 362 | `ToneMatchApp._configure_style` | 현재 언어 글꼴과 어두운 색상표를 모든 공통 위젯 스타일에 적용한다. |
+| 422 | `ToneMatchApp._panel` | 공통 배경과 여백을 가진 카드형 패널을 만들어 즉시 배치한다. |
+| 428 | `ToneMatchApp._field_label` | Keep each caption and its help target together, including in the two-column panel. |
+| 440 | `ToneMatchApp._sync_left_scroll_region` | 입력 내용이 짧아져도 빈 영역을 스크롤하지 않도록 범위와 현재 위치를 제한한다. |
+| 452 | `ToneMatchApp._resize_left_scroll_content` | 창 너비가 바뀌어도 입력 카드 내부 프레임이 캔버스 폭을 정확히 채우게 한다. |
+| 458 | `ToneMatchApp._refresh_status_text` | 긴 상태 메시지를 고정 높이의 읽기 전용 스크롤 영역에 표시한다. |
+| 466 | `ToneMatchApp._resize_result_labels` | 긴 결과 제목과 요약을 실제 결과 패널 너비에 맞춰 줄바꿈한다. |
+| 472 | `ToneMatchApp._resize_header` | 작은 창에서는 장식 제목을 접고 언어·장비 선택을 같은 행으로 배치한다. |
+| 494 | `ToneMatchApp._enable_left_mousewheel` | 포인터가 입력 카드 위에 있을 때 휠을 해당 세로 스크롤에 연결한다. |
+| 498 | `ToneMatchApp._disable_left_mousewheel` | 포인터가 입력 카드를 벗어나면 다른 화면의 휠 동작을 방해하지 않게 연결을 푼다. |
+| 502 | `ToneMatchApp._scroll_left_panel` | Windows 마우스 휠 회전량을 입력 카드의 세로 이동 단위로 변환한다. |
+| 507 | `ToneMatchApp._build_ui` | 입력·결과·개발자·변경 기록과 하단 상태를 현재 언어로 구성한다. |
+| 844 | `ToneMatchApp._build_voicing_tab` | 한 줄에 한 마디씩 전체 코드표를 표시한다. |
+| 938 | `ToneMatchApp._build_chart_display_options` | 설명 누락 |
+| 951 | `ToneMatchApp._build_chart_display_options.<local>.change` | 설명 누락 |
+| 958 | `ToneMatchApp._build_chart_display_options.<local>.selector` | 설명 누락 |
+| 977 | `ToneMatchApp._shape_shift` | 설명 누락 |
+| 980 | `ToneMatchApp._grid_notice` | 설명 누락 |
+| 993 | `ToneMatchApp._resize_chart` | 실제 창 너비에 맞춰 박 칸 너비를 갱신한다. |
+| 1001 | `ToneMatchApp._toggle_chart_settings` | 좁은 창의 코드표 높이를 확보하면서 필요할 때만 수동 마디 설정을 펼친다. |
+| 1012 | `ToneMatchApp._scroll_chart` | 악보 위의 휠만 해당 세로 스크롤로 전달해 다른 입력 패널과 충돌하지 않게 한다. |
+| 1024 | `ToneMatchApp._apply_chart_settings` | 입력한 일정 템포·마디당 박 수·첫 마디 위치를 검증한 뒤 음원 재분석 없이 재배치한다. |
+| 1059 | `ToneMatchApp._chart_pointer` | Resolve the exact clicked segment without registering callbacks on every redraw. |
+| 1071 | `ToneMatchApp._draw_chart_page` | 화면은 인쇄 페이지 경계와 무관하게 마지막 마디까지 이어진다. |
+| 1093 | `ToneMatchApp._can_play_audio` | 녹음·AI·장치 진단과 원본 재생이 장치를 동시에 잡지 않게 한다. |
+| 1105 | `ToneMatchApp._open_chord_editor` | 현재 마디의 이벤트를 편집하며 자동 추정과 사용자의 입력을 분리한다. |
+| 1118 | `ToneMatchApp._apply_chord_edit` | 검증된 수정 지도만 반영하고 제한된 되돌리기 이력을 보존한다. |
+| 1128 | `ToneMatchApp._undo_chord_edit` | 원본 분석은 건드리지 않고 가장 최근 수정 지도만 복원한다. |
+| 1135 | `ToneMatchApp._open_result` | 검증을 마친 로컬 결과만 열고 이전 오디오 연결과 되돌리기 이력은 지운다. |
+| 1152 | `ToneMatchApp._link_playback_source` | 사용자가 직접 고른 원본만 재생 구간에 연결하고 자동 재생하지 않는다. |
+| 1164 | `ToneMatchApp._suspend_playback` | 장치 작업 진입 전에 재생을 멈추고 남은 출력의 종료 여부를 반환한다. |
+| 1174 | `ToneMatchApp._open_practice` | 연습 프로젝트를 독립 창에서 열고 이미 열린 창의 편집을 보존한다. |
+| 1190 | `ToneMatchApp._release_practice` | 종료한 연습 창만 현재 참조에서 해제한다. |
+| 1195 | `ToneMatchApp._can_start_practice` | 원본 출력의 해제가 끝나고 다른 장치 작업이 없을 때만 재생한다. |
+| 1200 | `ToneMatchApp._open_mixer` | 코드표와 별도 창에서 악기별 레벨과 WAV 저장을 제공한다. |
+| 1220 | `ToneMatchApp._can_start_mixer` | 믹서 자신의 재생은 유지하되 다른 장치·모델 작업과 충돌하지 않게 한다. |
+| 1226 | `ToneMatchApp._select_chart_bar` | 마디를 선택하고 원본 오프셋을 중복 더하지 않은 위치로 탐색한다. |
+| 1240 | `ToneMatchApp._step_chart_bar` | 키보드 좌우로 마디를 선택해 마우스 없이 탐색·반복할 수 있게 한다. |
+| 1252 | `ToneMatchApp._reset_chart_reader` | 설명 누락 |
+| 1263 | `ToneMatchApp._mark_cue` | 설명 누락 |
+| 1272 | `ToneMatchApp._display_cue` | 설명 누락 |
+| 1277 | `ToneMatchApp._follow_playback` | Use the excerpt clock for both the current chord and the highlighted measure. |
+| 1292 | `ToneMatchApp._scroll_to_bar` | 설명 누락 |
+| 1299 | `ToneMatchApp._highlight_chart_bars` | Update only the rows whose playing or selected state may have changed. |
+| 1312 | `ToneMatchApp._render_chord_chart` | 분석 이벤트는 변경하지 않고 수동 마디 설정에 따른 별도 화면 모델을 만든다. |
+| 1336 | `ToneMatchApp._build_harmony_reference_tab` | 음원 분석과 분리된 코드·스케일 이론 사전을 스크롤 가능한 상위 탭에 만든다. |
+| 1354 | `ToneMatchApp._build_harmony_reference_tab.<local>.label` | 가변 폭의 이론 설명 라벨을 만들고 창 너비에 맞춰 줄바꿈하도록 등록한다. |
+| 1416 | `ToneMatchApp._populate_harmony_types` | 현재 분류의 이론 목록을 번역해 채우되 언어 전환 시 선택 코드를 보존한다. |
+| 1429 | `ToneMatchApp._change_harmony_root` | 사전 기준음을 바꾸고 화음·음계 및 건반 표시를 함께 갱신한다. |
+| 1434 | `ToneMatchApp._change_harmony_category` | 코드·스케일·다이어토닉 분류를 전환하고 각각의 이전 선택을 복원한다. |
+| 1439 | `ToneMatchApp._change_harmony_type` | 종류 선택을 언어와 무관한 키로 저장하고 이론 정보를 갱신한다. |
+| 1444 | `ToneMatchApp._change_harmony_size` | 다이어토닉 건반 예시를 삼화음 또는 7화음으로 전환한다. |
+| 1449 | `ToneMatchApp._select_harmony_degree` | 선택한 다이어토닉 도수의 화음을 표시하되 분석 결과는 변경하지 않는다. |
+| 1456 | `ToneMatchApp._refresh_harmony_reference` | 사전 데이터만 읽어 이론 설명과 건반을 갱신하며 음원 분석을 호출하지 않는다. |
+| 1477 | `ToneMatchApp._show_harmony_degree` | 다이어토닉 행의 이론적 철자를 유지하며 선택 화음의 표시 데이터를 만든다. |
+| 1485 | `ToneMatchApp._display_harmony_tones` | 음정과 구성음을 실제 검출 결과가 아닌 이론 건반 예시로 표시한다. |
+| 1494 | `ToneMatchApp._draw_harmony_keyboard` | 선택 화음·스케일의 실제 음정 위치만 두세 옥타브 건반에 색칠한다. |
+| 1524 | `ToneMatchApp._resize_harmony_content` | 사전 내용 폭과 설명 줄바꿈을 실제 탭 폭에 맞춰 가로 넘침을 막는다. |
+| 1531 | `ToneMatchApp._sync_harmony_scroll_region` | 작은 창에서도 이론 설명과 다이어토닉 표 전체를 세로 스크롤로 제공한다. |
+| 1537 | `ToneMatchApp._bind_harmony_mousewheel` | 사전 내부 컨트롤에서만 휠을 연결해 다른 작업 탭의 스크롤을 보존한다. |
+| 1543 | `ToneMatchApp._scroll_harmony_reference` | 사전 페이지의 세로 위치만 바꾸고 콤보박스 선택은 휠로 변경하지 않는다. |
+| 1548 | `ToneMatchApp._track_options` | 설명 누락 |
+| 1558 | `ToneMatchApp._build_stem_removal_tab` | 원본과 분리된 악기 선택을 받는 독립적인 스크롤 탭을 만든다. |
+| 1721 | `ToneMatchApp._sync_stem_scroll_region` | 내용 전체와 현재 뷰포트 중 큰 높이를 악기 제거 탭 스크롤 범위로 사용한다. |
+| 1729 | `ToneMatchApp._resize_stem_scroll_content` | 창 폭이 달라져도 악기 제거 폼이 탭의 가로 공간을 채우게 한다. |
+| 1739 | `ToneMatchApp._bind_stem_mousewheel` | 캔버스 안의 자식 위젯 위에서도 폼을 스크롤할 수 있게 연결한다. |
+| 1745 | `ToneMatchApp._refresh_stem_status_text` | 긴 단계 안내가 고정 하단 영역의 높이를 늘리지 않게 표시한다. |
+| 1755 | `ToneMatchApp._scroll_stem_tab` | 악기 제거 탭 위의 Windows 마우스 휠을 해당 캔버스에만 적용한다. |
+| 1761 | `ToneMatchApp._open_feedback` | 상단과 사용자 리포트에서 같은 비공개 초안 창을 연다. |
+| 1766 | `ToneMatchApp._build_changelog_tab` | 패치 버전·변경사항·알려진 제한을 현재 언어로 읽는 탭을 만든다. |
+| 1790 | `ToneMatchApp._build_spectrum_tab` | 선택한 입력 장치의 파형·주파수·레벨을 보여주는 실시간 탭을 만든다. |
+| 1902 | `ToneMatchApp._build_reference_compare_tab` | 분석한 기준 스펙트럼과 실시간 입력의 레벨 정규화 차이 탭을 만든다. |
+| 2017 | `ToneMatchApp._spectrum_is_running` | 실시간 스펙트럼 세션이 종료 이벤트 처리 전까지 활성인지 반환한다. |
+| 2022 | `ToneMatchApp._spectrum_plot_x` | 20 Hz~20 kHz 로그 축의 주파수를 캔버스 가로 좌표로 바꾼다. |
+| 2031 | `ToneMatchApp._spectrum_plot_y` | -120~0 dBFS 레벨을 스펙트럼 캔버스 세로 좌표로 바꾼다. |
+| 2038 | `ToneMatchApp._spectrum_canvas_resized` | 스펙트럼 탭 크기가 바뀌면 축과 마지막 측정 프레임을 다시 그린다. |
+| 2048 | `ToneMatchApp._draw_waveform_grid` | 파형 캔버스에 기준 레벨과 시간 방향 보조선을 그린다. |
+| 2068 | `ToneMatchApp._draw_spectrum_grid` | 주파수 캔버스에 로그 주파수축과 dBFS 기준선을 그린다. |
+| 2102 | `ToneMatchApp._draw_waveform` | 최신 PCM 파형을 현재 캔버스 폭에 맞춰 줄여 그린다. |
+| 2125 | `ToneMatchApp._draw_spectrum` | 평활화된 FFT 레벨과 스펙트럼 중심을 로그 주파수축에 그린다. |
+| 2168 | `ToneMatchApp._reference_plot_y` | ±18 dB 비교 차이를 캔버스 세로 좌표로 제한해 변환한다. |
+| 2175 | `ToneMatchApp._reference_canvas_resized` | 비교 탭 크기가 바뀌면 차이 축과 마지막 유효 곡선을 다시 그린다. |
+| 2183 | `ToneMatchApp._draw_reference_grid` | 레퍼런스 차이 캔버스에 로그 주파수축과 ±18 dB 기준선을 그린다. |
+| 2207 | `ToneMatchApp._draw_reference_difference` | 현재−기준의 주파수별 정규화 dB 차이를 로그 축에 그린다. |
+| 2238 | `ToneMatchApp._format_frequency_range` | 대역 경계를 Hz 또는 kHz가 섞인 짧은 화면 문자열로 바꾼다. |
+| 2240 | `ToneMatchApp._format_frequency_range.<local>.compact` | 한 주파수 값을 읽기 쉬운 Hz/kHz 숫자로 축약한다. |
+| 2250 | `ToneMatchApp._reference_band_level` | 프로필 밴드의 버전 호환 레벨 키를 유한 실수로 읽는다. |
+| 2256 | `ToneMatchApp._populate_reference_rows` | 기준 프로필 또는 최신 비교를 Reference·Current·Δ 여섯 행으로 표시한다. |
+| 2292 | `ToneMatchApp._refresh_reference_profile` | 현재 분석 결과의 기준 파일·밴드·상태를 비교 탭에 반영한다. |
+| 2324 | `ToneMatchApp._apply_spectrum_frame` | 최신 스펙트럼 프레임의 수치와 두 캔버스를 Tk 메인 스레드에서 갱신한다. |
+| 2352 | `ToneMatchApp._clear_spectrum_frame_queue` | 새 세션 전에 남아 있는 이전 스펙트럼 화면 프레임을 버린다. |
+| 2360 | `ToneMatchApp._offer_latest_spectrum` | 최신 프레임과 같은 입력 시점의 숫자 진단을 원자적으로 bounded 큐 하나에 남긴다. |
+| 2377 | `ToneMatchApp._drain_spectrum_frames` | bounded 큐의 최신 측정치만 꺼내 메인 스레드에서 화면에 반영한다. |
+| 2403 | `ToneMatchApp._toggle_spectrum_monitor` | 선택한 장치의 공용 실시간 스펙트럼 또는 레퍼런스 비교를 토글한다. |
+| 2458 | `ToneMatchApp._spectrum_monitor_worker` | 단일 장치의 PCM을 스트리밍 DSP로 처리하고 최신 결과와 상태만 큐에 넣는다. |
+| 2471 | `ToneMatchApp._spectrum_monitor_worker.<local>.handle_block` | 첫 PCM에서 엔진을 만들고 임의 길이 블록을 고정 FFT 구간으로 누적한다. |
+| 2527 | `ToneMatchApp._spectrum_backend_text` | 실제 선택된 DSP와 대체 사유를 개인 경로 없는 짧은 한 줄로 만든다. |
+| 2541 | `ToneMatchApp._spectrum_diagnostics_text` | 마지막 push 시간과 엔진 내부 창·대기 프레임 수를 높이 고정 한 줄로 표시한다. |
+| 2562 | `ToneMatchApp._apply_spectrum_backend` | 현재 활성 세션의 DSP 선택 이벤트만 Tk 스레드에서 화면과 진단에 반영한다. |
+| 2575 | `ToneMatchApp._finish_spectrum_monitor` | 현재 세션의 종료·오류를 반영하고 잠근 컨트롤을 안전하게 복구한다. |
+| 2600 | `ToneMatchApp._update_spectrum_availability` | 다른 작업과 장치 상태를 보고 실시간 스펙트럼 컨트롤을 잠그거나 푼다. |
+| 2648 | `ToneMatchApp._change_language` | 선택값과 결과 수치를 보존한 채 전체 화면을 새 언어와 글꼴로 다시 만든다. |
+| 2698 | `ToneMatchApp._change_device` | 멀티이펙터 선택을 갱신하고 미구현 장치에서는 분석을 비활성화한다. |
+| 2709 | `ToneMatchApp._start_hardware_probe` | PyTorch·CUDA 확인을 UI 밖의 스레드에서 시작해 창 멈춤을 방지한다. |
+| 2728 | `ToneMatchApp._hardware_probe_worker` | Demucs와 GPU 런타임을 검사하고 메인 UI 큐로 결과를 전달한다. |
+| 2736 | `ToneMatchApp._apply_hardware_status` | 하드웨어 검사 결과를 저장하고 가능한 선택값·진단표·로그를 갱신한다. |
+| 2754 | `ToneMatchApp._change_compute_backend` | 표시된 AI 가속 선택을 안정적인 auto·cuda·cpu 코드로 저장한다. |
+| 2761 | `ToneMatchApp._set_compute_controls_enabled` | 하드웨어 검사·분석 상태에 맞춰 가속 선택과 재검사 버튼을 함께 잠그거나 푼다. |
+| 2776 | `ToneMatchApp._format_bytes` | 바이트 값을 진단표에서 읽기 쉬운 MiB 또는 GiB 문자열로 바꾼다. |
+| 2788 | `ToneMatchApp._populate_diagnostics` | 하드웨어·AI 분리 벤치마크·DSP 특징을 한 진단표에 순서대로 표시한다. |
+| 2795 | `ToneMatchApp._populate_diagnostics.<local>.add` | 번역된 항목명과 문자열 값을 진단표 끝에 추가한다. |
+| 2839 | `ToneMatchApp._change_input_method` | 로컬 파일과 PC 재생음 녹음 모드에 맞춰 관련 컨트롤 상태를 바꾼다. |
+| 2866 | `ToneMatchApp._refresh_capture_devices` | Windows 오디오 장치를 다시 열거하고 기존 선택이 가능하면 유지한다. |
+| 2893 | `ToneMatchApp._capture_device_changed` | 녹음 콤보박스의 표시 라벨을 실제 장치 식별자로 저장한다. |
+| 2899 | `ToneMatchApp._toggle_recording` | 현재 상태에 따라 PC 재생음 녹음을 시작하거나 중지 요청을 보낸다. |
+| 2943 | `ToneMatchApp._recording_worker` | 오디오 녹음을 백그라운드에서 실행하고 UI 큐에 상태를 전달한다. |
+| 2945 | `ToneMatchApp._recording_worker.<local>.progress` | 녹음 경과 시간을 메인 UI가 읽는 이벤트로 바꾼다. |
+| 2956 | `ToneMatchApp._refresh_analysis_progress` | 실제 콜백의 전체 단계 진행률과 독립적인 경과 시간을 표시한다. |
+| 2964 | `ToneMatchApp._tick_analysis_progress` | 분석·악기 제거 콜백을 기다리는 동안에도 각 경과 시간을 계속 갱신한다. |
+| 2975 | `ToneMatchApp._finish_analysis_progress` | 완료·오류·취소 시 마지막 진행률과 소요 시간을 화면에 보존한다. |
+| 2980 | `ToneMatchApp._stem_is_running` | 작업자의 종료 이벤트를 UI가 반영할 때까지 새 작업 시작을 막는다. |
+| 2985 | `ToneMatchApp._set_stem_status` | 언어 전환 뒤에도 다시 만들 수 있도록 악기 제거 상태 키와 값을 보존한다. |
+| 2991 | `ToneMatchApp._localized_stem_names` | 코어가 반환한 안정적인 stem 코드를 현재 언어의 쉼표 목록으로 바꾼다. |
+| 2997 | `ToneMatchApp._render_stem_summary` | 마지막 출력 파일과 제거·유지 항목, 처리 장치를 한영 요약으로 표시한다. |
+| 3017 | `ToneMatchApp._refresh_stem_localization` | 재구성된 탭의 상태·결과·가속 라벨을 현재 언어에 맞춰 복원한다. |
+| 3024 | `ToneMatchApp._refresh_stem_progress` | AI 콜백 진행률과 별개로 악기 제거 작업의 실제 경과 시간을 표시한다. |
+| 3034 | `ToneMatchApp._finish_stem_progress` | 완료·실패·취소 시 마지막 악기 제거 경과 시간을 고정한다. |
+| 3039 | `ToneMatchApp._change_stem_compute_backend` | 악기 제거 전용 가속 선택을 auto·cuda·cpu 코드로 보존한다. |
+| 3045 | `ToneMatchApp._default_stem_destination` | 원본 옆에서 기존 파일과 충돌하지 않는 새 WAV 기본 이름을 찾는다. |
+| 3059 | `ToneMatchApp._set_stem_source` | 유휴 상태에서 입력을 선택하면 이전 결과를 비우고 새 출력 기본값을 채운다. |
+| 3079 | `ToneMatchApp._choose_stem_source` | 악기 제거 전용 로컬 오디오·영상 입력을 파일 선택기로 받는다. |
+| 3086 | `ToneMatchApp._use_analysis_source_for_stem` | 사용자가 현재 지정한 원본만 악기 제거로 연결한다. |
+| 3104 | `ToneMatchApp._choose_stem_destination` | 개별 stem이 아닌 최종 혼합 WAV의 새 저장 경로를 선택한다. |
+| 3118 | `ToneMatchApp._parse_stem_removal_inputs` | 악기 제거 입력·출력·시간·선택을 검증하고 코어 호출 인자로 바꾼다. |
+| 3180 | `ToneMatchApp._start_stem_removal` | 검증된 악기 제거 요청을 UI 밖의 작업 스레드에서 시작한다. |
+| 3225 | `ToneMatchApp._cancel_stem_removal` | 현재 AI 조각 경계에서 악기 제거를 멈추도록 취소 신호를 보낸다. |
+| 3232 | `ToneMatchApp._stem_removal_worker` | 코어 분리를 실행하고 Tk에서 처리할 진행·결과 이벤트만 큐에 넣는다. |
+| 3234 | `ToneMatchApp._stem_removal_worker.<local>.progress` | 코어 진행 콜백을 Tk 메인 스레드용 불변 이벤트로 복사한다. |
+| 3263 | `ToneMatchApp._show_stem_result` | 완료된 출력과 처리 요약을 표시하고 모든 공통 컨트롤을 복구한다. |
+| 3276 | `ToneMatchApp._show_stem_error` | 악기 제거 실패·취소를 구분해 표시하고 작업 전 컨트롤 상태로 돌아간다. |
+| 3287 | `ToneMatchApp._update_stem_availability` | 다른 모든 장시간 작업과 악기 제거 컨트롤을 상호 배타적으로 잠근다. |
+| 3307 | `ToneMatchApp._choose_audio` | 파일 선택 창에서 오디오 또는 영상 경로를 받아 입력 상태를 갱신한다. |
+| 3315 | `ToneMatchApp._paste_link` | Read the clipboard only on a deliberate click. Do not make a network request. |
+| 3332 | `ToneMatchApp._confirm_link_tools` | 도구를 처음 준비할 때만 동의를 구하고 취소 여부를 반환한다. |
+| 3341 | `ToneMatchApp._link_tools_root` | 설명 누락 |
+| 3344 | `ToneMatchApp._parse_inputs` | 화면 문자열을 분석 요청으로 바꾸고 파일·시간·장치 조건을 검증한다. |
+| 3374 | `ToneMatchApp._start_analysis` | 검증된 요청을 별도 스레드에서 시작하고 취소·내보내기 상태를 설정한다. |
+| 3443 | `ToneMatchApp._cancel_analysis` | 다운로드 또는 Demucs 내부 처리 구간 경계에서 멈추도록 취소 신호를 보낸다. |
+| 3450 | `ToneMatchApp._selected_tone_stems` | 설명 누락 |
+| 3455 | `ToneMatchApp._accept_tone_stems` | Transfer one finished bank to the mixer, without changing any removal choices. |
+| 3465 | `ToneMatchApp._analysis_worker` | 전체 기타 분석을 실행하고 결과 또는 오류를 메인 UI 큐에 전달한다. |
+| 3467 | `ToneMatchApp._analysis_worker.<local>.progress` | 엔진 콜백을 Tk 메인 스레드용 진행 이벤트로 변환한다. |
+| 3503 | `ToneMatchApp._drain_events` | 백그라운드 분석·녹음·스펙트럼 제어 이벤트를 Tk 메인 스레드에서 처리한다. |
+| 3615 | `ToneMatchApp._recording_completed` | 완료된 임시 녹음을 현재 분석 파일로 연결하고 버튼 상태를 복구한다. |
+| 3627 | `ToneMatchApp._recording_failed` | 녹음 실패 메시지와 상세 로그를 남기고 UI를 다시 사용할 수 있게 한다. |
+| 3636 | `ToneMatchApp._show_error` | 분석 실패 상태를 복구하고 사용자 메시지와 영구 개발 로그를 남긴다. |
+| 3649 | `ToneMatchApp._show_result` | 추천 체인 세 개, 기타 stem 진단과 상태를 현재 언어 화면에 표시한다. |
+| 3696 | `ToneMatchApp._render_recipe` | 한 추천 체인의 모델·순서·파라미터·이유를 읽기 쉬운 서식으로 그린다. |
+| 3729 | `ToneMatchApp._render_voicing` | 구형 결과에도 시작 시간과 입력 정보를 보완해 코드표 한 곳에 전달한다. |
+| 3738 | `ToneMatchApp._format_time` | 초 단위 위치를 긴 곡에서도 읽기 쉬운 분:초 문자열로 바꾼다. |
+| 3748 | `ToneMatchApp._change_chord_options` | 선택한 분석 엔진과 표시 기준을 저장하고 준비 안내를 갱신한다. |
+| 3754 | `ToneMatchApp._update_analysis_availability` | 장치 지원과 분석·녹음·스펙트럼 상태를 보고 공통 컨트롤을 갱신한다. |
+| 3801 | `ToneMatchApp._update_copy_availability` | 현재 탭에 복사할 표시 내용이 있고 작업 중이 아닐 때만 복사 버튼을 켠다. |
+| 3815 | `ToneMatchApp._update_result_header_layout` | 코드 보기에서는 톤 레시피 전용 제목·요약을 접고 내보내기와 악보 높이를 보존한다. |
+| 3833 | `ToneMatchApp._default_export_name` | 입력 파일명을 안전한 기본 내보내기 파일명으로 바꾼다. |
+| 3839 | `ToneMatchApp._export_json` | 현재 전체 분석 데이터와 분리 진단을 UTF-8 JSON으로 저장한다. |
+| 3851 | `ToneMatchApp._export_html` | 현재 결과를 외부 자원이 없는 한·영 HTML 리포트로 저장하고 선택 시 연다. |
+| 3865 | `ToneMatchApp._mark_export` | 내보내기 단계를 순서도에 표시하고 상태와 영구 로그를 갱신한다. |
+| 3870 | `ToneMatchApp._export_chart_pdf` | 유효 코드표 사본을 저장하고 명시적 미리보기 요청만 OS 문서 뷰어로 연다. |
+| 3889 | `ToneMatchApp._run_chart_pdf_export` | PDF 작업자는 Tk에 접근하지 않고 완료·취소·오류만 전달한다. |
+| 3901 | `ToneMatchApp._copy_recipe` | 현재 선택한 결과·진단·개발자 탭의 표시 내용을 클립보드에 복사한다. |
+| 3941 | `ToneMatchApp._on_close` | 모든 작업에 중지 신호를 보내고 임시 녹음을 정리한 뒤 창을 닫는다. |
+| 3963 | `ToneMatchApp._finish_close_after_stem_cleanup` | 백그라운드 작업이 임시 음원과 장치를 해제할 때까지 기다린다. |
+| 4002 | `_write_self_test_audio` | 패키지 자체 진단에 사용할 재현 가능한 기타 유사 스테레오 WAV를 만든다. |
+| 4032 | `_self_test_native_dsp` | 실제 DLL 또는 명시적 대체 경로에서 합성 PCM 누적·위상·평활화·초기화를 검증한다. |
+| 4127 | `_self_test_voicing` | 동결 EXE의 확장화음·모호성 근거와 단음 거부를 모델 다운로드 없이 확인한다. |
+| 4133 | `_self_test_voicing.<local>.analyze_notes` | 작은 합성 신호를 실제 코드 분석기에 전달한다. |
+| 4154 | `_self_test_harmony_reference` | 동결 앱의 이론 사전이 확장음·음이름·펜타토닉·다이어토닉 자료를 실제 계산하는지 확인한다. |
+| 4172 | `_self_test_chord_chart` | 마디 페이지·변화 보존·미확정·원본 믹스 안전 표시와 확장 운지 모듈을 검사한다. |
+| 4196 | `_self_test_feedback` | 개인 피드백 초안과 번들 아이콘을 오프라인으로 점검한다. |
+| 4209 | `run_self_test` | 합성 기타로 오프라인 분석·한영 변환·개발자 소스와 런타임을 검사한다. |
+| 4290 | `run_update_https_diagnostic` | Run the portable updater's HTTPS probe without constructing a window. |
+| 4302 | `main` | 자체 진단 인수를 처리하거나 한·영 데스크톱 GUI 이벤트 루프를 시작한다. |
 
 ## `catalog.py`
 
@@ -977,15 +970,15 @@
 
 | 줄 | 함수 | 설명 |
 |---:|---|---|
-| 285 | `block_by_id` | 블록 식별자에 해당하는 설명 사전을 반환한다. |
-| 293 | `localized_block` | 개발자 블록의 제목·설명·입출력을 선택한 표시 언어로 복사한다. |
-| 303 | `block_for_progress` | 0~100 진행률을 현재 처리 중인 블록 식별자로 바꾼다. |
-| 313 | `_source_roots` | EXE 번들 및 소스 실행 환경에서 코드 원본 후보 폴더를 만든다. |
-| 320 | `source_file_path` | 개발자 뷰어에 표시할 배포 소스 파일의 실제 경로를 찾는다. |
-| 332 | `_find_symbol_node` | 점으로 구분된 함수 또는 클래스 메서드 이름의 AST 노드를 찾는다. |
-| 353 | `source_for_symbol` | 한 함수의 한글 주석을 포함한 원문과 원본 줄 번호를 반환한다. |
-| 372 | `code_for_block` | 선택 블록에 연결된 모든 함수 소스를 구분선과 함께 합친다. |
-| 381 | `changelog_as_text` | 구조화된 변경 기록을 앱 화면용 한국어 또는 영어 텍스트로 변환한다. |
+| 280 | `block_by_id` | 블록 식별자에 해당하는 설명 사전을 반환한다. |
+| 288 | `localized_block` | 개발자 블록의 제목·설명·입출력을 선택한 표시 언어로 복사한다. |
+| 298 | `block_for_progress` | 0~100 진행률을 현재 처리 중인 블록 식별자로 바꾼다. |
+| 308 | `_source_roots` | EXE 번들 및 소스 실행 환경에서 코드 원본 후보 폴더를 만든다. |
+| 315 | `source_file_path` | 개발자 뷰어에 표시할 배포 소스 파일의 실제 경로를 찾는다. |
+| 327 | `_find_symbol_node` | 점으로 구분된 함수 또는 클래스 메서드 이름의 AST 노드를 찾는다. |
+| 348 | `source_for_symbol` | 한 함수의 한글 주석을 포함한 원문과 원본 줄 번호를 반환한다. |
+| 367 | `code_for_block` | 선택 블록에 연결된 모든 함수 소스를 구분선과 함께 합친다. |
+| 376 | `changelog_as_text` | 구조화된 변경 기록을 앱 화면용 한국어 또는 영어 텍스트로 변환한다. |
 
 ## `devices.py`
 
@@ -1031,25 +1024,26 @@
 | 859 | `estimate_grid_tempo` | One constant pulse from the original mix. Silence or weak periodicity leaves the grid manual. |
 | 888 | `estimate_grid_tempo.<local>.neighborhood` | 설명 누락 |
 | 905 | `_analyze_chords` | 이미 디코딩된 원본만 코드 분석에 쓰고 취소·실패를 명시적으로 전달한다. |
-| 930 | `_chords_only` | 기타 분리나 톤 추출 없이 원본 음원의 코드만 분석한다. |
-| 952 | `analyze_file` | 디코딩·기타 분리·DSP 분석·장치 레시피 조립의 전체 순서를 실행한다. |
-| 1156 | `save_json` | 분석 결과를 한글이 보존되는 들여쓰기 JSON 파일로 저장한다. |
-| 1161 | `relocalize_result` | 이미 계산한 수치는 유지하고 레시피·경고·적용 문구만 새 언어로 다시 만든다. |
-| 1231 | `human_feature_rows` | 원시 특징 사전을 GUI와 HTML 표에서 읽기 쉬운 언어별 행으로 변환한다. |
+| 928 | `_chords_only` | 기타 분리나 톤 추출 없이 원본 음원의 코드만 분석한다. |
+| 950 | `analyze_file` | 디코딩·기타 분리·DSP 분석·장치 레시피 조립의 전체 순서를 실행한다. |
+| 1049 | `analyze_file.<local>.download` | 설명 누락 |
+| 1155 | `save_json` | 분석 결과를 한글이 보존되는 들여쓰기 JSON 파일로 저장한다. |
+| 1160 | `relocalize_result` | 이미 계산한 수치는 유지하고 레시피·경고·적용 문구만 새 언어로 다시 만든다. |
+| 1230 | `human_feature_rows` | 원시 특징 사전을 GUI와 HTML 표에서 읽기 쉬운 언어별 행으로 변환한다. |
 
 ## `i18n.py`
 
 | 줄 | 함수 | 설명 |
 |---:|---|---|
 | 27 | `chord_method_choice` | 드롭다운 안에서 분석 방식 옆에 용도를 짧게 표시한다. |
-| 541 | `tr` | 문자열 키를 선택 언어로 번역하고 선택적인 자리표시자를 채운다. |
-| 552 | `chord_display_labels` | 현재 유효 이벤트의 근음과 코드명을 선택한 우선순위로 표시한다. |
-| 573 | `engine_evidence_line` | 구간마다 실제로 사용한 엔진별 후보와 최종 기호의 출처를 설명한다. |
-| 588 | `voicing_context_lines` | GUI와 HTML에서 코드의 분석 출처·근거·보조 분석·실패 안내를 일관되게 만든다. |
-| 623 | `choice_label` | 안정적인 선택 코드에 대응하는 현재 언어의 콤보박스 라벨을 만든다. |
-| 628 | `choice_values` | 한 선택 그룹에 속한 모든 현재 언어 라벨을 정의 순서대로 반환한다. |
-| 633 | `choice_code` | 한국어 또는 영어 라벨을 언어 독립적인 선택 코드로 되돌린다. |
-| 647 | `language_code` | 언어 콤보박스 라벨을 ``ko`` 또는 ``en`` 코드로 변환한다. |
+| 534 | `tr` | 문자열 키를 선택 언어로 번역하고 선택적인 자리표시자를 채운다. |
+| 545 | `chord_display_labels` | 현재 유효 이벤트의 근음과 코드명을 선택한 우선순위로 표시한다. |
+| 566 | `engine_evidence_line` | 구간마다 실제로 사용한 엔진별 후보와 최종 기호의 출처를 설명한다. |
+| 581 | `voicing_context_lines` | GUI와 HTML에서 코드의 분석 출처·근거·보조 분석·실패 안내를 일관되게 만든다. |
+| 616 | `choice_label` | 안정적인 선택 코드에 대응하는 현재 언어의 콤보박스 라벨을 만든다. |
+| 621 | `choice_values` | 한 선택 그룹에 속한 모든 현재 언어 라벨을 정의 순서대로 반환한다. |
+| 626 | `choice_code` | 한국어 또는 영어 라벨을 언어 독립적인 선택 코드로 되돌린다. |
+| 640 | `language_code` | 언어 콤보박스 라벨을 ``ko`` 또는 ``en`` 코드로 변환한다. |
 
 ## `native_dsp.py`
 
@@ -1285,17 +1279,18 @@
 | 97 | `Cue.caption` | 설명 누락 |
 | 108 | `ChartReader.__init__` | 설명 누락 |
 | 121 | `ChartReader.at` | 설명 누락 |
-| 134 | `draw_beat_grid` | Draw editable events in beat slots, preserving fractional onsets and spillover. |
+| 134 | `chart_text` | Copy all measures, retaining beat slots, playing pitch and concert pitch. |
+| 150 | `draw_beat_grid` | One continuous row per measure. Keep exact seek targets for changes within a beat. |
 
 ## `help_ui.py`
 
 | 줄 | 함수 | 설명 |
 |---:|---|---|
-| 120 | `configure_help_style` | Transparent circular icon with a larger keyboard and pointer target. |
-| 143 | `help_button` | 설명 누락 |
-| 147 | `help_button.<local>.activate` | 설명 누락 |
-| 155 | `show_help` | One dismissible, nonblocking explanation per owning window. Never take a modal grab. |
-| 174 | `show_help.<local>.close` | 설명 누락 |
+| 117 | `configure_help_style` | Windows의 벡터 도움말 글리프를 사용하고 키보드 초점을 색으로 구분한다. |
+| 130 | `help_button` | 설명 누락 |
+| 136 | `help_button.<local>.activate` | 설명 누락 |
+| 144 | `show_help` | One dismissible, nonblocking explanation per owning window. Never take a modal grab. |
+| 163 | `show_help.<local>.close` | 설명 누락 |
 
 ## `tests/test_chart_reading.py`
 
@@ -1308,12 +1303,12 @@
 | 47 | `ReadingTests.test_pickup_and_fractional_beat` | 설명 누락 |
 | 56 | `HelpTests.test_every_button_works_in_each_language` | 설명 누락 |
 | 78 | `ChartInteractionTests.setUp` | 설명 누락 |
-| 96 | `ChartInteractionTests.test_second_change_goes_to_its_own_evidence` | 설명 누락 |
-| 103 | `ChartInteractionTests.test_seek_and_follow_across_pages_without_repainting_each_tick` | 설명 누락 |
-| 121 | `ChartInteractionTests.test_small_and_wide_panes_keep_all_chords_without_a_tk_root` | 설명 누락 |
-| 123 | `ChartInteractionTests.test_small_and_wide_panes_keep_all_chords_without_a_tk_root.<local>.fake_font` | 설명 누락 |
-| 136 | `ChartInteractionTests.test_pdf_shows_all_four_changes_and_marks_dense_overflow` | 설명 누락 |
-| 150 | `ChartInteractionTests.test_help_closes_without_grabbing_or_invoking_owner` | 설명 누락 |
+| 98 | `ChartInteractionTests.test_second_change_seeks_and_opens_editor` | 설명 누락 |
+| 106 | `ChartInteractionTests.test_seek_and_follow_across_pages_without_repainting_each_tick` | 설명 누락 |
+| 123 | `ChartInteractionTests.test_small_and_wide_panes_keep_all_chords_without_a_tk_root` | 설명 누락 |
+| 125 | `ChartInteractionTests.test_small_and_wide_panes_keep_all_chords_without_a_tk_root.<local>.fake_font` | 설명 누락 |
+| 138 | `ChartInteractionTests.test_pdf_shows_all_four_changes_and_marks_dense_overflow` | 설명 누락 |
+| 153 | `ChartInteractionTests.test_help_closes_without_grabbing_or_invoking_owner` | 설명 누락 |
 
 ## `guitar_shapes.py`
 
@@ -1355,13 +1350,13 @@
 | 74 | `chart_text` | 실제 캔버스 텍스트를 태그별로 읽어 표시된 코드와 출처를 검사한다. |
 | 80 | `widget_offset` | 숨긴 Canvas의 미생성 네이티브 창 좌표 대신 실제 부모 배치 좌표를 누적한다. |
 | 93 | `ChordChartUiTests.test_frozen_self_test_checks_chart_and_shape_semantics` | 배포 자체 진단은 페이지·미확정·믹스 안전 표시·이론 운지를 실제 계산한다. |
-| 102 | `ChordChartUiTests.test_pages_preserve_all_changes_unknowns_and_details` | 16마디 페이지가 짧은 변화·빈 구간을 생략하지 않고 전체 근거로 연결된다. |
-| 134 | `ChordChartUiTests.test_original_mix_hides_shapes_but_preserves_slash_and_six_nine` | 믹스의 운지는 숨기되 분수코드·6/9 기호와 입력 자료는 유지한다. |
-| 152 | `ChordChartUiTests.test_manual_settings_reject_invalid_input_without_changing_chart` | 잘못된 격자는 이전 설정으로 돌리고 유효한 보정은 재분석 없이 JSON에 저장한다. |
-| 180 | `ChordChartUiTests.test_language_rebuild_preserves_chart_page_settings_and_selected_view` | 언어 변경 뒤 두 번째 페이지·보정 격자·근거 탭 선택을 모두 보존한다. |
-| 204 | `ChordChartUiTests.test_saved_settings_are_normalized_or_fall_back_safely` | 문자열 숫자 설정을 정규화하고 손상된 저장 설정은 초기값으로 복구한다. |
-| 216 | `ChordChartUiTests.test_legacy_diagram_uses_actual_fret_range_when_base_is_missing` | 구형 운지에도 실제 최소 프렛을 표기하여 높은 위치 점이 그림 밖으로 나가지 않는다. |
-| 230 | `ChordChartUiTests.test_dense_chart_fits_window_and_items_do_not_overlap_at_high_dpi` | 최소·중간 창의 120·150% 배율에서 긴 코드명·박·운지를 겹침 없이 스크롤한다. |
+| 102 | `ChordChartUiTests.test_pages_preserve_all_changes_unknowns_and_details` | 인쇄 묶음 경계를 넘어 끝까지 코드만 이어진다. |
+| 120 | `ChordChartUiTests.test_original_mix_hides_shapes_but_preserves_slash_and_six_nine` | 믹스의 운지는 숨기되 분수코드·6/9 기호와 입력 자료는 유지한다. |
+| 138 | `ChordChartUiTests.test_manual_settings_reject_invalid_input_without_changing_chart` | 잘못된 격자는 이전 설정으로 돌리고 유효한 보정은 재분석 없이 JSON에 저장한다. |
+| 166 | `ChordChartUiTests.test_language_rebuild_preserves_chart_page_settings_and_selected_view` | 언어 변경 뒤 두 번째 페이지·보정 격자·근거 탭 선택을 모두 보존한다. |
+| 186 | `ChordChartUiTests.test_saved_settings_are_normalized_or_fall_back_safely` | 문자열 숫자 설정을 정규화하고 손상된 저장 설정은 초기값으로 복구한다. |
+| 198 | `ChordChartUiTests.test_theoretical_chord_diagram_is_separate` | 기본 코드표에는 운지를 표시하지 않는다. |
+| 205 | `ChordChartUiTests.test_dense_chart_fits_window_and_items_do_not_overlap_at_high_dpi` | 최소·중간 창의 120·150% 배율에서 긴 코드명·박·운지를 겹침 없이 스크롤한다. |
 
 ## `tests/test_guitar_shapes.py`
 
@@ -1430,9 +1425,9 @@
 | 346 | `DeveloperModeTests.test_initial_window_and_minimum_fit_the_usable_work_area` | 작업 표시줄과 제목 표시줄 여유를 뺀 화면보다 초기·최소 창이 커지면 안 된다. |
 | 365 | `DeveloperModeTests.test_small_scaled_layout_does_not_grow_after_result_or_long_status` | 작은 고배율 화면에서도 긴 결과·오류가 입력 영역과 고정 진행 영역을 밀어내지 않아야 한다. |
 | 430 | `DeveloperModeTests.test_input_scroll_clamps_after_content_becomes_shorter` | 입력 카드 내용이 줄면 예전 맨 아래 위치나 빈 스크롤 여백이 남지 않아야 한다. |
-| 459 | `DeveloperModeTests.test_debug_diagram_fits_and_displays_source` | 개발자 탭의 모든 블록이 화면 안에 들어오고 코드 내용이 표시되는지 확인한다. |
-| 478 | `DeveloperModeTests.test_live_spectrum_tab_renders_latest_frame_without_hardware` | 실제 장치 없이 합성 FFT 프레임이 탭 수치와 두 캔버스에 표시돼야 한다. |
-| 508 | `DeveloperModeTests.test_reference_compare_tab_renders_six_bands_without_hardware` | 숨긴 Tk 화면에서 기준 프로필과 합성 라이브 차이 여섯 대역을 표시해야 한다. |
+| 459 | `DeveloperModeTests.test_user_reports_replace_developer_mode` | 개발자 탭의 모든 블록이 화면 안에 들어오고 코드 내용이 표시되는지 확인한다. |
+| 475 | `DeveloperModeTests.test_live_spectrum_tab_renders_latest_frame_without_hardware` | 실제 장치 없이 합성 FFT 프레임이 탭 수치와 두 캔버스에 표시돼야 한다. |
+| 505 | `DeveloperModeTests.test_reference_compare_tab_renders_six_bands_without_hardware` | 숨긴 Tk 화면에서 기준 프로필과 합성 라이브 차이 여섯 대역을 표시해야 한다. |
 
 ## `tests/test_engine.py`
 
@@ -1446,25 +1441,26 @@
 | 171 | `ChordSourcePolicyTests.test_chord_failure_is_unavailable_not_guitar_fallback` | 실패한 곡 코드 분석을 기타 코드로 대체하거나 사적인 예외 내용을 저장하지 않는다. |
 | 179 | `ChordSourcePolicyTests.test_cancellation_and_programming_errors_are_not_hidden` | 취소와 예상하지 않은 구현 오류는 코드 없음으로 삼키지 않는다. |
 | 192 | `EngineAnalysisTests.setUpClass` | 모든 테스트가 공유하는 합성 원본과 두 스펙트럼 변형을 준비한다. |
-| 199 | `EngineAnalysisTests._analyze_result` | 파일 디코딩만 대체하고 나머지 전체 분석·추천 시퀀스를 실행한다. |
-| 222 | `EngineAnalysisTests.test_near_silence_raises_analysis_error` | 거의 무음인 입력은 사용자에게 의미 있는 분석 오류를 내야 한다. |
-| 228 | `EngineAnalysisTests.test_opposite_stereo_polarity_preserves_tone_features` | 설명 누락 |
-| 238 | `EngineAnalysisTests.test_weak_reference_keeps_tone_chords_and_warns_in_both_languages` | 설명 누락 |
-| 256 | `EngineAnalysisTests.test_bright_and_body_profiles_have_expected_relative_order` | 고역 강조 신호와 중저역 강조 신호의 상대 특징 순서를 검증한다. |
-| 272 | `EngineAnalysisTests.test_pcm16_wav_round_trip_is_stereo_and_close_to_source` | 16-bit WAV 입출력 뒤 채널·길이·샘플 오차가 허용 범위인지 확인한다. |
-| 283 | `EngineAnalysisTests.test_analysis_returns_three_ordered_recipes` | 상위 레시피 세 개와 각 체인의 블록 순번·카테고리 순서를 검사한다. |
-| 319 | `EngineAnalysisTests.test_original_mix_chords_do_not_replace_tone_or_reference_pcm` | 코드만 원본 믹스를 사용해도 톤·스펙트럼·레시피 입력은 분리 기타 그대로여야 한다. |
-| 355 | `EngineAnalysisTests.test_output_routes_match_amp_and_cabinet_policy` | 세 출력 연결의 Amp·Cabinet 구성과 적용 안내가 실제 추천 블록과 일치해야 한다. |
-| 393 | `EngineAnalysisTests.test_reference_profile_is_deterministic_and_finite` | 같은 최종 PCM은 항상 같은 유한 참조 곡선과 6대역 값을 만들어야 한다. |
-| 412 | `EngineAnalysisTests.test_catalog_cabinet_positions_are_structured_and_valid` | 모든 TMP 캐비닛 조합의 마이크 위치·거리·축이 검증 가능한 형식이어야 한다. |
-| 427 | `EngineAnalysisTests.test_direct_template_remains_valid_without_amp_or_cabinet` | 앰프·캐비닛이 없는 다이렉트 템플릿도 모든 출력 경로에서 빈 참조값 없이 조립돼야 한다. |
-| 443 | `EngineAnalysisTests.test_json_and_html_exports_are_complete_and_escape_url` | JSON/HTML 저장 내용과 HTML 특수문자 이스케이프를 검증한다. |
-| 499 | `EngineAnalysisTests.test_chord_exports_preserve_source_unknown_gaps_and_original_timestamps` | 한·영 HTML과 JSON에 출처·진단·미확인 구간·원본 시각을 보존한다. |
-| 539 | `EngineAnalysisTests.test_chord_evidence_exports_are_explicit_escaped_and_not_probabilities` | 검출음·해석음·대안·근거 점수를 한영 HTML과 JSON에 확률 오해 없이 보존한다. |
-| 567 | `EngineAnalysisTests.test_six_nine_html_keeps_quality_and_only_hides_mixed_bass` | 한영 HTML에서 6/9 주 코드·대안은 보존하고 원본 믹스의 베이스만 숨긴다. |
-| 594 | `EngineAnalysisTests.test_chord_context_and_event_labels_are_html_escaped` | 코드 진단 문구와 후보 운지에 포함된 특수문자가 HTML로 실행되지 않는다. |
-| 615 | `EngineAnalysisTests.test_legacy_chord_export_infers_consistent_source_and_selected_offset` | 이전 결과도 출처와 선택 시각을 행·안내에 똑같이 적용하며 원본 딕셔너리는 바꾸지 않는다. |
-| 639 | `EngineAnalysisTests.test_unknown_only_export_has_localized_hint_and_never_invents_a_voicing` | 전체 미확정 분석은 언어별 이유 안내를 보여 주되 코드·운지·신뢰도를 꾸미지 않는다. |
+| 199 | `EngineAnalysisTests.setUp` | 모델 설치 여부와 무관하게 장비 레시피와 전체 믹스 경로를 검사한다. |
+| 204 | `EngineAnalysisTests._analyze_result` | 파일 디코딩만 대체하고 나머지 전체 분석·추천 시퀀스를 실행한다. |
+| 227 | `EngineAnalysisTests.test_near_silence_raises_analysis_error` | 거의 무음인 입력은 사용자에게 의미 있는 분석 오류를 내야 한다. |
+| 233 | `EngineAnalysisTests.test_opposite_stereo_polarity_preserves_tone_features` | 설명 누락 |
+| 243 | `EngineAnalysisTests.test_weak_reference_keeps_tone_chords_and_warns_in_both_languages` | 설명 누락 |
+| 261 | `EngineAnalysisTests.test_bright_and_body_profiles_have_expected_relative_order` | 고역 강조 신호와 중저역 강조 신호의 상대 특징 순서를 검증한다. |
+| 277 | `EngineAnalysisTests.test_pcm16_wav_round_trip_is_stereo_and_close_to_source` | 16-bit WAV 입출력 뒤 채널·길이·샘플 오차가 허용 범위인지 확인한다. |
+| 288 | `EngineAnalysisTests.test_analysis_returns_three_ordered_recipes` | 상위 레시피 세 개와 각 체인의 블록 순번·카테고리 순서를 검사한다. |
+| 324 | `EngineAnalysisTests.test_original_mix_chords_do_not_replace_tone_or_reference_pcm` | 코드만 원본 믹스를 사용해도 톤·스펙트럼·레시피 입력은 분리 기타 그대로여야 한다. |
+| 360 | `EngineAnalysisTests.test_output_routes_match_amp_and_cabinet_policy` | 세 출력 연결의 Amp·Cabinet 구성과 적용 안내가 실제 추천 블록과 일치해야 한다. |
+| 398 | `EngineAnalysisTests.test_reference_profile_is_deterministic_and_finite` | 같은 최종 PCM은 항상 같은 유한 참조 곡선과 6대역 값을 만들어야 한다. |
+| 417 | `EngineAnalysisTests.test_catalog_cabinet_positions_are_structured_and_valid` | 모든 TMP 캐비닛 조합의 마이크 위치·거리·축이 검증 가능한 형식이어야 한다. |
+| 432 | `EngineAnalysisTests.test_direct_template_remains_valid_without_amp_or_cabinet` | 앰프·캐비닛이 없는 다이렉트 템플릿도 모든 출력 경로에서 빈 참조값 없이 조립돼야 한다. |
+| 448 | `EngineAnalysisTests.test_json_and_html_exports_are_complete_and_escape_url` | JSON/HTML 저장 내용과 HTML 특수문자 이스케이프를 검증한다. |
+| 504 | `EngineAnalysisTests.test_chord_exports_preserve_source_unknown_gaps_and_original_timestamps` | 한·영 HTML과 JSON에 출처·진단·미확인 구간·원본 시각을 보존한다. |
+| 544 | `EngineAnalysisTests.test_chord_evidence_exports_are_explicit_escaped_and_not_probabilities` | 검출음·해석음·대안·근거 점수를 한영 HTML과 JSON에 확률 오해 없이 보존한다. |
+| 572 | `EngineAnalysisTests.test_six_nine_html_keeps_quality_and_only_hides_mixed_bass` | 한영 HTML에서 6/9 주 코드·대안은 보존하고 원본 믹스의 베이스만 숨긴다. |
+| 599 | `EngineAnalysisTests.test_chord_context_and_event_labels_are_html_escaped` | 코드 진단 문구와 후보 운지에 포함된 특수문자가 HTML로 실행되지 않는다. |
+| 620 | `EngineAnalysisTests.test_legacy_chord_export_infers_consistent_source_and_selected_offset` | 이전 결과도 출처와 선택 시각을 행·안내에 똑같이 적용하며 원본 딕셔너리는 바꾸지 않는다. |
+| 644 | `EngineAnalysisTests.test_unknown_only_export_has_localized_hint_and_never_invents_a_voicing` | 전체 미확정 분석은 언어별 이유 안내를 보여 주되 코드·운지·신뢰도를 꾸미지 않는다. |
 
 ## `tests/test_input_ui.py`
 
@@ -1773,29 +1769,9 @@
 
 | 줄 | 함수 | 설명 |
 |---:|---|---|
-| 23 | `RecordingText.__init__` | 문자열 조각과 위젯 호출 기록을 빈 상태로 준비한다. |
-| 29 | `RecordingText.configure` | 편집 가능 상태 변경을 기록한다. |
-| 34 | `RecordingText.delete` | 새 분석이 이전 타임라인을 제거하는지 확인하도록 내용을 비운다. |
-| 39 | `RecordingText.insert` | 문자열과 표시 태그를 원문 그대로 보존한다. |
-| 44 | `RecordingText.see` | 완료 후 화면을 처음으로 되돌리는 요청을 기록한다. |
-| 48 | `RecordingText.text` | 전체 또는 특정 태그로 표시한 문자열만 결합한다. |
-| 53 | `_known_event` | 역위와 운지 후보를 가진 명확한 테스트 이벤트를 만든다. |
-| 70 | `_render` | 앱 생성이나 장치 접근 없이 실제 렌더 함수에 기록 위젯을 주입한다. |
-| 86 | `VoicingDisplayTests.test_short_chord_interval_keeps_both_boundaries_across_a_minute` | 설명 누락 |
-| 91 | `VoicingDisplayTests.test_legacy_template_tones_are_not_relabelled_as_observed` | 근거 필드가 없는 구형 코드 구성음은 검출음으로 바꿔 부르지 않는다. |
-| 98 | `VoicingDisplayTests.test_original_mix_hides_guitar_shapes_and_slash_bass_without_mutation` | 원본 믹스에 남은 구형 역위·운지 정보도 표시하지 않고 입력 결과는 보존해야 한다. |
-| 119 | `VoicingDisplayTests.test_guitar_source_retains_inversion_and_playable_candidates` | 실제 기타 입력에서 구한 역위와 운지 후보는 보조 믹스 규칙으로 지우지 않아야 한다. |
-| 128 | `VoicingDisplayTests.test_unknown_intervals_have_no_fake_confidence_or_shapes` | 미확정 이벤트에 잘못 남은 신뢰도·코드·운지도 확정 결과로 표시하지 않아야 한다. |
-| 142 | `VoicingDisplayTests.test_legacy_source_offset_and_separation_are_normalized_without_mutation` | 출처 필드가 없는 이전 결과도 원본 구간 시작과 기타 분리 여부를 복사본에만 반영해야 한다. |
-| 157 | `VoicingDisplayTests.test_explicit_chord_metadata_takes_precedence_over_legacy_result` | 코드 전용 출처와 선택 구간 정보가 있으면 외부 결과의 기본값으로 덮어쓰지 않아야 한다. |
-| 167 | `VoicingDisplayTests.test_bilingual_diagnostics_and_truncated_timeline_notice_are_rendered` | 검출 프레임·입력 크기·타임라인 생략 안내는 두 언어에서 같은 실제 수치를 보여야 한다. |
-| 194 | `VoicingDisplayTests.test_fallback_failure_and_empty_hints_are_truthful_in_both_languages` | 보조 분석 실패·더 나은 근거 없음·무음과 일반 미확정 안내를 구분해야 한다. |
-| 213 | `VoicingDisplayTests.test_nonfinite_level_and_unrecognized_source_use_safe_display` | 유한하지 않은 음량이나 알 수 없는 출처가 있어도 잘못된 숫자와 기타 출처를 만들지 않아야 한다. |
-| 222 | `VoicingDisplayTests.test_renderer_replaces_content_then_returns_to_read_only_top` | 이전 타임라인을 비우고 새 결과 끝에서 읽기 전용·맨 위 스크롤 상태로 복귀해야 한다. |
-| 230 | `VoicingDisplayTests.test_evidence_distinguishes_observed_notes_template_and_alternative_readings` | 검출음·코드 템플릿·모호한 대안을 분리해서 두 언어에 표시하고 원본은 보존한다. |
-| 258 | `VoicingDisplayTests.test_mix_alternatives_hide_bass_and_unknown_candidates_are_not_promoted` | 믹스의 대안도 기타 베이스로 오인되지 않게 하고 미확정 후보를 확정 표시하지 않는다. |
-| 273 | `VoicingDisplayTests.test_six_nine_display_preserves_quality_in_primary_and_alternatives` | 두 언어의 6/9 주 코드·대안은 본문을 보존하며 믹스에서만 마지막 베이스를 숨긴다. |
-| 296 | `VoicingDisplayTests.test_score_is_bounded_and_nonfinite_evidence_is_not_shown_as_certainty` | 구형·비정상 점수도 범위를 벗어나거나 확률·무한대로 표시되지 않아야 한다. |
+| 20 | `_known_event` | 역위와 운지 후보를 가진 명확한 테스트 이벤트를 만든다. |
+| 43 | `DisplayTests.test_source_metadata_and_concert_chord_survive_without_evidence` | 구형 메타데이터를 정규화하고 후보와 근거를 코드표에 넣지 않는다. |
+| 63 | `DisplayTests.test_short_events_and_partial_last_measure` | 같은 박의 변화와 마지막 불완전 마디도 누락하지 않는다. |
 
 ## `tests/test_voicing.py`
 
@@ -1896,4 +1872,4 @@
 
 ---
 
-총 함수 수: **1435**
+총 함수 수: **1411**
