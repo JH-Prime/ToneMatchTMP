@@ -1,0 +1,107 @@
+{
+  "public": {
+    "ok": true,
+    "unauthenticated": true,
+    "actual_downloads_verified": true,
+    "previous_updater_live_check": {
+      "ok": true,
+      "tls_context_ok": true,
+      "certificate_verification_required": true,
+      "hostname_verification": true,
+      "app_version": "0.1.21",
+      "metadata_status": 200,
+      "release_version": "0.1.22",
+      "update_available": true,
+      "asset_status": 200,
+      "asset_prefix_bytes": 4
+    },
+    "frozen_exe_https_verified_after_publication": true,
+    "checked_at_kst": "2026-12-26T14:37:44.256876+09:00",
+    "url": "https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.22",
+    "published_at": "2026-12-26T05:35:56Z",
+    "tag_commit": "01ececc8cef25ab227b65864788bc9a5117d1b92",
+    "assets": [
+      {
+        "name": "ToneMatchTMP-v0.1.22-ARCHIVE-VERIFICATION.json",
+        "size": 2684,
+        "digest": "sha256:1ebf3cb1d778c777bc35d5c0e2534b161cbf79d8e8be815a54bc70289342849b",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.22/ToneMatchTMP-v0.1.22-ARCHIVE-VERIFICATION.json",
+        "downloaded_bytes": 2684,
+        "downloaded_sha256": "sha256:1ebf3cb1d778c777bc35d5c0e2534b161cbf79d8e8be815a54bc70289342849b"
+      },
+      {
+        "name": "ToneMatchTMP-v0.1.22-SHA256SUMS.txt",
+        "size": 595,
+        "digest": "sha256:665bb727f56d485ee4786233c15cb6bc07f7b1b7d3b5e4902a0ce17e6144bd55",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.22/ToneMatchTMP-v0.1.22-SHA256SUMS.txt",
+        "downloaded_bytes": 595,
+        "downloaded_sha256": "sha256:665bb727f56d485ee4786233c15cb6bc07f7b1b7d3b5e4902a0ce17e6144bd55"
+      },
+      {
+        "name": "ToneMatchTMP-v0.1.22-Windows-x64-Portable-Dev.zip",
+        "size": 359103787,
+        "digest": "sha256:8f401d19a13439d227c6b26856341373d5ae2df16d64ac3a42645c601b939032",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.22/ToneMatchTMP-v0.1.22-Windows-x64-Portable-Dev.zip",
+        "downloaded_bytes": 359103787,
+        "downloaded_sha256": "sha256:8f401d19a13439d227c6b26856341373d5ae2df16d64ac3a42645c601b939032"
+      }
+    ]
+  },
+  "preservation": {
+    "old_release_metadata_and_assets_preserved": true,
+    "old_tag_refs_preserved": true,
+    "previous_assets": 79,
+    "prior_releases": 30,
+    "prior_tag_refs": 59
+  },
+  "headless_tests": 682,
+  "deferred_gui_tests": 92,
+  "native_ui_tested": false,
+  "real_video_download_tested": false,
+  "real_song_accuracy_measured": false,
+  "native_install_tested": false,
+  "audible_output_tested": false,
+  "unsigned": true,
+  "temporary_installer_fixtures": {
+    "upgrades": [
+      "0.1.19",
+      "0.1.20",
+      "0.1.21"
+    ],
+    "files_checked": 4927,
+    "private_files_preserved_per_fixture": 3,
+    "offline_resources": 12,
+    "setup_uploaded": false,
+    "setup_sha256": "508292981c81eb5202c1d6177233e60943700225d76bb8359977d351a0b72f7e",
+    "setup_bytes": 308157442
+  },
+  "shape_coverage": {
+    "reference_positions": 72,
+    "first_attacks": 35,
+    "selection_and_evaluation_on_same_sample": true,
+    "metric": "Reference string and fret pairs covered. Extra played strings are ignored for coverage.",
+    "generated": {
+      "covered": 45,
+      "played": 168,
+      "all_positions_included": 16,
+      "exact_attacks": 0
+    },
+    "dictionary": {
+      "covered": 48,
+      "played": 175,
+      "all_positions_included": 14,
+      "exact_attacks": 0
+    },
+    "combined": {
+      "covered": 50,
+      "played": 184,
+      "all_positions_included": 17,
+      "exact_attacks": 0
+    }
+  },
+  "additional_notation_checks": {
+    "mock_canvas": true,
+    "pitch_and_heading_checks": 1296,
+    "known_limitation": "At offsets of -3 semitones or lower, some low notes can overlap the first TAB line."
+  }
+}
