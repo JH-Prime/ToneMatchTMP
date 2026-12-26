@@ -39,6 +39,28 @@ class ExampleTests(TestCase):
         self.assertEqual(heading.args[0], canvas.create_text.call_args_list[-1].args[0])
         self.assertLess(heading.args[1], sound.args[1])
 
+    def test_notation_reserves_separate_header_staff_and_tab(self):
+        canvas = Mock()
+        for symbol, tuning, capo in (("Db", -3, 0), ("E", -12, 0), ("Amaj7", 12, 12),
+                                     ("C/E", 0, 2), ("?", 0, 0)):
+            with self.subTest(symbol=symbol, tuning=tuning, capo=capo):
+                canvas.reset_mock()
+                data = example(symbol, tuning, capo)
+                draw_example(canvas, data, "Malgun Gothic", True)
+                if not data:
+                    self.assertEqual(canvas.configure.call_args.kwargs["height"], 293)
+                    self.assertFalse(canvas.create_oval.called)
+                    continue
+                tabs = [c.args[1] for c in canvas.create_rectangle.call_args_list]
+                self.assertEqual(len(tabs), 6)
+                edges = [c.args[3] + c.kwargs["width"]/2 for c in canvas.create_oval.call_args_list]
+                self.assertLessEqual(max(edges) + 8, min(tabs))
+                self.assertGreaterEqual(min(c.args[1] for c in canvas.create_oval.call_args_list), 56)
+                self.assertGreaterEqual(canvas.configure.call_args.kwargs["height"], max(tabs)+24)
+                for call in canvas.create_text.call_args_list:
+                    if call.kwargs["text"] == "♯":
+                        self.assertLessEqual(call.args[1]+14, min(tabs))
+
     def test_unknown_has_no_invented_fingering(self):
         self.assertIsNone(example("?"))
         self.assertIsNone(example("bad"))
@@ -55,6 +77,28 @@ class ExampleTests(TestCase):
         for value in ([], {"1":4}, {"0":"x"*301}, {"01":"a"}, {"2":"a\nb"}):
             with self.assertRaises(ValueError):
                 validated_lyrics(value)
+
+    def test_chart_edit_save_reload_and_undo_preserve_original_and_lyrics(self):
+        from test_uncertainty_display import uncertain_result
+        from chord_edits import effective_voicing
+        view = ToneMatchApp.__new__(ToneMatchApp)
+        view.result = dict(uncertain_result(), schema=ANALYSIS_SCHEMA, bar_lyrics={"1":"memo"})
+        view.chord_undo = []
+        view.selected_chart_bar = {"segments": [{"event_index": 0}]}
+        view._render_voicing = Mock()
+        view._mark_export = Mock()
+        view.language = "ko"
+        view._apply_chord_edit(0, "Dm7/F")
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)/"edited.json"
+            with patch("app.filedialog.asksaveasfilename", return_value=str(path)):
+                view._export_json()
+            saved = load_result(path, "ko")
+        self.assertEqual(saved["bar_lyrics"], {"1":"memo"})
+        self.assertEqual(saved["chord_voicing"]["events"][0]["symbol"], "?")
+        self.assertEqual(effective_voicing(saved)["events"][0]["symbol"], "Dm7/F")
+        self.assertEqual(view.selected_segment, 0)
+        self.assertFalse(view._undo_chord_edit()["chord_corrections"])
 
     def test_lyrics_roundtrip_is_separate_from_feedback(self):
         from test_uncertainty_display import uncertain_result

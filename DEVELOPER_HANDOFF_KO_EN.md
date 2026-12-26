@@ -1,10 +1,15 @@
-# ToneMatch TMP v0.1.22 · 개발 인수인계 / Developer handoff
+# ToneMatch TMP v0.1.23 · 개발 인수인계 / Developer handoff
+
+- 연주 예시의 윗음과 아랫음에 맞춰 오선 위치와 TAB 시작점을 결정한다. 코드표의 마디·구간 선택은 재생 커서와 독립적이다. 합성된 빈 구간은 원본 이벤트가 없어 수정할 수 없다.
+- Preserve the event selection across redraws and after undo. Save the original events, correction map and lyrics together. When a user selects a sustained event they edit its full time range.
+
+## v0.1.22
 
 - 코드 분석은 Chordino 기본, ChordFormer, madmom, madmom + Chordino만 허용한다. 이전 식별자는 과거 결과와 회귀 검증용이다. 톤 작업은 AFx-Rep 모델이나 신호가 없으면 원인을 안내한다. 설치 시 tone-engines를 사용하고 이전 chord-engines의 같은 모델도 SHA-256과 크기가 일치하면 재사용한다.
 - 사용자 리포트는 피드백 작성과 버전별 개선 내역을 연결한다. 개인별 서버 상태를 추정하지 않는다. 반주 WAV의 허용 링크는 기존 도구 동의와 단일 주소 검증을 거친다.
 - 화면은 마디를 연속 표시한다. JSON의 bar_lyrics는 마디 번호별 사용자 입력이며 피드백으로 전달하지 않는다. 코드를 바꾸면 연주 예시가 유효 코드와 튜닝을 다시 읽는다.
 - Keep the default chart chord-only. Print overflow carries chord changes. TAB and staff are single-chord examples. The label above each diagram is the playing chord. Show concert pitch as a secondary label when transposed.
-- A private three-page score check sampled the first simultaneous attack of 35 labeled measures. String/fret matches were 45/72 for the generated shape, 48/72 for the first chords-db position and 50/72 for the combined selector. Complete first attacks matched 16, 14 and 17 measures respectively. This is an in-sample partial-position comparison using supplied symbols. There was no matched recording, no melodic transcription and no claim of general accuracy.
+- A private three-page score check sampled the first simultaneous attack of 35 labeled measures. String/fret matches were 45/72 for the generated shape, 48/72 for the first chords-db position and 50/72 for the combined selector. All reference positions were included in 16, 14 and 17 measures respectively. Accounting for extra strings, no first attack matched exactly. This is an in-sample partial-position comparison using supplied symbols. There was no matched recording, no melodic transcription and no claim of general accuracy.
 - See THIRD_PARTY_NOTICES.txt for the chords-db MIT notice. Keep the score, private study inputs and setup caches outside distribution. Native UI and playback remain deferred.
 
 ## v0.1.21

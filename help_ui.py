@@ -52,8 +52,8 @@ HELP = {
         ('장비 선택', '톤을 적용할 장비를 고르세요. 선택한 장비에 따라 추천 가능한 모델이 달라집니다. 코드만 분석할 때는 톤 설정을 바꾸지 않아도 됩니다.'),
         ('Device', 'Pick the processor you will use. This affects the models available for tone recommendations. For chords alone you can leave tone settings unchanged.')),
     'chart': (
-        ('코드표 읽기', '한 줄이 한 마디, 한 칸이 한 박입니다. 빈 칸은 앞 코드를 이어 연주하세요. ?는 미확정, *는 직접 수정한 코드입니다. 두 번 누르면 수정할 수 있습니다. 마디 설정에서 키를 고르면 도수가 표시됩니다.'),
-        ('Reading the chart', 'Each row is a measure and each cell is a beat. Blank cells sustain the chord. ? means unresolved and * marks an edit. Double-click to edit. Select the concert key in settings for degrees.')),
+        ('코드표 읽기', '한 줄이 한 마디, 한 칸이 한 박입니다. 빈 칸은 앞 코드를 이어 연주하세요. ?는 미확정, *는 직접 수정한 코드입니다. 코드명을 누르고 코드 수정을 선택하거나 두 번 누르세요. 마디 설정에서 키를 고르면 도수가 표시됩니다.'),
+        ('Reading the chart', 'Each row is a measure and each cell is a beat. Blank cells sustain the chord. ? means unresolved and * marks an edit. Select a chord and choose Edit chord or double-click it. Select the concert key in settings for degrees.')),
     'ui.chart_bpm': (
         ('BPM 맞추기', '1분 동안의 박 수입니다. 박이 일정하게 밀리면 추정값을 조절하고 적용하세요. 범위는 20~300이며 곡 중간의 템포 변화는 따라가지 않습니다.'),
         ('BPM', 'Set beats per minute from 20 to 300 and apply. If the grid drifts, adjust the estimate. A single tempo applies to the whole excerpt.')),
@@ -67,8 +67,8 @@ HELP = {
         ('재생과 반복', '마디를 누르거나 좌우 방향키로 선택한 뒤 반복을 켜고 재생하세요. 따라가기를 켜면 재생 중인 마디까지 자동으로 스크롤합니다.\n\n저장한 결과를 열었다면 도구에서 원본 음원을 다시 연결하세요.'),
         ('Playback and loop', 'Click a bar or select it with the arrow keys, enable loop and press play. Follow scrolls to the current measure.\n\nAfter opening saved results, reconnect the original audio from Tools.')),
     'edit': (
-        ('코드 수정과 PDF 저장', '마디를 선택하고 Enter를 누르세요. 구간을 골라 Dm9, C/E, Gsus4 또는 ?를 입력하고 적용합니다.\n\n도구 메뉴에서 실행 취소와 코드표 PDF 저장을 할 수 있습니다.'),
-        ('Editing and PDF', 'Select a bar and press Enter. Choose an interval, enter Dm9, C/E, Gsus4 or ? and apply.\n\nUse Tools to undo a change or save a chord chart PDF.')),
+        ('코드 수정과 PDF 저장', '코드명을 선택하고 코드 수정 또는 F2를 누르세요. 구간을 확인하고 실음 코드를 입력해 적용하세요. 저장을 누르면 JSON으로 보관됩니다.\n\n도구 메뉴에서 실행 취소와 코드표 PDF 저장을 할 수 있습니다.'),
+        ('Editing and PDF', 'Select a chord and press F2. Check the time range, enter a concert chord, then apply. Save writes the result to JSON.\n\nUse Tools to undo a change or save a chord chart PDF.')),
     'save': (
         ('분석 결과 저장', '수정한 코드와 마디 설정을 다시 열려면 JSON으로 저장하세요. 브라우저에서 결과를 읽으려면 HTML을 선택하세요. 공유 전 파일 이름과 경로가 들어 있는지 확인하세요.'),
         ('Save results', 'Save JSON to reopen edits and timing settings. Choose HTML to read a report in a browser. Check for filenames and paths before sharing.')),

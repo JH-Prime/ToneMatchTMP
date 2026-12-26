@@ -31,7 +31,7 @@ from tkinter import filedialog, messagebox, font as tkfont
 import tkinter as tk
 from tkinter import ttk
 
-from chart_reading import ChartReader, chart_text, draw_beat_grid, playing_shift
+from chart_reading import ChartReader, chart_text, draw_beat_grid, playing_shift, shape_label
 from help_ui import configure_help_style, HELP, help_button
 from tkinter.scrolledtext import ScrolledText
 from uuid import uuid4
@@ -274,6 +274,7 @@ class ToneMatchApp:
         self.chart_settings: dict | None = None
         self.chart_settings_expanded = False
         self.chart_tuning = self.chart_capo = 0
+        self.selected_segment = 0
         self.chart_tonic = ""
         self.hardware_status: dict[str, object] = {}
         self.hardware_probe_active = False
@@ -890,6 +891,20 @@ class ToneMatchApp:
         self.chart_tools = ttk.Menubutton(pager, text=tr('edit.tools', self.language), width=5, style='Chart.TButton')
         self.chart_tools.grid(row=0, column=4, padx=(4, 0))
         help_button(pager, "chart", self.language).grid(row=0, column=5, padx=(4, 0))
+        actions = ttk.Frame(pager, style="Alt.TFrame")
+        actions.grid(row=1, column=0, columnspan=6, sticky="ew", pady=4)
+        actions.columnconfigure(3, weight=1)
+        self.chart_selection = tk.StringVar(self.root)
+        self.edit_button = ttk.Button(actions, style="Chart.TButton", width=0, text=tr("edit.short", self.language),
+                                      command=self._open_chord_editor)
+        self.undo_button = ttk.Button(actions, style="Chart.TButton", width=0, text=tr("edit.undo", self.language),
+                                      command=self._undo_chord_edit)
+        self.save_chart_button = ttk.Button(actions, style="Chart.TButton", width=0, text=tr("edit.save", self.language),
+                                            command=self._export_json)
+        for column, button in enumerate((self.edit_button, self.undo_button, self.save_chart_button)):
+            button.grid(row=0, column=column, sticky="ew", padx=(0, 4))
+        ttk.Label(actions, textvariable=self.chart_selection, width=1, anchor="e", background=COLORS["panel_alt"],
+                  foreground="#84efd3", font=(self.ui_font, 9, "bold")).grid(row=0, column=3, sticky="ew")
         self._build_chart_display_options(pager, controls)
         self.chart_tools_menu = tk.Menu(self.chart_tools, tearoff=False)
         self.chart_tools.configure(menu=self.chart_tools_menu)
@@ -920,6 +935,7 @@ class ToneMatchApp:
         self.chart_canvas.bind('<Left>', lambda event: self._step_chart_bar(-1))
         self.chart_canvas.bind('<Right>', lambda event: self._step_chart_bar(1))
         self.chart_canvas.bind('<Return>', lambda event: self._open_chord_editor())
+        self.chart_canvas.bind('<F2>', lambda event: self._open_chord_editor())
         self.chart_canvas.bind("<Button-1>", self._chart_pointer)
         self.chart_canvas.bind("<Double-Button-1>", lambda event: self._chart_pointer(event, details=True))
         self.chart_canvas.bind("<Configure>", self._resize_chart)
@@ -1064,7 +1080,9 @@ class ToneMatchApp:
         if bar is None:
             return
         position = next((float(t[5:]) for t in tags if t.startswith("seek_")), None)
-        self._select_chart_bar(bar, position)
+        prefix = f"chart_bar_{number}_segment_"
+        segment = next((int(t[len(prefix):]) for t in tags if t.startswith(prefix)), None)
+        self._select_chart_bar(bar, position, segment)
         if details:
             self._open_chord_editor()
 
@@ -1077,12 +1095,13 @@ class ToneMatchApp:
         self.chart_labels = {}
         self.highlighted_bars = set()
         if not pages:
+            self._update_edit_controls()
             canvas.create_text(16, 22, text=tr("ui.voicing_empty", self.language), width=page_width - 32,
                                anchor="nw", fill="#a9bdcd", font=(self.ui_font, 10), tags="chart_empty")
             canvas.configure(scrollregion=(0, 0, page_width, 90))
             return
         fonts = {pt: tkfont.Font(root=self.root, family=self.ui_font, size=pt, weight="bold")
-                 for pt in (18, 16, 14, 12, 10)}
+                 for pt in (20, 18, 16, 14, 12, 10)}
         y = draw_beat_grid(canvas, page_width, 6, self.chart_data, list(self.chart_bars.values()),
                            self.chart_tonic, self._shape_shift(), self.language, self.ui_font,
                            fonts, self.chart_labels)
@@ -1106,14 +1125,19 @@ class ToneMatchApp:
         """현재 마디의 이벤트를 편집하며 자동 추정과 사용자의 입력을 분리한다."""
         if not self.result or not self._can_play_audio() or not self._suspend_playback():
             return None
-        pages = self.chart_data.get('pages', [])
-        bar = self.selected_chart_bar or (pages[0]['bars'][0] if pages else None)
-        indices = list(dict.fromkeys(segment['event_index'] for segment in bar['segments']
-                                    if segment['event_index'] is not None)) if bar else []
-        if not indices:
-            messagebox.showinfo(APP_NAME, tr('ui.voicing_empty', self.language))
+        bar = self.selected_chart_bar
+        if bar is None:
+            cue = self.active_cue
+            bar = self.chart_bars.get(cue.bar) if cue else next(iter(self.chart_bars.values()), None)
+            if bar:
+                self._select_chart_bar(bar, segment=cue.index if cue else 0)
+        selected = bar['segments'][self.selected_segment]['event_index'] if bar and bar['segments'] else None
+        if selected is None:
+            messagebox.showinfo(APP_NAME, tr('edit.gap' if bar else 'ui.voicing_empty', self.language))
             return None
-        return ChordEditor(self.root, self.result, indices, self.language, self._apply_chord_edit, self._undo_chord_edit)
+        indices = list(dict.fromkeys(s['event_index'] for s in bar['segments'] if s['event_index'] is not None))
+        return ChordEditor(self.root, self.result, indices, self.language, self._apply_chord_edit, self._undo_chord_edit,
+                           selected_event=selected, shift=self._shape_shift())
 
     def _apply_chord_edit(self, event_index: int, symbol: str | None) -> dict:
         """검증된 수정 지도만 반영하고 제한된 되돌리기 이력을 보존한다."""
@@ -1122,6 +1146,11 @@ class ToneMatchApp:
         if candidate['chord_corrections'] != previous:
             self.chord_undo = (self.chord_undo + [previous])[-50:]
         self.result = candidate
+        if self.selected_chart_bar:
+            for index, segment in enumerate(self.selected_chart_bar["segments"]):
+                if segment["event_index"] == event_index:
+                    self.selected_segment = index
+                    break
         self._render_voicing(effective_voicing(candidate))
         return candidate
 
@@ -1223,11 +1252,15 @@ class ToneMatchApp:
             return False
         return self.playback.suspend()
 
-    def _select_chart_bar(self, bar: dict, position=None) -> None:
-        """마디를 선택하고 원본 오프셋을 중복 더하지 않은 위치로 탐색한다."""
+    def _select_chart_bar(self, bar: dict, position=None, segment=None) -> None:
+        """클릭한 구간을 현재 재생 위치와 별도로 기억한다."""
         self.selected_chart_bar = bar
         if position is None:
-            position = bar['start_seconds']
+            position = bar['segments'][segment]['start_seconds'] if segment is not None else bar['start_seconds']
+        if segment is None and hasattr(self, 'chart_reader'):
+            cue = self.chart_reader.at(position)
+            segment = cue.index if cue and cue.bar == bar['number'] else 0
+        self.selected_segment = segment or 0
         self.playback.seek(position)
         self.chart_canvas.focus_set()
         if hasattr(self, 'chart_reader'):
@@ -1252,6 +1285,10 @@ class ToneMatchApp:
     def _reset_chart_reader(self):
         self.chart_reader = ChartReader(self.chart_data)
         self.chart_bars = {bar["number"]: bar for page in self.chart_data.get("pages", []) for bar in page["bars"]}
+        selected = getattr(self, 'selected_chart_bar', None)
+        self.selected_chart_bar = self.chart_bars.get(selected["number"]) if selected else None
+        if not self.selected_chart_bar or self.selected_segment >= len(self.selected_chart_bar["segments"]):
+            self.selected_segment = 0
         self.highlighted_bars = set()
         self.active_cue = None
         self.chart_labels = {}
@@ -1296,6 +1333,23 @@ class ToneMatchApp:
         if box and (box[1] < top or box[3] > top + canvas.winfo_height()):
             canvas.yview_moveto(max(0, box[1] - 6) / self.chart_height)
 
+    def _update_edit_controls(self):
+        """선택 마디와 박을 표시하며 분석 결과가 없으면 편집을 비활성화한다."""
+        if not hasattr(self, 'chart_selection'):
+            return
+        enabled = bool(self.result and self.chart_data.get("pages"))
+        self.edit_button.configure(state="normal" if enabled else "disabled")
+        self.undo_button.configure(state="normal" if enabled and self.chord_undo else "disabled")
+        self.save_chart_button.configure(state="normal" if enabled else "disabled")
+        bar = self.selected_chart_bar
+        if not enabled or not bar or not bar["segments"]:
+            self.chart_selection.set("")
+            return
+        seg = bar["segments"][self.selected_segment]
+        chord = shape_label(seg["label"], self._shape_shift())
+        self.chart_selection.set(tr("edit.selection", self.language, bar=bar["number"],
+                                    beat=f'{seg["start_beat"]:.2f}'.rstrip("0").rstrip("."), symbol=chord))
+
     def _highlight_chart_bars(self) -> None:
         """Update only the rows whose playing or selected state may have changed."""
         canvas = self.chart_canvas
@@ -1304,10 +1358,11 @@ class ToneMatchApp:
         for number in current | self.highlighted_bars:
             playing = number == self.playing_chart_bar
             chosen = number == selected
-            canvas.itemconfigure(f"cells_{number}", fill="#20514e" if playing else "#374354",
-                                 outline="#6cdcbf" if chosen else "", width=2 if chosen else 0)
+            canvas.itemconfigure(f"cells_{number}", fill="#184943" if playing else "#2b3b4f",
+                                 outline="#72e8cb" if chosen else "#54697e", width=2 if chosen else 1)
         self.highlighted_bars = current
         self._mark_cue(self.active_cue, True)
+        self._update_edit_controls()
 
     def _render_chord_chart(self, analysis: dict) -> None:
         """분석 이벤트는 변경하지 않고 수동 마디 설정에 따른 별도 화면 모델을 만든다."""
@@ -1332,6 +1387,8 @@ class ToneMatchApp:
             self.result["chord_chart_settings"] = dict(self.chart_settings)
         self.chart_notice_var.set(self._grid_notice())
         self._draw_chart_page()
+        if self.selected_chart_bar:
+            self._scroll_to_bar(self.selected_chart_bar["number"])
 
     def _build_harmony_reference_tab(self) -> None:
         """음원 분석과 분리된 코드·스케일 이론 사전을 스크롤 가능한 상위 탭에 만든다."""

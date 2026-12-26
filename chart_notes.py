@@ -46,41 +46,56 @@ def draw_example(canvas, data, font, ko, *, symbol="?"):
     ink, accent, line = "#eff6ff", "#85e5ce", "#7e92a7"
     # Align the chord heading with the notes and the fret column, as on a guitar score.
     name = data["name"] if data else symbol
-    canvas.create_text(207, 19, text=name, fill="#ffebbf", font=(font, 17, "bold"))
+    canvas.create_text(207, 19, text=name, fill="#ffebbf", font=(font, -22, "bold"))
     if data and name != data["sound"]:
         canvas.create_text(207, 42, text=("실음 " if ko else "Sound ") + data["sound"],
-                           fill="#bfcede", font=(font, 10))
+                           fill="#bfcede", font=(font, -13))
     if not data:
+        canvas.configure(height=293)
         canvas.create_text(206, 137, text="표시할 운지 예시가 없습니다." if ko else "No matching shape.",
                            fill=ink, font=(font, 11))
         return
-    # E4 on the bottom line is MIDI 52 in sounding guitar register.
-    # Leave enough vertical space for ledger lines even at the maximum upward shift.
-    top = max(data["midi"])
-    scale = min(6., 71 / max(1, (top//12 - 4)*7 + (0,0,1,1,2,3,3,4,4,5,5,6)[top%12] - 2))
-    for j in range(5):
-        canvas.create_line(42, 126 - 2*scale*j, 370, 126 - 2*scale*j, fill=line)
-    canvas.create_text(70, 126-4*scale, text="𝄞", font=("Segoe UI Symbol", round(6.5*scale)), fill=ink)
-    canvas.create_text(70, 150, text="8", font=(font, 9), fill=ink)
-    last, displaced = -100, False
+    # E4 on the bottom line is MIDI 52 in the sounding guitar register.
+    # Both extremes must include the actual notes, even for octave shifts.
+    pitches = []
     for midi in sorted(set(data["midi"])):
         octave, pc = divmod(midi, 12)
         step = (octave - 4)*7 + (0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6)[pc] - 2
+        pitches.append((step, pc in (1, 3, 6, 8, 10)))
+    scale = 6
+    baseline = max(126, 66 + pitches[-1][0]*scale)
+    lowest = baseline - pitches[0][0]*scale
+    first_string = max(baseline + 60, lowest + 30)
+    canvas.configure(height=first_string + 5*18 + 17)
+    for j in range(5):
+        y = baseline - 2*scale*j
+        canvas.create_line(42, y, 370, y, fill=line)
+    canvas.create_text(70, baseline-4*scale, text="𝄞", font=("Segoe UI Symbol", -50), fill=ink)
+    canvas.create_text(70, baseline+24, text="8", font=(font, -12), fill=ink)
+    last, displaced = -100, False
+    accidental_rows = []
+    for step, sharp in pitches:
         displaced = step - last < 2 and not displaced
         last = step
-        x, y = (222 if displaced else 207), 126 - step*scale
+        x, y = (223 if displaced else 207), baseline - step*scale
         for i in (range(10, step+1, 2) if step >= 10 else range(-2, step-1, -2)):
-            canvas.create_line(x-12, 126-i*scale, x+12, 126-i*scale, fill=ink)
-        if pc in (1, 3, 6, 8, 10):
-            canvas.create_text(166 if displaced else 184, y, text="♯", fill=ink, font=("Segoe UI Symbol", 11))
-        canvas.create_oval(x-7, y-scale*.8, x+7, y+scale*.8, fill="#162433", outline=accent, width=3)
+            canvas.create_line(x-12, baseline-i*scale, x+12, baseline-i*scale, fill=ink)
+        if sharp:
+            # Reuse a column once two sharp signs have room between them.
+            column = next((i for i, row in enumerate(accidental_rows) if row-y >= 20), len(accidental_rows))
+            if column == len(accidental_rows):
+                accidental_rows.append(y)
+            else:
+                accidental_rows[column] = y
+            canvas.create_text(184-18*column, y, text="♯", fill=ink, font=("Segoe UI Symbol", -15))
+        canvas.create_oval(x-6, y-4, x+6, y+4, fill="#162433", outline=accent, width=2)
     for j, fret in enumerate(reversed(data["frets"])):
-        y = 186 + j*18
-        canvas.create_text(28, y, text=str(j+1), font=(font, 9), fill=line)
+        y = first_string + j*18
+        canvas.create_text(28, y, text=str(j+1), font=(font, -12), fill=line)
         canvas.create_line(42, y, 370, y, fill=line)
         canvas.create_rectangle(192, y-8, 222, y+8, fill="#162433", outline="")
         canvas.create_text(207, y, text="×" if fret < 0 else str(fret), fill=line if fret < 0 else accent,
-                           font=(font, 11, "bold"))
+                           font=(font, -14, "bold"))
 
 def open_notes(app):
     """마디를 이동하며 가사를 작성하고 선택한 코드 한 개의 운지만 미리 본다."""
@@ -126,7 +141,10 @@ def open_notes(app):
         selector.configure(values=[f'{s["start_beat"]:g}  ·  {shape_label(s["label"], app._shape_shift())}'
                                    for s in bar["segments"]])
         cue = app.active_cue
-        selector.current(cue.index if cue and cue.bar == bar["number"] else 0)
+        if bar == app.selected_chart_bar:
+            selector.current(app.selected_segment)
+        else:
+            selector.current(cue.index if cue and cue.bar == bar["number"] else 0)
         draw()
 
     def move(step):

@@ -167,7 +167,8 @@ def draw_beat_grid(canvas, width, y, chart, bars, tonic, shift, language, family
             tags = ((tag, "chart_bar", f"cells_{number}", f"seek_{max(onset, bar['start_seconds'])}")
                     if present else ("outside",))
             box = canvas.create_rectangle(x, y, x + pitch - 4, bottom, tags=tags,
-                                          outline="", width=0, fill="#374354" if present else "#243142")
+                                          outline="#54697e" if present else "", width=1 if present else 0,
+                                          fill="#2b3b4f" if present else "#1d2b3b")
             boxes.append((box, x))
             top = y + 7
             for index in indices:
@@ -175,21 +176,21 @@ def draw_beat_grid(canvas, width, y, chart, bars, tonic, shift, language, family
                 name, detail = playing_labels(seg, priority, language, shift)
                 if seg.get("manual_edit"):
                     name += " *"
-                ink = "#acbdcf" if seg["unknown"] else "#ffebbf"
+                ink = "#bdcbd8" if seg["unknown"] else "#96ecd9" if seg.get("manual_edit") else "#ffebbf"
                 if name not in sizes:
                     sizes[name] = symbol_size(inner, {pt: f.measure(name) for pt, f in fonts.items()})
                 size = sizes[name]
                 event_tags = (tag, f"{tag}_segment_{index}", f"seek_{seg['start_seconds']}")
                 item = canvas.create_text(x + 6, top, text=name, anchor="nw", width=inner,
                                           font=(family, size, "bold"), fill=ink,
-                                          tags=event_tags + ("chord_label",))
+                                          tags=event_tags + ("chord_label",) + (("unknown_chord",) if seg["unknown"] else ()))
                 labels[number, index] = item, size, ink
                 top = canvas.bbox(item)[3] + 2
                 degree = "" if seg["unknown"] else roman_degree(seg["label"], tonic)
                 subtitle = " · ".join(t for t in (degree, detail if shift % 12 or priority == "root" else "") if t)
                 if subtitle:
                     item = canvas.create_text(x + 6, top, text=subtitle, anchor="nw", width=inner,
-                                              fill="#f1f6fb", font=(family, 10),
+                                              fill="#c7d7e6", font=(family, 10),
                                               tags=event_tags + ("chord_secondary",))
                     top = canvas.bbox(item)[3] + 3
             bottom = max(bottom, top + 5)

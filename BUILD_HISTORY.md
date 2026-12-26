@@ -4,6 +4,10 @@
 
 This append-only record tracks source scope, verification, and artifact hashes. Keep the newest entry first and never rewrite dates or hashes for an artifact that was already shared.
 
+## v0.1.23 · 2026-12-26
+
+연주 예시에서 고음과 저음을 함께 계산해 코드명, 오선보와 TAB을 분리했다. 코드표에 박별 테두리와 수정·되돌리기·저장 버튼을 추가했다. 한 마디 안에서 뒤쪽 코드를 눌러도 첫 구간이 열리던 문제와 수정 후 이전 마디 정보가 남던 문제를 고쳤다. [검증 기록](QA_REPORT_v0.1.23.json)
+
 ## v0.1.22 · 2026-12-26
 
 코드 분석 선택지를 네 가지로 줄이고 톤은 AFx-Rep으로 통일했다. 설치기와 앱의 모델 경로를 맞췄다. 첫 마디부터 끝까지 이어지는 코드표, 마디별 가사, 코드명이 있는 TAB·오선보 연주 예시, 사용자 리포트, 허용된 링크를 통한 반주 WAV 만들기를 추가했다. 합성 검증과 한 악보의 일부 운지 비교는 음원 채보 정확도와 별개다. [검증 기록](QA_REPORT_v0.1.22.json)

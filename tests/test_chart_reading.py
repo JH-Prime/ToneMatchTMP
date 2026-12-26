@@ -103,6 +103,32 @@ class ChartInteractionTests(unittest.TestCase):
         view.playback.seek.assert_called_once_with(.75)
         view._open_chord_editor.assert_called_once()
 
+    def test_edit_follows_selected_change_even_after_playback_and_redraw(self):
+        view = self.view
+        view.result = {"chord_voicing": view.chart_analysis}
+        view._can_play_audio = view._suspend_playback = Mock(return_value=True)
+        view.chart_canvas.gettags.return_value = ('chart_bar_1', 'chart_bar_1_segment_1', 'seek_0.75')
+        view._chart_pointer(None)
+        view._follow_playback(.25, False)
+        view.chart_data = build_chord_chart(view.chart_analysis, bpm=120)
+        view._reset_chart_reader()
+        self.assertIs(view.selected_chart_bar, view.chart_bars[1])
+        with patch('app.ChordEditor') as editor:
+            view._open_chord_editor()
+            self.assertEqual(editor.call_args.args[2], [0, 1])
+            self.assertEqual(editor.call_args.kwargs['selected_event'], 1)
+
+    def test_clicking_a_gap_never_edits_its_neighbour(self):
+        view = self.view
+        view.result = {"chord_voicing": view.chart_analysis}
+        view._can_play_audio = view._suspend_playback = Mock(return_value=True)
+        view.chart_bars[1]["segments"][1]["event_index"] = None
+        view._select_chart_bar(view.chart_bars[1], .8)
+        with patch('app.ChordEditor') as editor, patch('app.messagebox.showinfo') as notice:
+            view._open_chord_editor()
+            editor.assert_not_called()
+            notice.assert_called_once()
+
     def test_seek_and_follow_across_pages_without_repainting_each_tick(self):
         view = self.view
         view._draw_chart_page = Mock()

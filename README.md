@@ -1,10 +1,10 @@
-# ToneMatch TMP 0.1.22 · Continuous chord chart
+# ToneMatch TMP 0.1.23 · Continuous chord chart
 
 Choose Chordino for detail (default), ChordFormer for roots, madmom for major/minor or madmom + Chordino. New analyses exclude the TMP FFT/CQT estimators and all combinations that use them. Existing results remain readable.
 
-Scroll from the first measure to the last. A blank cell sustains the preceding chord. The next measure repeats its opening chord. Click to seek, double-click to edit. Use grid settings for tempo, meter, first downbeat and concert key. Uniform tuning and capo transpose both root and bass. The PDF paginates for printing.
+Scroll from the first measure to the last. A blank cell sustains the preceding chord. The next measure repeats its opening chord. Select a chord and choose **Edit chord**, double-click it or press F2. Apply the concert chord to the indicated time span, including any sustained bars. Use **Undo** or **Save** in the chart. Reopen the JSON file from Tools. Use grid settings for tempo, meter, first downbeat and concert key. Uniform tuning and capo transpose both root and bass. The PDF paginates for printing.
 
-Select a measure and open **Lyrics · TAB · Staff**. Apply typed lyrics and save the result as JSON. Lines are keyed by bar number. Changing the grid can move their musical alignment. TAB and guitar staff show one suggested fingering per selected chord. These examples do not transcribe the performance or lyrics.
+Select a measure and open **Lyrics · TAB · Staff**. Apply typed lyrics and save the result as JSON. Lines are keyed by bar number. Changing the grid can move their musical alignment. TAB and guitar staff show one suggested fingering per selected chord. Staff spacing adapts to the range of the notes above the TAB. These examples do not transcribe the performance or lyrics.
 
 AFx-Rep is the only guitar tone option. Setup prepares its verified weights first. Portable builds fetch missing files on first use. Track selection controls mixer solo. The isolated guitar chart uses Chordino. Backing WAV excludes the selected tracks from a new file and accepts permitted video links.
 
@@ -20,7 +20,7 @@ Use **User reports** to review shipped improvements and prepare private feedback
 
 This distribution has no private intake endpoint configured. Copying or saving a report does not submit it. [Privacy](PRIVACY.md)
 
-The window uses a locally installed Pro Control icon when available. The portable executable includes an original pedalboard icon. [Unsigned Windows developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.22)
+The window uses a locally installed Pro Control icon when available. The portable executable includes an original pedalboard icon. [Unsigned Windows developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.23)
 
 ## Previous release records
 

@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 
-APP_VERSION = "0.1.22"
+APP_VERSION = "0.1.23"
 TARGET_FIRMWARE = "1.8.58"
 MODEL_GUIDE_REVISION = "Rev. J (2026-07)"
 BUILD_DATE = "2026-12-26"
@@ -19,6 +19,14 @@ BUILD_DATE = "2026-12-26"
 CHANGELOG: list[dict] = [
     {
         "version": APP_VERSION, "date": BUILD_DATE,
+        "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
+        "changes": ["선택한 코드 바로 수정, 되돌리기, JSON 저장", "코드 크기와 박자 칸 테두리 개선", "튜닝과 카포에 맞춰 오선보와 TAB 사이 간격 자동 조정", "높은 음과 코드명 사이 여백 확보 및 임시표 간격 개선"],
+        "changes_en": ["Edit the selected chord, undo and save JSON from the chart", "Larger chord names and clearer beat borders", "Adapt the staff and TAB spacing to tuning and capo", "Reserve space for high notes below chord headings and separate accidentals"],
+        "known_issues": ["실제 화면과 재생 검증 보류"],
+        "known_issues_en": ["Native layout and playback remain unverified."],
+    },
+    {
+        "version": "0.1.22", "date": "2026-12-26",
         "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
         "changes": ["코드표를 첫 마디부터 끝까지 스크롤하고 두 번 눌러 수정", "마디별 가사 작성과 코드별 TAB·오선보 연주 예시", "코드 분석을 네 방식으로 정리하고 기타 톤은 AFx-Rep으로 통일", "사용자 리포트에서 오류와 코드 수정 의견 보내기", "반주 WAV 만들기에 허용된 YouTube 링크 입력 추가", "설치한 AFx-Rep 모델 재사용 및 도움말 아이콘 개선"],
         "changes_en": ["Scroll the full chord chart and double-click to edit", "Lyrics by measure and individual chord TAB and staff examples", "Four chord methods and AFx-Rep guitar tone", "User reports for bugs and chord corrections", "Authorized YouTube links for backing WAVs", "Reuse installed AFx-Rep weights and simplify help icons"],
