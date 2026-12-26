@@ -24,8 +24,7 @@ class PlaybackUiTests(unittest.TestCase):
             app._select_chart_bar(bar)
             self.assertEqual(app.playback.position, 4.0)
             self.assertEqual(app.selected_chart_bar['number'], 3)
-            self.assertTrue(app.chart_canvas.find_withtag('selected_bar'))
-            self.assertEqual(app.voicing_views.select(), str(app.chart_tab))
+            self.assertTrue(app.chart_canvas.find_withtag('cells_3'))
             app.playback_controls.loop_var.set(True)
             app.playback_controls.change_loop()
             self.assertEqual(app.playback.loop, (4.0, 6.0))
@@ -36,12 +35,12 @@ class PlaybackUiTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, hidden_chart_application(Path(folder)) as (_root, app):
             app._show_result(chart_result())
             app._follow_playback(35.0, True)
-            self.assertEqual(app.chart_page_index, 1)
-            self.assertTrue(app.chart_canvas.find_withtag('playing_bar'))
-            count = sum(len(bar['segments']) for bar in app.chart_data['pages'][1]['bars'])
+            self.assertTrue(app.chart_canvas.find_withtag('chart_bar_38'))
+            self.assertEqual(app.playing_chart_bar, 18)
+            count = app.chart_data['segment_count']
             self.assertEqual(len(chart_text(app, 'chord_label')), count)
             app._follow_playback(1.0, False)
-            self.assertEqual(app.chart_page_index, 1)
+            self.assertTrue(app.chart_canvas.find_withtag('chart_bar_38'))
 
     def test_missing_source_controls_and_work_exclusion(self):
         """원본 연결이 없으면 재생은 비활성화하고 다른 작업 중에는 시작하지 않는다."""

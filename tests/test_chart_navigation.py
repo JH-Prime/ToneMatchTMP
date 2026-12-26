@@ -43,10 +43,10 @@ class ChartNavigationTests(unittest.TestCase):
                 view.selected_chart_bar = bars[15]
                 view._step_chart_bar(1)
                 self.assertIs(view.selected_chart_bar, bars[16])
-                self.assertEqual(view.chart_page_index, 1)
+                view._draw_chart_page.assert_not_called()
                 view._step_chart_bar(-1)
                 self.assertIs(view.selected_chart_bar, bars[15])
-                self.assertEqual(view.chart_page_index, 0)
+                view._draw_chart_page.assert_not_called()
 
     def test_endpoints_clamp_without_wrapping(self):
         for first in (0, 1, -2):
@@ -65,7 +65,7 @@ class ChartNavigationTests(unittest.TestCase):
                     view.selected_chart_bar = selected
                     view._step_chart_bar(step)
                     self.assertIs(view.selected_chart_bar, bars[0])
-                    self.assertEqual(view.chart_page_index, 0)
+                    view._draw_chart_page.assert_not_called()
 
     def test_empty_chart_does_not_select_or_seek(self):
         view, bars = application(duration=0)

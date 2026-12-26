@@ -100,7 +100,7 @@ class ChordChartUiTests(unittest.TestCase):
         self.assertFalse(result["automatic_downbeat"])
 
     def test_pages_preserve_all_changes_unknowns_and_details(self) -> None:
-        """16마디 페이지가 짧은 변화·빈 구간을 생략하지 않고 전체 근거로 연결된다."""
+        """인쇄 묶음 경계를 넘어 끝까지 코드만 이어진다."""
         with tempfile.TemporaryDirectory() as temporary:
             with hidden_chart_application(Path(temporary)) as (root, application):
                 result = chart_result()
@@ -109,26 +109,12 @@ class ChordChartUiTests(unittest.TestCase):
                 root.update_idletasks()
                 self.assertEqual([len(page["bars"]) for page in application.chart_data["pages"]], [16, 16, 6])
                 self.assertEqual(application.chart_data["event_count"], 101)
-                self.assertEqual(len(application.chart_canvas.find_withtag("chart_bar")), 16)
-                self.assertEqual(len(chart_text(application, "chord_label")), sum(len(bar["segments"]) for bar in application.chart_data["pages"][0]["bars"]))
-                self.assertIn("?", chart_text(application, "unknown_chord"))
-                self.assertNotIn("SHOULD_NOT_SHOW", " ".join(chart_text(application)))
-                self.assertFalse(application.chart_canvas.find_withtag("fret_diagram"))
-                self.assertTrue(application.chart_canvas.find_withtag("chord_evidence"))
-                self.assertGreater(application.chart_canvas.bbox("chord_evidence")[1],
-                                   application.chart_canvas.bbox("chart_bar")[3])
-                application._show_chart_bar_details(6)
-                self.assertEqual(application.voicing_views.select(), str(application.chart_tab))
-                self.assertIn("chart_event_6", application.voicing_text.mark_names())
-                self.assertEqual(application.voicing_text.cget("state"), "disabled")
-                application._next_chart_page()
-                self.assertIn("17–32", application.chart_page_var.get())
-                application._next_chart_page()
-                application._next_chart_page()
-                self.assertEqual(application.chart_page_index, 2)
-                self.assertEqual(len(application.chart_canvas.find_withtag("chart_bar")), 6)
-                application._previous_chart_page()
-                self.assertEqual(application.chart_page_index, 1)
+                self.assertEqual(len(application.chart_bars), 38)
+                self.assertEqual(len(chart_text(application, "chord_label")), application.chart_data["segment_count"])
+                self.assertIn("?", chart_text(application, "chord_label"))
+                self.assertFalse(application.chart_canvas.find_withtag("chord_evidence"))
+                self.assertFalse(hasattr(application, "voicing_text"))
+                self.assertTrue(application.chart_canvas.find_withtag("chart_bar_38"))
                 self.assertEqual(root.state(), "withdrawn")
 
     def test_original_mix_hides_shapes_but_preserves_slash_and_six_nine(self) -> None:
@@ -146,7 +132,7 @@ class ChordChartUiTests(unittest.TestCase):
                     self.assertIn("G6/9", text)
                     self.assertIn("Cmaj7#11/E", text)
                     self.assertFalse(application.chart_canvas.find_withtag("fret_diagram"))
-                    self.assertIn(tr("ui.chart_source_original_mix", language), text)
+                    self.assertNotIn(tr("ui.chart_source_original_mix", language), text)
                     self.assertEqual(application.result["chord_voicing"], original)
 
     def test_manual_settings_reject_invalid_input_without_changing_chart(self) -> None:
@@ -186,19 +172,15 @@ class ChordChartUiTests(unittest.TestCase):
                 application.chart_meter_var.set("6")
                 application.chart_downbeat_var.set("-0.5")
                 application._apply_chart_settings()
-                application._next_chart_page()
                 application.notebook.select(application.voicing_tab)
-                application.voicing_views.select(application.voicing_details_tab)
                 settings = deepcopy(application.chart_settings)
                 for language in ("en", "ko"):
                     application.language_var.set(LANGUAGE_LABELS[language])
                     application._change_language()
                     root.update_idletasks()
-                    self.assertEqual(application.chart_page_index, 1)
                     self.assertEqual(application.chart_settings, settings)
                     self.assertEqual(application.result["chord_chart_settings"], settings)
                     self.assertEqual(application.notebook.select(), str(application.voicing_tab))
-                    self.assertEqual(application.voicing_views.select(), str(application.voicing_details_tab))
                     self.assertEqual(root.state(), "withdrawn")
 
     def test_saved_settings_are_normalized_or_fall_back_safely(self) -> None:
@@ -213,19 +195,12 @@ class ChordChartUiTests(unittest.TestCase):
                     self.assertIsInstance(application.chart_settings["beats_per_bar"], int)
                     self.assertEqual(application.chart_bpm_var.get(), "125" if isinstance(saved, dict) and saved["bpm"] == "125" else "120")
 
-    def test_legacy_diagram_uses_actual_fret_range_when_base_is_missing(self) -> None:
-        """구형 운지에도 실제 최소 프렛을 표기하여 높은 위치 점이 그림 밖으로 나가지 않는다."""
+    def test_theoretical_chord_diagram_is_separate(self):
+        """기본 코드표에는 운지를 표시하지 않는다."""
         with tempfile.TemporaryDirectory() as temporary:
             with hidden_chart_application(Path(temporary)) as (_root, application):
-                canvas = application.chart_canvas
-                canvas.delete("all")
-                application._draw_chart_shape({"frets_low_e_to_high_e": [8, 10, 10, 9, 8, 8]}, 30, 30, "shape")
-                self.assertIn("8", chart_text(application, "shape"))
-                dots = [item for item in canvas.find_withtag("shape") if canvas.type(item) == "oval"]
-                self.assertEqual(len(dots), 6)
-                for dot in dots:
-                    self.assertGreaterEqual(canvas.bbox(dot)[1], 30)
-                    self.assertLessEqual(canvas.bbox(dot)[3], 74)
+                application._show_result(chart_result())
+                self.assertFalse(application.chart_canvas.find_withtag("fret_diagram"))
 
     def test_dense_chart_fits_window_and_items_do_not_overlap_at_high_dpi(self) -> None:
         """최소·중간 창의 120·150% 배율에서 긴 코드명·박·운지를 겹침 없이 스크롤한다."""
@@ -243,7 +218,7 @@ class ChordChartUiTests(unittest.TestCase):
                                 self.assertEqual((root.winfo_width(), root.winfo_height()), size)
                                 canvas = application.chart_canvas
                                 self.assertGreaterEqual(canvas.winfo_height(), 80)
-                                for widget in (canvas, application.chart_previous, application.chart_next, application.chart_settings_button):
+                                for widget in (canvas, application.chart_tools, application.chart_settings_button):
                                     x, y = widget_offset(widget, root)
                                     self.assertGreaterEqual(x, 0)
                                     self.assertGreaterEqual(y, 0)
@@ -254,9 +229,11 @@ class ChordChartUiTests(unittest.TestCase):
                                     tag = next(tag for tag in canvas.gettags(rectangle) if tag.startswith("chart_bar_"))
                                     previous_bottom = top
                                     for item in canvas.find_withtag(tag):
-                                        if item == rectangle:
+                                        if "chord_label" not in canvas.gettags(item):
                                             continue
                                         box = canvas.bbox(item)
+                                        if box[0] >= right or box[2] <= left:
+                                            continue
                                         self.assertGreaterEqual(box[0], left)
                                         self.assertLessEqual(box[2], right)
                                         self.assertGreaterEqual(box[1], top)

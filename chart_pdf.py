@@ -11,12 +11,11 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.pagesizes import A4
 
 from chart_reading import playing_shift, shape_label
-from chord_chart import build_chord_chart, initial_chart_settings, uncertainty_description
-from i18n import chord_display_labels, engine_evidence_line, tr
+from chord_chart import build_chord_chart, initial_chart_settings
+from i18n import chord_display_labels, tr
 from chord_methods import method_label
 from chord_edits import effective_voicing
 from stem_removal import _commit_new_output
-from voicing import pitch_class_names
 from song_chords import chord_method_id
 
 
@@ -118,56 +117,24 @@ def _draw_chart_page(canvas, chart, page, title, subtitle, language):
                     _draw_text(canvas, x + 8, y - 34 - 20 * index, prefix + label, size)
             canvas.setFillColorRGB(.4, .43, .45)
             if len(bar["segments"]) > visible:
-                marker = f'+{len(bar["segments"]) - 3} ' + ("상세 참조" if language == "ko" else "see details")
+                marker = f'+{len(bar["segments"]) - 3} ' + ("계속" if language == "ko" else "continued")
                 _draw_text(canvas, x + 8, y - 95, marker, 8)
     _footer(canvas, language)
     # 상세 줄은 차트 아래에서 시작하고 다음 보충 페이지로 계속된다.
     return top - 4 * cell_height - 26
 
 
-def _detail_lines(page, events, language, priority="chord", shift=0):
-    """마디 내 모든 구간과 원래 이벤트 ID·근거·후보를 빠짐없이 연결한다."""
-    lines = []
-    if events and all(event.get("chord_type", "unknown") == "unknown" for event in events) and any(event.get("alternatives") for event in events):
-        lines.extend(_wrap(tr("ui.voicing_candidates_available", language)))
-    seen = set()
+def _overflow_lines(page, language, priority, shift):
+    """Only continue measures whose chord changes did not fit the printed grid."""
     for bar in page["bars"]:
-        for segment in bar["segments"]:
-            index = segment["event_index"]
-            identifier = f"#{index + 1} " if index is not None else ""
-            label, secondary = chord_display_labels(segment, priority, language)
-            shape = shape_label(label, shift)
-            if shape != label:
-                label = shape + (" · 실음 " if language == "ko" else " · Sound ") + label
-            label += " *" if segment.get("manual_edit") else ""
-            line = (f'{bar["number"]} | {segment["absolute_start_seconds"]:.2f}-'
-                    f'{segment["absolute_end_seconds"]:.2f}s | {identifier}{label} | {secondary}')
-            lines.extend(_wrap(line))
-            if index is None:
-                lines.extend(_wrap("  " + uncertainty_description(segment, language)))
-                continue
-            if index in seen:
-                continue
-            seen.add(index)
-            event = events[index]
-            engine_line = engine_evidence_line(event, language)
-            if engine_line:
-                lines.extend(_wrap("  " + engine_line))
-            if event.get("manual_edit"):
-                detail = ("사용자 수정; 원래 추정: " if language == "ko" else "User edit; original estimate: ")
-                lines.extend(_wrap("  " + detail + str(event.get("original_symbol", "?"))))
-                continue
-            reason = uncertainty_description(event, language)
-            if reason:
-                lines.extend(_wrap("  " + reason))
-            evidence = event.get("evidence") or {}
-            fallback_notes = [] if event.get("chord_type", "unknown") == "unknown" else event.get("pitch_classes", [])
-            notes = pitch_class_names(evidence.get("observed_pitch_classes", fallback_notes)) or "?"
-            candidates = ", ".join(str(candidate.get("symbol", "?")) for candidate in event.get("alternatives", [])[:3]) or "-"
-            detail = (f"  관측음: {notes} | 후보: {candidates}" if language == "ko"
-                      else f"  Observed: {notes} | Candidates: {candidates}")
-            lines.extend(_wrap(detail))
-    return lines
+        if len(bar["segments"]) <= 4:
+            continue
+        for segment in bar["segments"][3:]:
+            sound, _ = chord_display_labels(segment, priority, language)
+            shape = shape_label(sound, shift)
+            if shape != sound:
+                shape += ("  (실음 " if language == "ko" else "  (Sound ") + sound + ")"
+            yield from _wrap(f'{bar["number"]}  |  {segment["start_beat"]:g}  |  {shape}')
 
 
 def save_chart_pdf(result, destination, *, cancel_requested=None):
@@ -201,7 +168,7 @@ def save_chart_pdf(result, destination, *, cancel_requested=None):
     language = result.get("language", "ko")
     method = chord_method_id(analysis)
     method_name = method_label(method, language) if method != 'legacy' else tr('analysis.legacy_method', language)
-    title = "코드 진행" if language == "ko" else "Chord progression"
+    title = tr("ui.chart_view", language)
     tuning, capo = result.get("chart_tuning", 0), result.get("chart_capo", 0)
     chart["playing_shift"] = playing_shift(tuning, capo)
     pitch_info = f"Tuning {tuning:+d} / Capo {capo} | " if tuning or capo else ""
@@ -222,10 +189,8 @@ def save_chart_pdf(result, destination, *, cancel_requested=None):
                         f'{page["page_index"] + 1}/{chart["page_count"]}')
             y = _draw_chart_page(canvas, chart, page, title, subtitle, language)
             canvas.setFillColorRGB(.05, .16, .2)
-            detail_title = "구간별 근거 / 후보" if language == "ko" else "Segment evidence / candidates"
-            _draw_text(canvas, MARGIN, y, detail_title, 11)
-            y -= 20
-            for line in _detail_lines(page, analysis.get("events", []), language, chart["priority"], chart["playing_shift"]):
+            detail_title = "코드표 · 계속" if language == "ko" else "Chord chart · continued"
+            for line in _overflow_lines(page, language, chart["priority"], chart["playing_shift"]):
                 check()
                 if y < 54:
                     canvas.showPage()

@@ -34,10 +34,12 @@ class CombinedTests(unittest.TestCase):
         modules = _fake_separation_modules(_FakeSixStemSeparator)
         with (patch.dict(sys.modules, modules),
               patch('separator.separator_model_is_cached', return_value=True),
+              patch('engine.tone_afx.analyze', return_value=dict(method='afx', family='clean', uncertain=False, detail_uncertain=True, candidates=['Clean'], windows=2, agreement=2, flux=0.1, sustain=0.5)),
+              patch('chord_chordino.run_chordino', return_value=[(0,3,'C')]),
               patch('engine.extract_features', wraps=engine.extract_features) as tone,
               patch('engine._analyze_chords', wraps=engine._analyze_chords) as chords):
             result = engine.analyze_file(self.source, 1, 4, 'unknown', 'auto', 'frfr',
-                                         compute_backend='cpu', stem_bank=self.bank, chord_method='fft')
+                                         compute_backend='cpu', stem_bank=self.bank, chord_method='chordino')
         self.assertEqual(modules['torch'].inference_mode_entries, 1)
         self.assertAlmostEqual(np.max(np.abs(tone.call_args.args[0])) /
                                np.max(np.abs(chords.call_args.args[0])), 4, delta=.05)

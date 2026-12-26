@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from app import ToneMatchApp
-from chord_methods import METHODS, method_label
+from chord_methods import ACTIVE_METHODS as METHODS, method_label
 from devices import device_label
 from engine import AnalysisError
 from i18n import chord_method_choice, tr
@@ -48,7 +48,7 @@ def application(chords_only=False):
     view.tone_stem_checks = [Control() for _ in range(6)]
     view.mix_var = Value('auto')
     view.mixer.bank = None
-    view.chord_method_var = Value(chord_method_choice('cqt', 'ko'))
+    view.chord_method_var = Value(chord_method_choice('chordino', 'ko'))
     view.chord_priority_var = Value('chord')
     view.chord_method_labels = {chord_method_choice(method, 'ko'): method for method in METHODS}
     view.chord_priority_buttons = [Control(), Control()]
@@ -111,30 +111,30 @@ class DeviceLifecycleTests(unittest.TestCase):
                 self.assertNotIn("%", label)
                 self.assertNotIn("\\n", label)
             view.chord_method_labels = choices
-            view.chord_method_var.set(chord_method_choice("chordformer_combo", language))
+            view.chord_method_var.set(chord_method_choice("madmom_chordino", language))
             for priority in ("root", "chord"):
                 view.chord_priority_var.set(priority)
                 ToneMatchApp._change_chord_options(view)
-                self.assertEqual(view.chord_method_code, "chordformer_combo")
+                self.assertEqual(view.chord_method_code, "madmom_chordino")
                 view.device_description_label.pack_forget.assert_called()
         for method, use in (("chordformer", "근음 추천"), ("chordino", "상세 코드 추천"),
-                            ("chordformer_combo", "전체 믹스 추천")):
+                            ("madmom_chordino", "근음·코드명 비교")):
             self.assertIn(use, chord_method_choice(method, "ko"))
 
     def test_chord_preferences_survive_restart_and_legacy_settings_keep_defaults(self):
         with tempfile.TemporaryDirectory() as folder:
             app = types.SimpleNamespace(data_root=Path(folder), language='ko', device_id='tone_master_pro',
-                                        compute_backend_code='auto', chord_method_code='cqt', chord_priority_code='chord')
+                                        compute_backend_code='auto', chord_method_code='chordino', chord_priority_code='chord')
             settings = app.data_root / 'settings.json'
             settings.write_text('{"language": "en"}', encoding='utf-8')
             ToneMatchApp._load_settings(app)
-            self.assertEqual((app.chord_method_code, app.chord_priority_code), ('cqt', 'chord'))
+            self.assertEqual((app.chord_method_code, app.chord_priority_code), ('chordino', 'chord'))
             app.chord_method_code, app.chord_priority_var = 'madmom_chordino', Value('root')
             app.tone_method_var = Value('afx')
             ToneMatchApp._save_settings(app)
-            app.chord_method_code = 'cqt'
+            app.chord_method_code = 'chordino'
             ToneMatchApp._load_settings(app)
-            self.assertEqual(app.tone_method_code, 'afx')
+            self.assertNotIn('tone_method', settings.read_text(encoding='utf-8'))
             self.assertEqual((app.chord_method_code, app.chord_priority_code), ('madmom_chordino', 'root'))
             settings.write_text('{"chord_method": [], "chord_priority": "invalid"}', encoding='utf-8')
             ToneMatchApp._load_settings(app)
@@ -322,11 +322,11 @@ class DeviceLifecycleTests(unittest.TestCase):
             view.worker = Mock() if busy else None
             view.chords_only_var.set(chords)
             view._update_analysis_availability()
-            self.assertEqual([item['state'] for item in view.tone_buttons], [state, state])
+            self.assertEqual(view.pickup_combo['state'], 'disabled' if busy or chords else 'readonly')
         view._parse_inputs.return_value = ('local-test.wav', 10, 20)
         with patch('app.threading.Thread') as thread:
             ToneMatchApp._start_analysis(view)
-        self.assertEqual(thread.call_args.kwargs['args'][0]['tone_method'], 'afx')
+        self.assertNotIn('tone_method', thread.call_args.kwargs['args'][0])
 
     def test_idle_chord_mode_allows_device_selection_but_not_tone_controls(self):
         view = application(True)

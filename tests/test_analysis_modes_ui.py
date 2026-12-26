@@ -27,7 +27,7 @@ class PurposeUITests(unittest.TestCase):
             self.assertEqual(str(app.analyze_button['state']), 'normal')
             self.assertEqual(str(app.mix_combo['state']), 'disabled')
             self.assertEqual(str(app.device_combo['state']), 'readonly')
-            self.assertIn('CQT', app.device_description_var.get())
+            self.assertIn('Chordino', app.chord_method_var.get())
 
     def test_catalog_search_preserves_licensing_and_pending_status(self):
         from qc_catalog_ui import CatalogWindow

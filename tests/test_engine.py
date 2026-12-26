@@ -196,6 +196,11 @@ class EngineAnalysisTests(unittest.TestCase):
         cls.bright = _spectral_shape(cls.base, "bright", cls.sample_rate)
         cls.body_heavy = _spectral_shape(cls.base, "body", cls.sample_rate)
 
+    def setUp(self):
+        """모델 설치 여부와 무관하게 장비 레시피와 전체 믹스 경로를 검사한다."""
+        self.enterContext(patch('engine.tone_afx.analyze', return_value=dict(method='afx', family='clean', uncertain=False, detail_uncertain=True, candidates=['Clean'], windows=2, agreement=2, flux=0.1, sustain=0.5)))
+        self.enterContext(patch('chord_chordino.run_chordino', return_value=[(0, 3, 'C')]))
+
     def _analyze_result(
         self,
         samples: np.ndarray,
@@ -242,9 +247,9 @@ class EngineAnalysisTests(unittest.TestCase):
         note = (1e-4 * np.sin(2 * np.pi * 220 * axis)).astype(np.float32)
         pcm = np.column_stack((note, note))
         with patch.object(engine, 'decode_segment', return_value=(pcm, self.sample_rate, 3.0)):
-            result = engine.analyze_file('synth.wav', 0, 3, 'unknown', 'isolated', 'frfr', chord_method='fft')
+            result = engine.analyze_file('synth.wav', 0, 3, 'unknown', 'isolated', 'frfr', chord_method='chordino')
         self.assertTrue(result['recipes'])
-        self.assertEqual(result['chord_voicing']['method_id'], 'fft')
+        self.assertEqual(result['chord_voicing']['method_id'], 'chordino')
         self.assertIsNone(result['reference_spectrum'])
         self.assertIn(tr('warning.reference_unavailable', 'ko'), result['warnings'])
         with tempfile.TemporaryDirectory() as folder:

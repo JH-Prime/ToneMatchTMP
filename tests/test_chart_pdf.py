@@ -36,7 +36,7 @@ class ChartPdfTests(unittest.TestCase):
             path = Path(folder) / "legacy.pdf"
             save_chart_pdf(result, path)
             text = PdfReader(path).pages[0].extract_text()
-        self.assertIn("30.00-31.00s | #1", text)
+        self.assertIn("30.00s", text)
 
     def test_method_identity_is_visible_on_every_page(self):
         from chart_pdf import save_chart_pdf
@@ -64,7 +64,7 @@ class ChartPdfTests(unittest.TestCase):
             self.assertIn("한글 샘플.wav", text)
             self.assertIn("Dm9 *", text)
             self.assertIn("Cmaj7/E", text)
-            self.assertIn("Em/C", text)
+            self.assertNotIn("Em/C", text)
             self.assertIn("30.00", text)
             self.assertNotIn("frets", text.lower())
             self.assertEqual(result, original)
@@ -79,10 +79,9 @@ class ChartPdfTests(unittest.TestCase):
             metadata = save_chart_pdf(pdf_result("en", dense=True), path)
             text = "\n".join(page.extract_text() for page in PdfReader(path).pages)
             self.assertGreater(metadata["detail_pages"], 0)
-            for index in range(80):
-                self.assertIn(f"#{index + 1} ", text)
-            self.assertIn("G7sus4", text)
-            self.assertIn("?", text)
+            self.assertEqual(text.count("Cmaj7/E"), 40)
+            self.assertEqual(text.count("G7sus4"), 40)
+            self.assertNotIn("evidence", text)
 
     def test_existing_destination_cancel_and_partial_cleanup(self):
         from chart_pdf import save_chart_pdf, PdfExportCancelled

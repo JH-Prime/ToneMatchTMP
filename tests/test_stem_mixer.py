@@ -29,7 +29,7 @@ def fake_separate(source, stems, consume, *args, **kwargs):
 
 
 class StemMixerTests(unittest.TestCase):
-    def test_guitar_fft_uses_only_prepared_stereo_and_preserves_original_times(self):
+    def test_guitar_chordino_uses_only_prepared_stereo_and_preserves_original_times(self):
         """직접 분석은 분리·저장·출력을 재시작하지 않고 구간 시작점을 한 번만 더한다."""
         from scipy.signal import resample_poly
         from tests.test_playback import wait_for
@@ -60,7 +60,7 @@ class StemMixerTests(unittest.TestCase):
                         wait_for(lambda: (session.poll(), not session.busy)[1])
                     self.assertEqual(session.error, "")
                     audio, rate = fft.call_args.args
-                    self.assertEqual((rate, fft.call_args.kwargs["method"]), (22050, "fft"))
+                    self.assertEqual((rate, fft.call_args.kwargs["method"]), (22050, "chordino"))
                     np.testing.assert_array_equal(reference, audio)
                     self.assertEqual(session.guitar_analysis["analysis_source"], "guitar_stem")
                     self.assertEqual(session.guitar_analysis["source_start_seconds"], 37.25)
@@ -72,7 +72,7 @@ class StemMixerTests(unittest.TestCase):
                 session.clear()
                 wait_for(session.is_closed)
 
-    def test_guitar_fft_cancel_clear_and_late_completion(self):
+    def test_guitar_chordino_cancel_clear_and_late_completion(self):
         """늦은 결과를 무시하고 작업자가 임시 파일을 놓은 뒤에만 회수한다."""
         from tests.test_playback import wait_for
         with tempfile.TemporaryDirectory() as folder:
@@ -126,12 +126,13 @@ class StemMixerTests(unittest.TestCase):
                 wait_for(lambda: (session.poll(), not session.busy)[1])
                 self.assertIn("PCM", session.error)
                 self.assertIsNone(session.guitar_analysis)
+                self.enterContext(patch("chord_chordino.run_chordino", return_value=[(0,3,"?")]))
                 np.zeros((bank.frames, 2), "<f4").tofile(bank.paths["guitar"])
                 session.analyze_guitar(language="en")
                 wait_for(lambda: (session.poll(), not session.busy)[1])
                 self.assertEqual(session.error, "")
-                self.assertEqual(session.guitar_analysis["method_id"], "fft")
-                self.assertEqual(session.guitar_analysis["diagnostics"]["reliable_frame_count"], 0)
+                self.assertEqual(session.guitar_analysis["method_id"], "chordino")
+                self.assertEqual(session.guitar_analysis["tonal_coverage"], 0)
                 self.assertIs(session.bank, bank)
             finally:
                 session.clear()

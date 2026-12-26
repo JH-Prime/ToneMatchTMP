@@ -10,7 +10,9 @@ from test_engine import _guitar_like_stereo
 
 def analyze(kind='tone', device='tone_master_pro', **kwargs):
     audio = _guitar_like_stereo(duration=3)
-    with patch('engine.decode_segment', return_value=(audio, 22050, 3.0)):
+    with (patch('engine.decode_segment', return_value=(audio, 22050, 3.0)),
+          patch('engine.tone_afx.analyze', return_value=dict(method='afx', family='clean', uncertain=False, detail_uncertain=True, candidates=['Clean'], windows=2, agreement=2, flux=0.1, sustain=0.5)),
+          patch('chord_chordino.run_chordino', return_value=[(0,3,'C')])):
         return engine.analyze_file('fixture.wav', 30, 33, 'unknown', 'isolated', 'frfr',
                                    analysis_kind=kind, device_id=device, **kwargs)
 

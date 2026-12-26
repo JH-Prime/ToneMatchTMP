@@ -5,6 +5,9 @@ from bisect import bisect_right
 from functools import lru_cache
 
 
+# Saved results and offline regression fixtures also use the historical IDs below.
+DEFAULT_METHOD = 'chordino'
+ACTIVE_METHODS = (DEFAULT_METHOD, 'chordformer', 'madmom', 'madmom_chordino')
 METHODS = ('cqt', 'fft', 'madmom', 'chordino', 'tmp_madmom', 'tmp_chordino', 'madmom_chordino', 'all_three',
            'chordformer', 'chordformer_combo')
 PRIORITIES = ('chord', 'root')

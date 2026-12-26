@@ -43,6 +43,17 @@ def parse_symbol(symbol):
             'pitch_classes': [(root_pc + interval) % 12 for interval in CHORD_INTERVALS[chord_type]]}
 
 
+def validated_lyrics(lyrics):
+    """마디 번호별로 직접 입력한 한 줄 가사를 검증한다."""
+    if not isinstance(lyrics, dict) or len(lyrics) > MAX_EDIT_EVENTS:
+        raise ValueError("Invalid lyrics")
+    for key, line in lyrics.items():
+        if (not isinstance(key, str) or not re.fullmatch(r"0|-?[1-9][0-9]{0,5}", key)
+                or not isinstance(line, str) or len(line) > 300 or not line.isprintable()):
+            raise ValueError("Invalid lyric line / 한 마디에 300자까지 한 줄로 입력하세요.")
+    return {key: line.strip() for key, line in lyrics.items() if line.strip()}
+
+
 def _validated_corrections(result):
     """수정 지도는 기존 이벤트 범위의 정규화된 문자열 키만 받는다."""
     events = result.get('chord_voicing', {}).get('events', [])
@@ -261,6 +272,8 @@ def load_result(path, language='ko'):
                 if len(frets) != 6 or not all(value in ('x', 'X') or (type(value) is int and 0 <= value <= 36) for value in frets):
                     raise ValueError('Invalid guitar shape')
         settings = initial_chart_settings(result)
+        if 'bar_lyrics' in incoming:
+            result['bar_lyrics'] = validated_lyrics(incoming['bar_lyrics'])
         saved = result.get('chord_chart_settings', {})
         if not isinstance(saved, dict):
             raise ValueError('Invalid chart settings')

@@ -168,7 +168,7 @@ class MixerWindow(tk.Toplevel):
             self.session.player.seek(self.position_var.get())
 
     def analyze_guitar(self):
-        """완료된 기타 코드표를 다시 열거나 같은 분리음에서 FFT를 시작한다."""
+        """완료된 기타 코드표를 다시 열거나 같은 분리음에서 Chordino를 시작한다."""
         if self.session.guitar_analysis is not None:
             self.canvas.yview_moveto(1)
             self.guitar_table.focus_set()

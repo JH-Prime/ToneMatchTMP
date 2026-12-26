@@ -175,7 +175,7 @@ class DeveloperModeTests(unittest.TestCase):
                 self.assertEqual(application.progress_var.get(), 23.75)
                 self.assertIn("23.8%", application.progress_detail_var.get())
                 self.assertIn("01:05", application.progress_detail_var.get())
-                self.assertIn("23.8%", application.debug_log_lines[-1])
+                self.assertFalse(hasattr(application, "debug_log_lines"))
                 for value in (18.0, -5.0, float("nan"), float("inf")):
                     application.events.put(("progress", value, "지연된 콜백"))
                     application._drain_events()
@@ -456,21 +456,18 @@ class DeveloperModeTests(unittest.TestCase):
             cancel_test_callbacks(root)
             root.destroy()
 
-    def test_debug_diagram_fits_and_displays_source(self) -> None:
+    def test_user_reports_replace_developer_mode(self) -> None:
         """개발자 탭의 모든 블록이 화면 안에 들어오고 코드 내용이 표시되는지 확인한다."""
         root = tk.Tk()
         root.withdraw()
         try:
             application = ToneMatchApp(root)
             root.update_idletasks()
-            application.developer_var.set(True)
-            application._toggle_developer_mode()
+            application.notebook.select(application.changelog_tab)
             root.update_idletasks()
-            bounds = application.debug_canvas.bbox("all")
-            self.assertIsNotNone(bounds)
-            self.assertEqual(len(application.debug_nodes), len(debug_info.PIPELINE_BLOCKS))
-            self.assertLessEqual(bounds[3], application.debug_canvas.winfo_height())
-            self.assertIn("def ", application.debug_code.get("1.0", "end-1c"))
+            self.assertFalse(hasattr(application, "debug_code"))
+            self.assertFalse(hasattr(application, "developer_check"))
+            self.assertIn("0.1.22", application.changelog_text.get("1.0", "end-1c"))
         finally:
             cancel_test_callbacks(root)
             root.destroy()

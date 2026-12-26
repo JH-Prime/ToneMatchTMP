@@ -8,17 +8,25 @@
 from __future__ import annotations
 
 
-APP_VERSION = "0.1.21"
+APP_VERSION = "0.1.22"
 TARGET_FIRMWARE = "1.8.58"
 MODEL_GUIDE_REVISION = "Rev. J (2026-07)"
-BUILD_DATE = "2026-12-21"
+BUILD_DATE = "2026-12-26"
 
 
 # 앱 내부의 변경 기록 화면과 배포 문서가 함께 사용하는 단일 원본이다.
 # 기능 버전 0.1.01 이후 수정 릴리스는 0.1.02부터 올리며 공개 산출물을 덮어쓰지 않는다.
 CHANGELOG: list[dict] = [
     {
-        "version": "0.1.21", "date": BUILD_DATE,
+        "version": APP_VERSION, "date": BUILD_DATE,
+        "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
+        "changes": ["코드표를 첫 마디부터 끝까지 스크롤하고 두 번 눌러 수정", "마디별 가사 작성과 코드별 TAB·오선보 연주 예시", "코드 분석을 네 방식으로 정리하고 기타 톤은 AFx-Rep으로 통일", "사용자 리포트에서 오류와 코드 수정 의견 보내기", "반주 WAV 만들기에 허용된 YouTube 링크 입력 추가", "설치한 AFx-Rep 모델 재사용 및 도움말 아이콘 개선"],
+        "changes_en": ["Scroll the full chord chart and double-click to edit", "Lyrics by measure and individual chord TAB and staff examples", "Four chord methods and AFx-Rep guitar tone", "User reports for bugs and chord corrections", "Authorized YouTube links for backing WAVs", "Reuse installed AFx-Rep weights and simplify help icons"],
+        "known_issues": ["실제 화면과 재생 검증 보류"],
+        "known_issues_en": ["Native layout and playback remain unverified."],
+    },
+    {
+        "version": "0.1.21", "date": "2026-12-21",
         "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
         "changes": ["허용된 YouTube 링크를 브라우저 없이 분석", "톤 분석 중 악기 선택과 분리 결과 재사용", "전체 음원 BPM과 박별 코드표, 튜닝·카포 연주 코드와 실음 PDF", "버튼 테두리와 원형 도움말 개선"],
         "changes_en": ["Analyze permitted YouTube links without a browser", "Select tracks in tone analysis and reuse separated audio", "Mix tempo, beat grids and tuning/capo shapes with concert pitch in charts and PDFs", "Outlined actions and round help controls"],

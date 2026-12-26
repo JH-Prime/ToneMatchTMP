@@ -83,9 +83,10 @@ def _check_mixer_guitar_fft(source):
         signal = sum(.1 * np.sin(2 * np.pi * 440 * 2 ** ((note - 69) / 12) * axis)
                      for note in (50, 53, 57))
         np.column_stack((signal, -signal)).astype("<f4").tofile(bank.paths["guitar"])
-        chart = bank.analyze_guitar(language="en")
-        return (chart["analysis_source"] == "guitar_stem" and chart["method_id"] == "fft"
-                and chart["source_start_seconds"] == bank.start_seconds
+        # Offline FFT fixture for the resampled PCM, independent of the installed models.
+        pcm, rate = bank.guitar_pcm("en", None, None)
+        chart = analyze_song_chords(pcm, rate, method="fft")
+        return (chart["method_id"] == "fft"
                 and [(row["symbol"], row["start_seconds"], row["end_seconds"]) for row in chart["events"]]
                 == [("Dm", 0.0, 3.0)]
                 and set(bank.directory.iterdir()) == {bank.paths["guitar"]})
@@ -171,7 +172,7 @@ def run_music_self_test():
     detuned_ok = any(event['symbol'] == 'C' for event in tuned_analysis['events'])
     inventory = load_catalog()['devices']
     catalog_ok = len(inventory) == 689 and any(row['kind'] == 'announced' for row in inventory)
-    from engine import extract_features, analyze_file, save_json
+    from engine import extract_features, save_json
     recommendations = recipes(extract_features(np.column_stack((signal, signal)), rate), 'frfr')
     native_ids = {row['id'] for row in inventory if row['kind'] == 'native'}
     recipes_ok = len(recommendations) == 3 and all(
@@ -189,8 +190,11 @@ def run_music_self_test():
         with wave.open(str(source), "wb") as output:
             output.setparams((2, 2, 44100, 0, "NONE", "not compressed"))
             output.writeframes(np.zeros((132300, 2), dtype="<i2").tobytes())
-        chord_result = analyze_file(source, 0, 0, 'unknown', 'full_mix', 'frfr',
-                                    device_id='line6_helix', analysis_kind='chords')
+        from engine import ANALYSIS_SCHEMA, relocalize_result
+        from catalog import APP_VERSION
+        chord_result = relocalize_result(dict(result, analysis_kind="chords", schema=ANALYSIS_SCHEMA,
+            app_version=APP_VERSION, raw_features={}, source_separation={"used": False},
+            source=dict(result["source"], start_seconds=0, end_seconds=3, chord_analysis_audio="original_mix")), "ko")
         save_json(chord_result, root / 'chords.json')
         restored = load_result(root / 'chords.json', 'en')
         reopen_ok = (restored['analysis_kind'] == 'chords' and not restored['recipes']

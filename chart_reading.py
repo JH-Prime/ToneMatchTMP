@@ -131,73 +131,72 @@ class ChartReader:
         return None
 
 
-def draw_beat_grid(canvas, width, y, chart, bars, mode, tonic, shift, language, family, fonts, labels):
-    """Draw editable events in beat slots, preserving fractional onsets and spillover."""
+def chart_text(chart, shift, language):
+    """Copy all measures, retaining beat slots, playing pitch and concert pitch."""
+    lines = []
+    for page in chart.get("pages", []):
+        for bar in page["bars"]:
+            cells = []
+            for indices in beat_cells(bar, chart["beats_per_bar"], 1):
+                names = []
+                for i in indices:
+                    name, detail = playing_labels(bar["segments"][i], chart["priority"], language, shift)
+                    names.append(f"{name} ({detail})" if detail and (shift or chart["priority"] == "root") else name)
+                cells.append(" ".join(names))
+            lines.append(str(bar["number"]) + " | " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
+def draw_beat_grid(canvas, width, y, chart, bars, tonic, shift, language, family, fonts, labels):
+    """One continuous row per measure. Keep exact seek targets for changes within a beat."""
     meter = chart["beats_per_bar"]
-    steps = 4 if mode == "fine" else 1
-    compact = mode == "group"
-    slots = meter * steps
-    available = max(40, width - 52)
-    columns = min(slots, 16 if available >= 1300 else 8 if available >= 650 else 4)
-    pitch = available / columns
-    inner = max(8, pitch - 14)
+    pitch = max(40, width - 52) / meter
+    inner = max(8, pitch - 16)
     priority = chart["priority"]
-    seconds = chart["seconds_per_beat"] / steps
-    for row, bar in enumerate(bars):
+    seconds = chart["seconds_per_beat"]
+    sizes = {}
+    for bar in bars:
         number = bar["number"]
         tag = f"chart_bar_{number}"
-        if compact and row % 4 == 0:
-            end = bars[min(row + 3, len(bars) - 1)]["number"]
-            text = f"{number} – {end} 마디" if language == "ko" else f"Bars {number} – {end}"
-            item = canvas.create_text(12, y, text=text, anchor="nw", fill="#185e55",
-                                      font=(family, 10, "bold"), tags=("bar_group", tag))
-            y = canvas.bbox(item)[3] + 5
-        cells = beat_cells(bar, meter, steps)
-        for start in range(0, slots, columns):
-            bottom = y + (44 if compact else 66)
-            rectangles = []
-            marker = str(number) if not start else "↳"
-            canvas.create_text(36, y + 11, text=marker, anchor="ne", fill="#264445",
-                               font=(family, 10, "bold"), tags=(tag, "bar_number"))
-            for slot in range(start, min(start + columns, slots)):
-                x = 42 + (slot - start) * pitch
-                onset = bar["grid_start_seconds"] + slot * seconds
-                present = onset + seconds > bar["start_seconds"] + 1e-8 and onset < bar["end_seconds"] - 1e-8
-                beat = slot // steps + 1
-                tick = str(beat) + ("", "e", "&", "a")[slot % steps]
-                tags = (tag, "chart_bar", f"seek_{max(onset, bar['start_seconds'])}") if present else ("outside",)
-                rectangles.append((x, tags, present))
-                top = y + 5
-                if (not compact or start or row % 4 == 0) and present:
-                    mark = canvas.create_text(x + 5, top, text=tick, anchor="nw", fill="#4e6a69",
-                                              font=(family, 8), tags=(tag, "chart_beat", tags[-1]))
-                    top = canvas.bbox(mark)[3] + 1
-                for index in cells[slot]:
-                    seg = bar["segments"][index]
-                    name, detail = playing_labels(seg, priority, language, shift)
-                    if seg.get("manual_edit"):
-                        name += " *"
-                    ink = "#905407" if seg["unknown"] else "#122e33"
-                    size = symbol_size(inner, {pt: f.measure(name) for pt, f in fonts.items()})
-                    event_tags = (tag, f"{tag}_segment_{index}", f"seek_{seg['start_seconds']}")
-                    item = canvas.create_text(x + 5, top, text=name, anchor="nw", width=inner,
-                                              font=(family, size, "bold"), fill=ink,
-                                              tags=event_tags + ("chord_label",))
-                    labels[number, index] = item, size, ink
-                    top = canvas.bbox(item)[3] + 2
-                    degree = "" if seg["unknown"] else roman_degree(seg["label"], tonic)
-                    subtitle = " · ".join(t for t in (degree, detail if shift % 12 or priority == "root" else "") if t)
-                    if subtitle:
-                        item = canvas.create_text(x + 5, top, text=subtitle, anchor="nw", width=inner,
-                                                  fill="#405d5b", font=(family, 9),
-                                                  tags=event_tags + ("chord_secondary",))
-                        top = canvas.bbox(item)[3] + 3
-                bottom = max(bottom, top + 4)
-            for x, tags, present in rectangles:
-                box = canvas.create_rectangle(x, y, x + pitch - 3, bottom, tags=tags,
-                                              outline="#b8c8c3", fill="#fffefa" if present else "#dfddd5")
-                canvas.tag_lower(box)
-            y = bottom + 4
-        if not compact or row % 4 == 3:
-            y += 8
-    return y + 10
+        bottom = y + 62
+        boxes = []
+        for slot, indices in enumerate(beat_cells(bar, meter, 1)):
+            x = 46 + slot * pitch
+            onset = bar["grid_start_seconds"] + slot * seconds
+            present = onset + seconds > bar["start_seconds"] + 1e-8 and onset < bar["end_seconds"] - 1e-8
+            tags = ((tag, "chart_bar", f"cells_{number}", f"seek_{max(onset, bar['start_seconds'])}")
+                    if present else ("outside",))
+            box = canvas.create_rectangle(x, y, x + pitch - 4, bottom, tags=tags,
+                                          outline="", width=0, fill="#374354" if present else "#243142")
+            boxes.append((box, x))
+            top = y + 7
+            for index in indices:
+                seg = bar["segments"][index]
+                name, detail = playing_labels(seg, priority, language, shift)
+                if seg.get("manual_edit"):
+                    name += " *"
+                ink = "#acbdcf" if seg["unknown"] else "#ffebbf"
+                if name not in sizes:
+                    sizes[name] = symbol_size(inner, {pt: f.measure(name) for pt, f in fonts.items()})
+                size = sizes[name]
+                event_tags = (tag, f"{tag}_segment_{index}", f"seek_{seg['start_seconds']}")
+                item = canvas.create_text(x + 6, top, text=name, anchor="nw", width=inner,
+                                          font=(family, size, "bold"), fill=ink,
+                                          tags=event_tags + ("chord_label",))
+                labels[number, index] = item, size, ink
+                top = canvas.bbox(item)[3] + 2
+                degree = "" if seg["unknown"] else roman_degree(seg["label"], tonic)
+                subtitle = " · ".join(t for t in (degree, detail if shift % 12 or priority == "root" else "") if t)
+                if subtitle:
+                    item = canvas.create_text(x + 6, top, text=subtitle, anchor="nw", width=inner,
+                                              fill="#f1f6fb", font=(family, 10),
+                                              tags=event_tags + ("chord_secondary",))
+                    top = canvas.bbox(item)[3] + 3
+            bottom = max(bottom, top + 5)
+        for box, x in boxes:
+            canvas.coords(box, x, y, x + pitch - 4, bottom)
+        canvas.create_text(34, (y + bottom) / 2, text=str(number), anchor="e", fill="#e1e9f2",
+                           font=(family, 11, "bold"), tags=(tag, "bar_number"))
+        canvas.create_line(41, y, 41, bottom, fill="#a7b9ce", width=2, tags=(tag, "bar_rule"))
+        y = bottom + 6
+    return y

@@ -90,25 +90,18 @@ class GridTests(unittest.TestCase):
         view.chart_tuning, view.chart_capo, view.chart_tonic = -1, 3, 'C'
         view._reset_chart_reader()
         self.assertIn('기본값', view._grid_notice())
-        for mode, count in [('beats', 16), ('group', 16), ('fine', 64), ('overview', 4)]:
-            view.chart_canvas.reset_mock()
-            view.chart_view_mode = mode
-            with patch('app.tkfont.Font') as font:
-                font.return_value.measure.return_value = 48
-                view._draw_chart_page(340)
-            self.assertEqual(view.chart_canvas.create_rectangle.call_count, count)
-            texts = [c.kwargs for c in view.chart_canvas.create_text.call_args_list
-                     if isinstance(c.kwargs.get('text'), str)]
-            self.assertTrue(any('Bb/D' in x['text'] for x in texts))
-            self.assertTrue(any('실음 C/E' in x['text'] for x in texts))
-            self.assertEqual(len(view.chart_labels), 5)
-            self.assertEqual(sum('bar_group' in x['tags'] for x in texts if 'tags' in x), int(mode == 'group'))
-            if mode == 'fine':
-                target = next(x for x in texts if x['text'] == 'Cm7')
-                view.chart_canvas.gettags.return_value = target['tags']
-                view._chart_pointer(None)
-                view.playback.seek.assert_called_once_with(.625)
-                self.assertIn('Cm7', view.chart_cue.configure.call_args.kwargs['text'])
+        with patch('app.tkfont.Font') as font:
+            font.return_value.measure.return_value = 38
+            view._draw_chart_page(340)
+        self.assertEqual(view.chart_canvas.create_rectangle.call_count, 16)
+        texts = [c.kwargs for c in view.chart_canvas.create_text.call_args_list]
+        self.assertTrue(any('Bb/D' in x['text'] for x in texts))
+        self.assertTrue(any('실음 C/E' in x['text'] for x in texts))
+        self.assertEqual(len(view.chart_labels), 5)
+        target = next(x for x in texts if x['text'] == 'Cm7')
+        view.chart_canvas.gettags.return_value = target['tags']
+        view._chart_pointer(None)
+        view.playback.seek.assert_called_once_with(.625)
         self.assertEqual(view.chart_analysis['events'][1]['symbol'], 'Dm7')
 
     def test_weak_pulse_does_not_inherit_guitar_tempo(self):

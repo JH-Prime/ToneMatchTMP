@@ -112,8 +112,8 @@ class EvidencePcmTests(unittest.TestCase):
                     pdf = Path(folder) / (method + '.pdf')
                     save_chart_pdf(restored, pdf)
                     text = '\n'.join(page.extract_text() for page in PdfReader(pdf).pages)
-                    self.assertIn('Observed: C |', text)
-                    self.assertIn('Observed: D |', text)
+                    self.assertNotIn('Observed: C |', text)
+                    self.assertNotIn('Observed: D |', text)
 
 
 if __name__ == '__main__':

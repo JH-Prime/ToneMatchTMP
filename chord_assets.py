@@ -36,14 +36,18 @@ def cached_download(filename, url, sha256, size, cancel_requested=None, *, progr
         root.mkdir(parents=True, exist_ok=True)
     target = root / filename
     _cancel(cancel_requested)
-    if target.is_file() and target.stat().st_size == size:
-        with target.open('rb') as stream:
+    # v0.1.21 setup stored the same pinned weights with the chord assets.
+    candidates = (target, root.parent / 'chord-engines' / filename) if resource == 'tone' else (target,)
+    for candidate in candidates:
+        if not candidate.is_file() or candidate.stat().st_size != size:
+            continue
+        with candidate.open('rb') as stream:
             digest = hashlib.sha256()
             while block := stream.read(4 * 1024 * 1024):
                 _cancel(cancel_requested)
                 digest.update(block)
             if digest.hexdigest() == sha256:
-                return target
+                return candidate
     request = urllib.request.Request(url, headers={'User-Agent': f'ToneMatchTMP-{resource}-analysis'})
     temp = None
     try:

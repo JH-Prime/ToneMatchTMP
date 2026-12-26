@@ -49,7 +49,7 @@ class ChordControlTests(unittest.TestCase):
     def test_analysis_button_passes_the_selected_method_to_worker(self):
         """화면에서 고른 방식이 두 분석 목적의 작업자 요청에 그대로 전달된다."""
         with tempfile.TemporaryDirectory() as folder, hidden_chart_application(Path(folder)) as (root, app):
-            for method in ('CQT', 'FFT'):
+            for method in ('Chordino', 'madmom'):
                 for chords_only in (False, True):
                     app.worker = None
                     app.chord_method_var.set(chord_method_choice(method.lower(), app.language))
@@ -87,11 +87,11 @@ class ChordControlTests(unittest.TestCase):
             self.assertEqual(len(app.purpose_buttons), 2)
             app.purpose_buttons[1].invoke()
             self.assertTrue(app.chords_only_var.get())
-            app.chord_method_var.set(chord_method_choice('fft', app.language))
+            app.chord_method_var.set(chord_method_choice('chordino', app.language))
             app.language_var.set(LANGUAGE_LABELS['en'])
             app._change_language()
             self.assertTrue(app.chords_only_var.get())
-            self.assertEqual(app.chord_method_var.get(), chord_method_choice('fft', 'en'))
+            self.assertEqual(app.chord_method_var.get(), chord_method_choice('chordino', 'en'))
             app.worker = Mock(is_alive=lambda: True)
             app._update_analysis_availability()
             self.assertTrue(all('disabled' in button.state() for button in app.purpose_buttons))

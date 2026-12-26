@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 from app import ToneMatchApp
 from chord_chart import build_chord_chart
 from chord_edits import effective_voicing, set_correction
-from chart_pdf import _detail_lines, _font
+from chart_reading import chart_text
 from i18n import tr
 from report import save_html
 
@@ -30,11 +30,7 @@ def uncertain_result(language="en", reason="weak_match"):
 
 
 def ui_text(result):
-    """생산 렌더러의 위젯 경계만 가짜 객체로 대체한다."""
-    view = SimpleNamespace(language=result["language"], result=result, voicing_text=Mock(),
-                           _format_time=ToneMatchApp._format_time)
-    ToneMatchApp._render_voicing(view, effective_voicing(result))
-    return "".join(call.args[1] for call in view.voicing_text.insert.call_args_list)
+    return chart_text(build_chord_chart(effective_voicing(result), bpm=120), 0, result["language"])
 
 
 def html_text(result):
@@ -42,14 +38,6 @@ def html_text(result):
     with patch("pathlib.Path.write_text") as write:
         save_html(result, "not-written.html")
     return write.call_args.args[0]
-
-
-def pdf_detail_text(result):
-    """PDF의 실제 줄바꿈·상세 생성 경로를 사용하되 파일은 생성하지 않는다."""
-    _font()
-    analysis = effective_voicing(result)
-    chart = build_chord_chart(analysis, bpm=120, duration_seconds=1.)
-    return "\n".join(_detail_lines(chart["pages"][0], analysis["events"], result["language"], chart["priority"]))
 
 
 class UncertaintyDisplayTests(unittest.TestCase):
@@ -73,7 +61,7 @@ class UncertaintyDisplayTests(unittest.TestCase):
             path = Path(folder) / 'root.json'
             save_json(data, path)
             restored = load_result(path, 'en')
-            for render in (ui_text, html_text, pdf_detail_text):
+            for render in (html_text,):
                 output = render(restored)
                 for text in ('Chord name · Cmaj7/E', 'madmom Am', 'Chordino Cmaj7/E', 'Label source · Chordino'):
                     self.assertIn(text, output)
@@ -84,13 +72,13 @@ class UncertaintyDisplayTests(unittest.TestCase):
             text = PdfReader(pdf).pages[0].extract_text()
             self.assertIn('Root first', text)
             self.assertIn('madmom + Chordino', text)
-            self.assertIn('Chord name · Cmaj7/E', text)
+            self.assertNotIn('Label source', text)
             edited = set_correction(restored, 0, 'Bb7/D')
             self.assertIn('<b>Bb</b>', html_text(edited))
             self.assertNotIn('Label source · Chordino', html_text(edited))
             restored['chord_voicing']['priority'] = 'chord'
             self.assertIn('<b>Cmaj7/E</b>', html_text(restored))
-            self.assertIn('Root · C', ui_text(restored))
+            self.assertIn('Cmaj7/E', ui_text(restored))
             restored['chord_voicing']['priority'] = 'guess'
             save_json(restored, path)
             with self.assertRaisesRegex(ValueError, 'priority'):
@@ -100,16 +88,14 @@ class UncertaintyDisplayTests(unittest.TestCase):
         self.enterContext(patch("tkinter.Tk", side_effect=AssertionError("No windows allowed")))
         self.enterContext(patch("tkinter.Toplevel", side_effect=AssertionError("No windows allowed")))
 
-    def test_unknown_ui_shows_candidates_and_observed_notes_below_unresolved_label(self):
+    def test_unknown_ui_only_shows_question_mark(self):
         for language in ("ko", "en"):
             with self.subTest(language=language):
                 result = uncertain_result(language)
                 text = ui_text(result)
-                self.assertIn("Cmaj7", text)
-                self.assertIn(tr("ui.voicing_observed_notes", language), text)
-                self.assertLess(text.index(tr("ui.voicing_unknown", language)), text.index("Cmaj7"))
-                self.assertNotIn(tr("ui.voicing_empty", language), text)
-                self.assertIn(tr("ui.voicing_candidates_available", language), text)
+                self.assertIn("?", text)
+                self.assertNotIn("Cmaj7", text)
+                self.assertNotIn(tr("ui.voicing_observed_notes", language), text)
 
     def test_unknown_html_shows_candidates_and_evidence_without_promoting_primary_symbol(self):
         text = html_text(uncertain_result())
@@ -130,7 +116,7 @@ class UncertaintyDisplayTests(unittest.TestCase):
                     result = uncertain_result(language, reason)
                     row = result["chord_voicing"]["events"][0]
                     row["alternatives"] = [{"symbol": symbol} for symbol in candidates]
-                    for render in (ui_text, html_text, pdf_detail_text):
+                    for render in (html_text,):
                         text = render(result)
                         self.assertIn(term, text)
                         for symbol in candidates:
@@ -139,7 +125,7 @@ class UncertaintyDisplayTests(unittest.TestCase):
     def test_weak_match_reason_is_consistent_in_all_details(self):
         result = uncertain_result()
         expected = "Chord candidates have weak or competing evidence."
-        for render in (ui_text, html_text, pdf_detail_text):
+        for render in (html_text,):
             with self.subTest(renderer=render.__name__):
                 self.assertIn(expected, render(result))
 
@@ -148,7 +134,7 @@ class UncertaintyDisplayTests(unittest.TestCase):
         event = result["chord_voicing"]["events"][0]
         event["alternatives"] = []
         event["evidence"]["observed_pitch_classes"] = []
-        for render in (ui_text, html_text, pdf_detail_text):
+        for render in (html_text,):
             with self.subTest(renderer=render.__name__):
                 text = render(result)
                 self.assertIn("The signal is too quiet to identify a chord.", text)
@@ -159,7 +145,7 @@ class UncertaintyDisplayTests(unittest.TestCase):
         result = uncertain_result()
         result["chord_voicing"]["events"][0]["evidence"] = {}
         result["chord_voicing"]["events"][0]["alternatives"] = []
-        for render in (ui_text, html_text, pdf_detail_text):
+        for render in (html_text,):
             with self.subTest(renderer=render.__name__):
                 text = render(result)
                 self.assertIn("There is not enough evidence to identify a chord.", text)
@@ -177,7 +163,7 @@ class UncertaintyDisplayTests(unittest.TestCase):
         event = result["chord_voicing"]["events"][0]
         event["pitch_classes"] = [2, 6, 9]
         event["evidence"].pop("observed_pitch_classes")
-        for render in (ui_text, html_text, pdf_detail_text):
+        for render in (html_text,):
             with self.subTest(renderer=render.__name__):
                 self.assertNotIn("D · F♯ · A", render(result))
 
@@ -185,7 +171,7 @@ class UncertaintyDisplayTests(unittest.TestCase):
         original = uncertain_result()
         snapshot = deepcopy(original)
         corrected = set_correction(original, 0, "Dm")
-        for render in (ui_text, html_text, pdf_detail_text):
+        for render in (html_text,):
             with self.subTest(renderer=render.__name__):
                 text = render(corrected)
                 self.assertIn("Dm", text)

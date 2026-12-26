@@ -55,9 +55,12 @@ class ChordMethodTests(unittest.TestCase):
     def test_method_routes_and_identity_survives_saved_result_and_language(self):
         audio = chord_audio([48, 52, 55])
         with tempfile.TemporaryDirectory() as folder:
-            for method in ('cqt', 'fft'):
+            for method in ('madmom', 'chordino'):
                 for purpose in ('chords', 'tone'):
-                    with self.subTest(method=method, purpose=purpose), patch('engine.decode_segment', return_value=(audio, 22050, 3)), patch('engine.separate_guitar_wav', side_effect=AssertionError('No AI')):
+                    with (self.subTest(method=method, purpose=purpose),
+                          patch('engine.tone_afx.analyze', return_value=dict(method='afx', family='clean', uncertain=False, detail_uncertain=True, candidates=['Clean'], windows=2, agreement=2, flux=0.1, sustain=0.5)),
+                          patch('chord_chordino.run_chordino', return_value=[(0,3,'C')]),
+                          patch('chord_madmom.run_madmom', return_value=[(0,3,'C')]), patch('engine.decode_segment', return_value=(audio, 22050, 3)), patch('engine.separate_guitar_wav', side_effect=AssertionError('No AI'))):
                         result = engine.analyze_file('fixture.wav', 30, 33, 'unknown', 'isolated', 'frfr',
                                                      analysis_kind=purpose, chord_method=method)
                         self.assertEqual(result['chord_voicing']['method_id'], method)
@@ -68,12 +71,12 @@ class ChordMethodTests(unittest.TestCase):
                         engine.save_json(result, path)
                         restored = load_result(path, 'en')
                         self.assertEqual(restored['chord_voicing']['method_id'], method)
-                        self.assertIn(method.upper(), ' '.join(voicing_context_lines(restored['chord_voicing'], 'en')))
+                        self.assertIn(('Chordino' if method == 'chordino' else 'madmom'), ' '.join(voicing_context_lines(restored['chord_voicing'], 'en')))
                         output = Path(folder) / 'result.html'
                         save_html(restored, output)
-                        self.assertIn(method.upper(), output.read_text(encoding='utf-8'))
+                        self.assertIn(('Chordino' if method == 'chordino' else 'madmom'), output.read_text(encoding='utf-8'))
                         if purpose == 'chords':
-                            self.assertEqual(restored['model_guide'], method.upper())
+                            self.assertEqual(restored['model_guide'], ('Chordino' if method == 'chordino' else 'madmom'))
 
     def test_invalid_method_is_rejected_before_decode_and_on_reopen(self):
         with patch('engine.decode_segment', side_effect=AssertionError('Validate before decode')):

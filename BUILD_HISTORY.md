@@ -4,6 +4,10 @@
 
 This append-only record tracks source scope, verification, and artifact hashes. Keep the newest entry first and never rewrite dates or hashes for an artifact that was already shared.
 
+## v0.1.22 · 2026-12-26
+
+코드 분석 선택지를 네 가지로 줄이고 톤은 AFx-Rep으로 통일했다. 설치기와 앱의 모델 경로를 맞췄다. 첫 마디부터 끝까지 이어지는 코드표, 마디별 가사, 코드명이 있는 TAB·오선보 연주 예시, 사용자 리포트, 허용된 링크를 통한 반주 WAV 만들기를 추가했다. 합성 검증과 한 악보의 일부 운지 비교는 음원 채보 정확도와 별개다. [검증 기록](QA_REPORT_v0.1.22.json)
+
 ## v0.1.21 · 2026-12-21
 
 YouTube와 권리자가 허용한 동영상 한 개의 오디오를 로컬에서 분석할 수 있게 했다. 최초 동의 후 외부 도구 두 개를 검증하며 일반 파일 분석에는 필요하지 않다. 링크 입력과 도구 동작은 합성 데이터와 로컬 메타데이터로 시험했다.

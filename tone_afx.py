@@ -140,7 +140,7 @@ def analyze(samples, rate, cancel=None, progress=None):
     _check(cancel)
     windows = windows_for(samples, rate)
     if windows is None:
-        return dict(method='tmp', fallback='weak')
+        return dict(method='unavailable', reason='weak')
     try:
         bank = read_bank()
         path = cached_download('afx-rep-3587c4f3.ckpt', URL, SHA256, SIZE, cancel,
@@ -158,7 +158,7 @@ def analyze(samples, rate, cancel=None, progress=None):
     except (OSError, ValueError, RuntimeError, KeyError, ImportError, MemoryError, EOFError,
             http.client.HTTPException, pickle.UnpicklingError):
         _check(cancel)
-        return dict(method='tmp', fallback='unavailable')
+        return dict(method='unavailable', reason='unavailable')
 
 
 def texture(windows):
@@ -175,11 +175,11 @@ def texture(windows):
 def summary(match, language):
     """Describe evidence without implying identification of specific hardware."""
     ko = language == 'ko'
-    if match.get('fallback') == 'weak':
-        return '기타 신호가 약해 기존 TMP를 사용했습니다.' if ko else 'Weak guitar signal. Used classic TMP.'
-    if match.get('fallback'):
-        return ('AFx-Rep을 불러올 수 없어 기존 TMP를 사용했습니다. 연결과 저장 공간을 확인하세요.'
-                if ko else 'AFx-Rep unavailable. Used classic TMP. Check connection and storage.')
+    if match.get('reason') == 'weak':
+        return 'AFx-Rep이 기타 소리를 감지하지 못했습니다. 기타가 잘 들리는 구간을 선택하세요.' if ko else 'Weak guitar signal. Choose a passage with audible guitar for AFx-Rep.'
+    if match.get('method') == 'unavailable':
+        return ('AFx-Rep을 불러오지 못했습니다. 인터넷 연결과 저장 공간을 확인하고 다시 시도하세요.'
+                if ko else 'AFx-Rep unavailable. Check connection and storage.')
     if match.get('method') != 'afx':
         return ''
     family = FAMILIES.index(match['family'])

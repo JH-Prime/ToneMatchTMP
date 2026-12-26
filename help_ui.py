@@ -10,11 +10,8 @@ HELP = {
         ('톤 분석과 동시에 분리', '믹서에서 먼저 들을 악기를 선택하세요. 선택한 악기는 솔로로 켜집니다. 나머지 채널도 같은 구간에서 바로 조절할 수 있습니다. 아무것도 고르지 않으면 믹서용 파일을 만들지 않습니다. 기타 단독 입력과 코드 전용 분석에서는 생략합니다.'),
         ('Separate during tone analysis', 'Choose what to solo in the mixer. All six tracks remain adjustable for this excerpt. Leave everything unchecked to skip mixer storage. This option is off for isolated guitar and chords only.')),
     'shapes': (
-        ('연주 코드와 실음', '모든 줄을 같은 간격으로 내리거나 올린 값과 카포 위치를 고르세요. 큰 글씨는 연주 코드, 작은 글씨는 실제 소리입니다. 수정과 근거는 실음 기준입니다. 드롭 D처럼 일부 줄만 바꾸는 튜닝은 지원하지 않습니다.'),
-        ('Shapes and concert pitch', 'Set the tuning shift for all strings and the capo fret. Play the large chord. The smaller label, evidence and edits use concert pitch. Individual string tunings such as drop D are not represented.')),
-    'grid_view': (
-        ('코드표 읽기', '기본은 한 줄 한 마디입니다. 빈 칸은 앞 코드를 유지하고 ?는 미확정입니다. 4마디 묶음은 4/4에서 16박, 세부 보기는 한 박을 네 칸으로 나눕니다. 마디 설정에서 BPM과 첫 강박을 조정할 수 있습니다.'),
-        ('Reading beat cells', 'Each row shows a measure. Blank cells sustain a chord and ? means unresolved. Group four bars for 16 beats in 4/4 or divide each beat into four. Adjust tempo and the first downbeat in Grid settings.')),
+        ('연주 코드와 실음', '모든 줄을 같은 간격으로 내리거나 올린 값과 카포 위치를 고르세요. 큰 글씨는 연주 코드, 작은 글씨는 실제 소리입니다. 수정은 실음 기준입니다. 드롭 D처럼 일부 줄만 바꾸는 튜닝은 지원하지 않습니다.'),
+        ('Shapes and concert pitch', 'Set the tuning shift for all strings and the capo fret. Play the large chord. The smaller label and edits use concert pitch. Individual string tunings such as drop D are not represented.')),
     'source': (
         ('처음 분석하기', '코드 진행을 보려면 코드 분석을, 기타 소리를 맞추려면 톤 분석을 고르세요.\n\n파일을 선택한 뒤 분석을 시작하세요. 처음에는 짧은 구간으로 시험하면 결과를 비교하기 쉽습니다.'),
         ('First analysis', 'Choose chord analysis for a progression or tone analysis to match a guitar sound.\n\nChoose a file and start analysis. Try a short passage first to compare results.')),
@@ -22,8 +19,8 @@ HELP = {
         ('근음과 코드명', '화음의 중심음을 빠르게 보려면 근음 중심을, 화음의 종류까지 보려면 코드명 중심을 고르세요.\n\nC/E의 근음은 C이고 낮게 연주하는 음은 E입니다.'),
         ('Roots and names', 'Use Root first for harmonic roots and Chord name first for chord quality and inversions.\n\nIn C/E the root is C and the bass is E.')),
     'method': (
-        ('코드 분석 방식 고르기', '근음은 ChordFormer, 상세 코드는 Chordino, 전체 믹스는 ChordFormer 조합부터 시도해 보세요.\n\nFFT는 기본 분석, CQT는 음높이 비교에 적합합니다. 외부 모델은 처음에 다운로드가 필요할 수 있습니다.'),
-        ('Choosing a method', 'Try ChordFormer for roots, Chordino for detailed chords or the ChordFormer combination for a full mix.\n\nUse FFT for a baseline and CQT to compare pitches. Some models need an initial download.')),
+        ('코드 분석 방식 고르기', '상세 코드는 Chordino, 근음은 ChordFormer를 추천합니다. 장·단화음은 madmom, 두 방식의 결과를 함께 활용하려면 madmom + Chordino를 고르세요.'),
+        ('Choosing a method', 'Try Chordino for detailed chords, ChordFormer for roots, madmom for major and minor chords or madmom + Chordino to combine both estimates.')),
     'ui.input_method': (
         ('입력 방법', '파일을 고르거나 허용된 YouTube 영상의 링크를 붙여넣으세요. 직접 연주를 분석할 때는 녹음 입력을 고른 뒤 장치를 확인하세요.'),
         ('Input method', 'Choose a recording or paste a permitted YouTube video link. For a live take, select recording input and check the capture device first.')),
@@ -49,14 +46,14 @@ HELP = {
         ('출력 연결', '멀티이펙터 뒤에 실제로 연결할 장비에 맞추세요. 결과에서 캐비닛이나 출력 처리에 관한 안내를 확인한 후 적용하세요.'),
         ('Output connection', 'Select the equipment connected after your processor. Check the cabinet and output advice in the recipe before applying it.')),
     'tone': (
-        ('기타 톤 분석', '기존 TMP는 소리의 특징으로 추천합니다. 효과 종류를 비교하려면 AFx-Rep을 선택하세요. 처음에 약 1.16 GB를 받습니다.\n\n후보는 소리가 비슷한 효과이며 실제 사용한 페달과 다를 수 있습니다.'),
-        ('Guitar tone', 'Classic TMP uses sound features. Choose AFx-Rep to compare effect types. Its first download is about 1.16 GB.\n\nMatches are similar sounds and may differ from the actual pedal.')),
+        ('기타 톤 분석', 'AFx-Rep으로 기타 소리와 비슷한 효과를 찾습니다. 실제 사용한 페달과 다를 수 있습니다. 설치할 때 약 1.16 GB의 모델을 준비합니다. 없으면 분석할 때 받습니다.'),
+        ('Guitar tone', 'AFx-Rep compares the guitar with effect families. It cannot identify the actual pedal. Setup prepares the 1.16 GB model. Missing weights download on first use.')),
     'device': (
         ('장비 선택', '톤을 적용할 장비를 고르세요. 선택한 장비에 따라 추천 가능한 모델이 달라집니다. 코드만 분석할 때는 톤 설정을 바꾸지 않아도 됩니다.'),
         ('Device', 'Pick the processor you will use. This affects the models available for tone recommendations. For chords alone you can leave tone settings unchanged.')),
     'chart': (
-        ('코드표 읽기', '큰 글씨가 선택한 분석 기준입니다. 박 숫자는 코드가 시작되는 위치입니다. ↳는 앞 마디에서 이어지는 음, *는 직접 수정한 코드, ?는 미확정입니다.\n\n코드를 두 번 누르면 아래에서 근거와 후보를 확인할 수 있습니다.'),
-        ('Reading the chart', 'Large type follows your selected priority. The beat marks each onset. ↳ carries over a chord, * marks an edit and ? means unresolved.\n\nDouble-click a chord to inspect its evidence and alternatives below.')),
+        ('코드표 읽기', '한 줄이 한 마디, 한 칸이 한 박입니다. 빈 칸은 앞 코드를 이어 연주하세요. ?는 미확정, *는 직접 수정한 코드입니다. 두 번 누르면 수정할 수 있습니다. 마디 설정에서 키를 고르면 도수가 표시됩니다.'),
+        ('Reading the chart', 'Each row is a measure and each cell is a beat. Blank cells sustain the chord. ? means unresolved and * marks an edit. Double-click to edit. Select the concert key in settings for degrees.')),
     'ui.chart_bpm': (
         ('BPM 맞추기', '1분 동안의 박 수입니다. 박이 일정하게 밀리면 추정값을 조절하고 적용하세요. 범위는 20~300이며 곡 중간의 템포 변화는 따라가지 않습니다.'),
         ('BPM', 'Set beats per minute from 20 to 300 and apply. If the grid drifts, adjust the estimate. A single tempo applies to the whole excerpt.')),
@@ -67,11 +64,11 @@ HELP = {
         ('첫 마디 시작', '선택한 분석 구간이 시작된 뒤 첫 마디까지 걸리는 초를 입력하고 적용하세요.\n\n원곡 30초부터 분석했다면 2를 입력할 때 첫 마디가 원곡 32초에 맞춰집니다.'),
         ('First downbeat', 'Enter seconds from the start of the selected excerpt to the first bar and apply.\n\nIf the excerpt begins 30 seconds into the track, entering 2 puts bar one at 32 seconds.')),
     'playback': (
-        ('재생과 반복', '마디를 누르거나 좌우 방향키로 선택한 뒤 반복을 켜고 재생하세요. 따라가기를 켜면 재생 위치에 맞춰 페이지가 바뀝니다.\n\n저장한 결과를 열었다면 도구에서 원본 음원을 다시 연결하세요.'),
-        ('Playback and loop', 'Click a bar or select it with the arrow keys, enable loop and press play. Follow tracks the current page.\n\nAfter opening saved results, reconnect the original audio from Tools.')),
+        ('재생과 반복', '마디를 누르거나 좌우 방향키로 선택한 뒤 반복을 켜고 재생하세요. 따라가기를 켜면 재생 중인 마디까지 자동으로 스크롤합니다.\n\n저장한 결과를 열었다면 도구에서 원본 음원을 다시 연결하세요.'),
+        ('Playback and loop', 'Click a bar or select it with the arrow keys, enable loop and press play. Follow scrolls to the current measure.\n\nAfter opening saved results, reconnect the original audio from Tools.')),
     'edit': (
-        ('코드 수정과 PDF 저장', '마디를 선택하고 Enter를 누르세요. 구간을 골라 Dm9, C/E, Gsus4 또는 ?를 입력하고 적용합니다.\n\n도구 메뉴에서 실행 취소와 16마디 코드표 PDF 저장을 할 수 있습니다.'),
-        ('Editing and PDF', 'Select a bar and press Enter. Choose an interval, enter Dm9, C/E, Gsus4 or ? and apply.\n\nUse Tools to undo a change or save a 16-bar chart PDF.')),
+        ('코드 수정과 PDF 저장', '마디를 선택하고 Enter를 누르세요. 구간을 골라 Dm9, C/E, Gsus4 또는 ?를 입력하고 적용합니다.\n\n도구 메뉴에서 실행 취소와 코드표 PDF 저장을 할 수 있습니다.'),
+        ('Editing and PDF', 'Select a bar and press Enter. Choose an interval, enter Dm9, C/E, Gsus4 or ? and apply.\n\nUse Tools to undo a change or save a chord chart PDF.')),
     'save': (
         ('분석 결과 저장', '수정한 코드와 마디 설정을 다시 열려면 JSON으로 저장하세요. 브라우저에서 결과를 읽으려면 HTML을 선택하세요. 공유 전 파일 이름과 경로가 들어 있는지 확인하세요.'),
         ('Save results', 'Save JSON to reopen edits and timing settings. Choose HTML to read a report in a browser. Check for filenames and paths before sharing.')),
@@ -79,8 +76,8 @@ HELP = {
         ('악기별 믹서', '입력을 고르고 분리를 준비하세요. 솔로로 한 파트를 듣거나 뮤트로 연습할 파트를 끕니다.\n\n각 악기 옆 WAV는 개별 저장, 믹스 WAV 저장은 조절한 반주 저장입니다.'),
         ('Stem mixer', 'Choose input and prepare the stems. Solo one part to hear it alone or mute the part you want to play.\n\nUse WAV beside a part for a single stem and Save mix WAV for the adjusted backing.')),
     'guitar': (
-        ('분리한 기타 분석', '분리 준비가 끝나면 기타 분석을 누르세요. WAV를 따로 저장하지 않고 기타 파트만 FFT로 확인합니다. 원래 전체 곡 코드표는 유지됩니다.'),
-        ('Isolated guitar', 'Prepare the stems and run guitar analysis to check the guitar part with FFT. No WAV export is needed. The full song chart stays intact.')),
+        ('분리한 기타 분석', '분리 준비가 끝나면 기타 분석을 누르세요. WAV를 따로 저장하지 않고 기타 파트만 Chordino로 확인합니다. 원래 전체 곡 코드표는 유지됩니다.'),
+        ('Isolated guitar', 'Prepare the stems and run guitar analysis to check the guitar part with Chordino. No WAV export is needed. The full song chart stays intact.')),
     'practice': (
         ('연습 반주', '코드표에 | Dm7 | G7 | Cmaj7 | 처럼 마디를 나눠 입력하세요. 미리보기에서 코드를 확인한 뒤 반주 스타일과 빠르기를 고르고 재생하세요.'),
         ('Practice backing', 'Type bars such as | Dm7 | G7 | Cmaj7 | in the chart. Check the preview, choose a style and tempo, then play.')),
@@ -118,32 +115,24 @@ HELP = {
 
 
 def configure_help_style(root, style, font):
-    """Transparent circular icon with a larger keyboard and pointer target."""
-    size = max(24, round(root.winfo_fpixels("19p")))
-    if "HelpRing" not in style.element_names():
-        images = []
-        for stroke, fill in (("#eff6ff", "#1e3043"), ("#54e6bd", "#11453e")):
-            image = tk.PhotoImage(master=root, width=size, height=size)
-            radius = size / 2 - 2
-            for y in range(size):
-                for x in range(size):
-                    distance = ((x + .5 - size / 2) ** 2 + (y + .5 - size / 2) ** 2) ** .5
-                    if distance <= radius:
-                        image.put(stroke if distance > radius - max(1.4, size / 18) else fill, (x, y))
-            images.append(image)
-        root._help_images = images
-        style.element_create("HelpRing", "image", images[0], ("active", images[1]), ("focus", images[1]))
-    style.layout("Help.TButton", [("HelpRing", {"sticky": "", "children": [
-        ("Button.label", {"sticky": ""})]})])
-    style.configure("Help.TButton", anchor="center", foreground="#ffffff", padding=0,
-                    font=(font, 10, "bold"), borderwidth=0)
-    style.map("Help.TButton", foreground=[("active", "#76ffda"), ("focus", "#76ffda")])
+    """Windows의 벡터 도움말 글리프를 사용하고 키보드 초점을 색으로 구분한다."""
+    from tkinter import font as tkfont
+    root.help_symbol = "\ue897" if "Segoe MDL2 Assets" in tkfont.families(root) else "?"
+    face = "Segoe MDL2 Assets" if root.help_symbol != "?" else font
+    style.layout("Help.TButton", [("Button.padding", {"sticky": "nsew", "children": [
+        ("Button.label", {"sticky": "nsew"})]})])
+    style.configure("Help.TButton", anchor="center", foreground="#a2b8cc", padding=(4, 3),
+                    font=(face, 11), borderwidth=0, background="#182430")
+    style.map("Help.TButton", foreground=[("pressed", "#ffffff"), ("active", "#5ae5be"),
+                                          ("focus", "#5ae5be")])
 
 
 def help_button(parent, key, language):
     title, text = HELP[key][0 if language == 'ko' else 1]
-    button = ttk.Button(parent, text='?', width=1, style='Help.TButton', takefocus=True,
-                        cursor='hand2', command=lambda: show_help(button, title, text, language))
+    button = ttk.Button(parent, text=getattr(parent._root(), "help_symbol", "?"), width=2,
+                        style='Help.TButton', takefocus=True, cursor='hand2',
+                        command=lambda: show_help(button, title, text, language))
+
     def activate(_event):
         button.invoke()
         return 'break'

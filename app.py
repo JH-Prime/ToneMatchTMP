@@ -31,8 +31,7 @@ from tkinter import filedialog, messagebox, font as tkfont
 import tkinter as tk
 from tkinter import ttk
 
-from chart_reading import (ChartReader, chart_columns, symbol_size, draw_beat_grid,
-                           playing_shift, playing_labels)
+from chart_reading import ChartReader, chart_text, draw_beat_grid, playing_shift
 from help_ui import configure_help_style, HELP, help_button
 from tkinter.scrolledtext import ScrolledText
 from uuid import uuid4
@@ -58,16 +57,13 @@ import numpy as np
 from catalog import APP_VERSION, BUILD_DATE, CHANGELOG, MODEL_GUIDE_REVISION, TARGET_FIRMWARE
 from chord_chart import build_chord_chart, initial_chart_settings, uncertainty_description
 import tone_afx
-from chord_methods import METHODS, PRIORITIES
+from chord_methods import ACTIVE_METHODS, DEFAULT_METHOD, PRIORITIES
 from chord_edits import effective_voicing, set_correction, load_result
 from chord_edit_ui import ChordEditor
 from debug_info import (
     PIPELINE_BLOCKS,
-    block_by_id,
-    block_for_progress,
     changelog_as_text,
     code_for_block,
-    localized_block,
     source_file_path,
 )
 from devices import (
@@ -85,8 +81,7 @@ from engine import (
     relocalize_result,
     save_json,
 )
-from i18n import (LANGUAGE_LABELS, chord_method_choice, choice_code, choice_label, choice_values, language_code, tr, voicing_context_lines,
-                  chord_display_labels, engine_evidence_line)
+from i18n import (LANGUAGE_LABELS, chord_method_choice, choice_code, choice_label, choice_values, language_code, tr)
 from harmony_reference import (
     chord_options, scale_options, diatonic_options,
     get_chord_reference, get_scale_reference, get_diatonic_reference,
@@ -220,8 +215,6 @@ class ToneMatchApp:
         _center_window(root, 1320, 880)
         self.root.configure(bg=COLORS["bg"])
         self.data_root = _runtime_data_root()
-        self.log_root = self.data_root / "logs"
-        self.log_root.mkdir(parents=True, exist_ok=True)
         self.result: dict | None = None
         self.worker: threading.Thread | None = None
         self.record_worker: threading.Thread | None = None
@@ -270,8 +263,7 @@ class ToneMatchApp:
         self.mix_code = "auto"
         self.output_code = "frfr"
         self.compute_backend_code = "auto"
-        self.tone_method_code = "tmp"
-        self.chord_method_code = "cqt"
+        self.chord_method_code = DEFAULT_METHOD
         self.chord_priority_code = "chord"
         self.input_method_code = "local"
         self.harmony_root_pc = 0
@@ -280,19 +272,12 @@ class ToneMatchApp:
         self.harmony_degree_index = 0
         self.harmony_chord_size = "triad"
         self.chart_settings: dict | None = None
-        self.chart_page_index = 0
         self.chart_settings_expanded = False
-        self.chart_view_mode = "beats"
         self.chart_tuning = self.chart_capo = 0
         self.chart_tonic = ""
         self.hardware_status: dict[str, object] = {}
         self.hardware_probe_active = False
         self.recipe_texts: list[ScrolledText] = []
-        self.debug_nodes: dict[str, tuple[int, int]] = {}
-        self.debug_log_lines: list[str] = []
-        self.active_debug_block = "input"
-        self.selected_debug_block = "input"
-        self.completed_debug_blocks: set[str] = {"boot"}
         self._load_settings()
         self.stem_compute_backend_code = self.compute_backend_code
 
@@ -303,7 +288,6 @@ class ToneMatchApp:
         self.language_var = tk.StringVar(value=LANGUAGE_LABELS[self.language])
         self.device_var = tk.StringVar()
         self.chords_only_var = tk.BooleanVar(value=False)
-        self.tone_method_var = tk.StringVar(value=self.tone_method_code)
         self.chord_method_var = tk.StringVar()
         self.chord_priority_var = tk.StringVar(value=self.chord_priority_code)
         self.qc_firmware_var = tk.StringVar(value='4.1.1')
@@ -313,7 +297,6 @@ class ToneMatchApp:
         self.compute_var = tk.StringVar()
         self.input_method_var = tk.StringVar()
         self.capture_var = tk.StringVar()
-        self.developer_var = tk.BooleanVar(value=False)
         self.stem_source_var = tk.StringVar()
         self.stem_destination_var = tk.StringVar()
         self.stem_start_var = tk.StringVar(value="0")
@@ -357,9 +340,7 @@ class ToneMatchApp:
         candidate_compute = str(settings.get("compute_backend", self.compute_backend_code))
         if candidate_compute in {"auto", "cuda", "cpu"}:
             self.compute_backend_code = candidate_compute
-        if settings.get("tone_method") in ("tmp", "afx"):
-            self.tone_method_code = settings["tone_method"]
-        if settings.get("chord_method") in METHODS:
+        if settings.get("chord_method") in ACTIVE_METHODS:
             self.chord_method_code = settings["chord_method"]
         if settings.get("chord_priority") in PRIORITIES:
             self.chord_priority_code = settings["chord_priority"]
@@ -370,7 +351,6 @@ class ToneMatchApp:
             "language": self.language,
             "device_id": self.device_id,
             "compute_backend": self.compute_backend_code,
-            "tone_method": self.tone_method_var.get(),
             "chord_method": self.chord_method_code,
             "chord_priority": self.chord_priority_var.get(),
         }
@@ -424,8 +404,6 @@ class ToneMatchApp:
         style.configure("TNotebook", background=COLORS["panel"], borderwidth=0)
         style.configure("TNotebook.Tab", background="#111a22", foreground=COLORS["muted"], padding=(13, 8), borderwidth=0, font=(font, 9, "bold"))
         style.map("TNotebook.Tab", background=[("selected", COLORS["panel_alt"])], foreground=[("selected", COLORS["accent"])])
-        style.configure("Developer.TCheckbutton", background=COLORS["bg"], foreground=COLORS["muted"], font=(font, 9, "bold"), padding=4)
-        style.map("Developer.TCheckbutton", background=[("active", COLORS["bg"])], foreground=[("selected", COLORS["accent"]), ("active", COLORS["text"])])
         style.configure("Alt.TCheckbutton", background=COLORS["panel_alt"], foreground=COLORS["text"], font=(font, 9), padding=4)
         style.map("Alt.TCheckbutton", background=[("active", COLORS["panel_alt"])], foreground=[("selected", COLORS["accent"]), ("active", COLORS["text"]), ("disabled", "#64727c")])
         style.configure("Purpose.TRadiobutton", background=COLORS["panel"], foreground=COLORS["text"],
@@ -504,14 +482,12 @@ class ToneMatchApp:
             self.device_label.grid_configure(row=0, column=2, padx=(12, 6), pady=0)
             self.device_combo.configure(width=26)
             self.device_combo.grid_configure(row=0, column=3, sticky='ew', pady=0)
-            self.developer_check.grid_configure(row=1, column=3)
         else:
             self.brand.grid()
             self.header_tools.grid_configure(column=1, columnspan=1, sticky='e')
             self.device_label.grid_configure(row=1, column=0, padx=(0, 6), pady=(6, 0))
             self.device_combo.configure(width=39)
             self.device_combo.grid_configure(row=1, column=1, sticky='e', pady=(6, 0))
-            self.developer_check.grid_configure(row=2, column=1)
         ttk.Style(self.root).configure('Results.TNotebook.Tab',
             padding=(5, 4) if compact else (13, 8), font=(self.ui_font, 8 if compact else 9, 'bold'))
 
@@ -531,7 +507,6 @@ class ToneMatchApp:
     def _build_ui(self) -> None:
         """입력·결과·개발자·변경 기록과 하단 상태를 현재 언어로 구성한다."""
         self.recipe_texts.clear()
-        self.debug_nodes.clear()
         self.language_var.set(LANGUAGE_LABELS[self.language])
         self.device_var.set(device_label(self.device_id, self.language))
         self.pickup_var.set(choice_label("pickup", self.pickup_code, self.language))
@@ -540,7 +515,7 @@ class ToneMatchApp:
         self.compute_var.set(choice_label("compute", self.compute_backend_code, self.language))
         self.stem_compute_var.set(choice_label("compute", self.stem_compute_backend_code, self.language))
         self.input_method_var.set(_input_method_label(self.input_method_code, self.language))
-        self.chord_method_labels = {chord_method_choice(code, self.language): code for code in METHODS}
+        self.chord_method_labels = {chord_method_choice(code, self.language): code for code in ACTIVE_METHODS}
         self.chord_method_var.set(chord_method_choice(self.chord_method_code, self.language))
 
         shell = ttk.Frame(self.root, padding=(14, 12, 14, 10))
@@ -560,10 +535,8 @@ class ToneMatchApp:
         ttk.Label(brand, text=tr("app.subtitle", self.language), foreground=COLORS["muted"]).pack(anchor="w", pady=(1, 0))
 
         tools = ttk.Frame(header)
-        from feedback_ui import FeedbackDialog
         ttk.Button(tools, text=tr("feedback.open", self.language), style="Accent.TButton",
-                   command=lambda: FeedbackDialog(self.root, self.language, self.result,
-                                                  selected_bar=self.selected_chart_bar)).grid(
+                   command=self._open_feedback).grid(
                        row=0, column=4, sticky="ne", padx=(10, 0))
         help_button(tools, "feedback", self.language).grid(row=0, column=5, padx=(4, 0))
         self.header_tools = tools
@@ -583,8 +556,6 @@ class ToneMatchApp:
         self.device_combo = ttk.Combobox(tools, textvariable=self.device_var, values=device_values, width=39, state="readonly")
         self.device_combo.grid(row=1, column=1, sticky="e", pady=(6, 0))
         self.device_combo.bind("<<ComboboxSelected>>", self._change_device)
-        self.developer_check = ttk.Checkbutton(tools, text=tr("ui.developer", self.language), variable=self.developer_var, command=self._toggle_developer_mode, style="Developer.TCheckbutton")
-        self.developer_check.grid(row=2, column=1, sticky="e", pady=(5, 0))
         shell.bind('<Configure>', self._resize_header)
 
         left_shell = ttk.Frame(shell, style="Panel.TFrame")
@@ -638,7 +609,7 @@ class ToneMatchApp:
         ttk.Label(method_title, text=tr("analysis.method", self.language), style="Panel.TLabel").pack(side="left")
         help_button(method_title, "method", self.language).pack(side="left", padx=4)
         self.chord_method_combo = ttk.Combobox(method_row, textvariable=self.chord_method_var,
-            values=tuple(self.chord_method_labels), state='readonly', width=1, height=len(METHODS), font=(self.ui_font, 10))
+            values=tuple(self.chord_method_labels), state='readonly', width=1, height=len(ACTIVE_METHODS), font=(self.ui_font, 10))
         self.chord_method_combo.pack(fill='x')
         self.chord_method_combo.bind('<<ComboboxSelected>>', self._change_chord_options)
         self.device_description_label = ttk.Label(method_row, textvariable=self.device_description_var,
@@ -717,17 +688,8 @@ class ToneMatchApp:
         self.output_combo = ttk.Combobox(options, textvariable=self.output_var, values=choice_values("output", self.language), state="readonly")
         self.output_combo.grid(row=3, column=0, columnspan=2, sticky="ew")
         self._field_label(options, "tone", 4, 0, 2)
-        selector = ttk.Frame(options, style="Panel.TFrame")
-        selector.grid(row=5, column=0, columnspan=2, sticky="ew")
-        self.tone_buttons = []
-        for code, caption in (("tmp", "기존 TMP" if self.language == "ko" else "Classic TMP"),
-                              ("afx", "AFx-Rep · 효과 추천" if self.language == "ko" else "AFx-Rep · Effects")):
-            button = ttk.Radiobutton(selector, text=caption, variable=self.tone_method_var, value=code,
-                                     style="Purpose.TRadiobutton", command=self._save_settings, takefocus=True)
-            button.pack(side="left", padx=(0, 8))
-            self.tone_buttons.append(button)
-        hint = ("AFx-Rep 첫 분석 시 모델 1.16 GB 다운로드 · 음원은 PC에서 처리" if self.language == "ko"
-                else "AFx-Rep downloads 1.16 GB on first use. Audio stays on this PC.")
+        hint = ("AFx-Rep · 기타 톤 분석  /  설치 시 모델 준비" if self.language == "ko"
+                else "AFx-Rep · Guitar tone  /  Model prepared during setup")
         ttk.Label(options, text=hint, style="Panel.TLabel", wraplength=330).grid(
             row=6, column=0, columnspan=2, sticky="w", pady=(2, 6))
 
@@ -859,10 +821,7 @@ class ToneMatchApp:
         diag_scroll.grid(row=0, column=1, sticky="ns")
         self.diag_tree.configure(yscrollcommand=diag_scroll.set)
 
-        self._build_debug_tab()
         self._build_changelog_tab()
-        self.notebook.hide(self.debug_tab)
-        self.notebook.hide(self.changelog_tab)
         self._update_copy_availability()
         self._build_stem_removal_tab()
         self._build_harmony_reference_tab()
@@ -883,24 +842,14 @@ class ToneMatchApp:
             self._apply_spectrum_frame(self.last_spectrum_frame, update_comparison=False)
 
     def _build_voicing_tab(self) -> None:
-        """16마디 악보형 보기와 기존 전체 근거 타임라인을 같은 분석 탭에 만든다."""
+        """한 줄에 한 마디씩 전체 코드표를 표시한다."""
         self.voicing_tab = ttk.Frame(self.notebook, style="Alt.TFrame", padding=4)
         self.notebook.add(self.voicing_tab, text=tr("ui.voicing_tab", self.language))
-        self.voicing_tab.rowconfigure(0, weight=1)
         self.voicing_tab.columnconfigure(0, weight=1)
         chart_style = ttk.Style(self.root)
-        chart_style.configure("ChartViews.TNotebook.Tab", padding=(7, 3), font=(self.ui_font, 8))
         chart_style.configure("Chart.TButton", padding=(6, 3), font=(self.ui_font, 8))
-        self.voicing_views = ttk.Notebook(self.voicing_tab, style="ChartViews.TNotebook")
-        self.voicing_views.grid(row=0, column=0, sticky="nsew")
-        self.chart_tab = ttk.Frame(self.voicing_views, style="Alt.TFrame")
-        self.chart_tab.columnconfigure(0, weight=1)
+        self.chart_tab = self.voicing_tab
         self.chart_tab.rowconfigure(2, weight=1)
-        self.voicing_views.add(self.chart_tab, text=tr("ui.chart_view", self.language))
-        self.voicing_details_tab = ttk.Frame(self.voicing_views, style="Alt.TFrame")
-        self.voicing_details_tab.rowconfigure(0, weight=1)
-        self.voicing_details_tab.columnconfigure(0, weight=1)
-        self.voicing_views.add(self.voicing_details_tab, text=tr("ui.chart_details", self.language))
         controls = ttk.Frame(self.chart_tab, style="Alt.TFrame", padding=(4, 4))
         self.chart_controls = controls
         controls.grid(row=0, column=0, sticky="ew")
@@ -926,27 +875,21 @@ class ToneMatchApp:
                    style="Chart.TButton", width=6).grid(
             row=1, column=6, padx=3)
         self.chart_notice_var = tk.StringVar(self.root, value=tr("ui.chart_manual_notice", self.language))
+        ttk.Label(controls, textvariable=self.chart_notice_var, wraplength=350, font=(self.ui_font, 8),
+                  background=COLORS["panel_alt"], foreground=COLORS["muted"]).grid(
+                      row=3, column=0, columnspan=7, sticky="w", padx=3)
         pager = ttk.Frame(self.chart_tab, style="Alt.TFrame", padding=(4, 0, 4, 5))
         pager.grid(row=1, column=0, sticky="ew")
         pager.columnconfigure(2, weight=1)
         self.chart_settings_button = ttk.Button(pager, text=tr("ui.chart_settings", self.language),
                                                 command=self._toggle_chart_settings, style="Chart.TButton", width=11)
         self.chart_settings_button.grid(row=0, column=0, padx=(0, 4))
-        self.chart_previous = ttk.Button(pager, text="‹", width=3, command=self._previous_chart_page, style="Chart.TButton")
-        self.chart_previous.grid(row=0, column=1)
-        self.chart_page_var = tk.StringVar(self.root)
-        ttk.Label(pager, textvariable=self.chart_page_var, anchor="center", width=1,
-                  background=COLORS["panel_alt"], font=(self.ui_font, 9, "bold")).grid(row=0, column=2, sticky="ew")
-        self.chart_next = ttk.Button(pager, text="›", width=3, command=self._next_chart_page, style="Chart.TButton")
-        self.chart_next.grid(row=0, column=3)
+        from chart_notes import open_notes
+        ttk.Button(pager, text="가사 · TAB · 오선보" if self.language == "ko" else "Lyrics · TAB · Staff",
+                   style="Chart.TButton", command=lambda: open_notes(self)).grid(row=0, column=2)
         self.chart_tools = ttk.Menubutton(pager, text=tr('edit.tools', self.language), width=5, style='Chart.TButton')
         self.chart_tools.grid(row=0, column=4, padx=(4, 0))
         help_button(pager, "chart", self.language).grid(row=0, column=5, padx=(4, 0))
-        self.chart_cue = ttk.Label(pager, anchor="center", justify="center", width=1,
-                                   background=COLORS["panel_alt"], foreground=COLORS["accent"],
-                                   font=(self.ui_font, 12, "bold"))
-        self.chart_cue.grid(row=1, column=0, columnspan=6, sticky="ew", pady=(3, 0))
-        self.chart_cue.grid_remove()
         self._build_chart_display_options(pager, controls)
         self.chart_tools_menu = tk.Menu(self.chart_tools, tearoff=False)
         self.chart_tools.configure(menu=self.chart_tools_menu)
@@ -961,7 +904,7 @@ class ToneMatchApp:
         viewport.grid(row=2, column=0, sticky="nsew")
         viewport.rowconfigure(0, weight=1)
         viewport.columnconfigure(0, weight=1)
-        self.chart_canvas = tk.Canvas(viewport, bg="#f5f2e9", width=1, height=1, highlightthickness=0)
+        self.chart_canvas = tk.Canvas(viewport, bg="#182536", width=1, height=1, highlightthickness=0)
         self.chart_canvas.grid(row=0, column=0, sticky="nsew")
         scrollbar = ttk.Scrollbar(viewport, orient="vertical", command=self.chart_canvas.yview)
         self.chart_scrollbar = scrollbar
@@ -984,20 +927,10 @@ class ToneMatchApp:
         self.chart_canvas.bind("<MouseWheel>", self._scroll_chart)
         self.chart_canvas.bind("<Button-4>", self._scroll_chart)
         self.chart_canvas.bind("<Button-5>", self._scroll_chart)
-        self.voicing_text = ScrolledText(self.voicing_details_tab, wrap="word", bg=COLORS["panel_alt"],
-                                        fg=COLORS["text"], selectbackground="#315369", relief="flat",
-                                        padx=18, pady=16, font=(self.ui_font, 10), state="disabled")
-        self.voicing_text.grid(row=0, column=0, sticky="nsew")
-        for tag, options in {
-            "heading": {"font": (self.ui_font, 16, "bold"), "foreground": COLORS["accent"], "spacing3": 7},
-            "intro": {"foreground": COLORS["muted"], "spacing3": 12},
-            "event": {"font": (self.ui_font, 12, "bold"), "foreground": COLORS["blue"], "spacing1": 10, "spacing3": 3},
-            "detail": {"foreground": COLORS["text"], "lmargin1": 18, "lmargin2": 18},
-            "warning": {"foreground": COLORS["warning"], "spacing1": 10},
-        }.items():
-            self.voicing_text.tag_configure(tag, **options)
         self.chart_data = {"pages": []}
         self.chart_reader = ChartReader(self.chart_data)
+        self.chart_bars = {bar["number"]: bar for page in self.chart_data.get("pages", []) for bar in page["bars"]}
+        self.highlighted_bars = set()
         self.active_cue = None
         if not self.result:
             self._draw_chart_page()
@@ -1006,9 +939,6 @@ class ToneMatchApp:
         ko = self.language == "ko"
         strip = ttk.Frame(pager, style="Alt.TFrame")
         strip.grid(row=2, column=0, columnspan=6, sticky="ew", pady=(4, 0))
-        modes = ("beats", "group", "fine", "overview")
-        views = (("한 마디", "4마디 묶음", "16분음표", "전체 보기") if ko else
-                 ("One bar", "Four bars", "16th notes", "Overview"))
         shifts = (0, -1, -2, *range(-3, -13, -1), *range(1, 13))
         tunings = (["표준 튜닝", "반음 다운", "한 음 다운"] if ko else
                    ["Standard", "Half down", "Whole down"])
@@ -1019,14 +949,11 @@ class ToneMatchApp:
                        for note in "C Db D Eb E F F# G Ab A Bb B".split()]
 
         def change(_event):
-            self.chart_view_mode = modes[view.current()]
             self.chart_tuning = shifts[tuning.current()]
             self.chart_capo = capo.current()
             self.chart_tonic = keys[key.current()]
             self._draw_chart_page()
             self._display_cue(self.active_cue)
-            if self.active_cue and self.active_cue.page == self.chart_page_index:
-                self._scroll_to_bar(self.active_cue.bar)
 
         def selector(parent, values, current):
             box = ttk.Combobox(parent, state="readonly", values=values, width=1,
@@ -1035,13 +962,11 @@ class ToneMatchApp:
             box.bind("<<ComboboxSelected>>", change)
             return box
 
-        view = selector(strip, views, modes.index(self.chart_view_mode))
         tuning = selector(strip, tunings, shifts.index(self.chart_tuning))
         capo = selector(strip, capos, self.chart_capo)
-        for column, box, weight in ((0, view, 4), (2, tuning, 4), (3, capo, 3)):
+        for column, box, weight in ((0, tuning, 4), (1, capo, 3)):
             strip.columnconfigure(column, weight=weight)
             box.grid(row=0, column=column, sticky="ew", padx=2)
-        help_button(strip, "grid_view", self.language).grid(row=0, column=1, padx=1)
         help_button(strip, "shapes", self.language).grid(row=0, column=4, padx=1)
         ttk.Label(controls, text="실음 키 · 도수" if ko else "Concert key · degrees",
                   background=COLORS["panel_alt"], font=(self.ui_font, 8)).grid(
@@ -1066,12 +991,12 @@ class ToneMatchApp:
         return f"{source} {bpm:g} BPM · {meter}/4   {tip}"
 
     def _resize_chart(self, event: object | None = None) -> None:
-        """실제 창 너비에 맞춰 한 줄의 마디 수와 설명 줄바꿈을 갱신한다."""
+        """실제 창 너비에 맞춰 박 칸 너비를 갱신한다."""
         width = max(100, int(getattr(event, "width", self.chart_canvas.winfo_width())))
         if getattr(event, "widget", None) is self.chart_canvas.master:
             width = max(100, width - self.chart_scrollbar.winfo_reqwidth())
-        self.chart_cue.configure(wraplength=max(160, width - 16))
-        self._draw_chart_page(width=width)
+        if width != getattr(self, "_chart_width", None):
+            self._draw_chart_page(width=width)
 
     def _toggle_chart_settings(self) -> None:
         """좁은 창의 코드표 높이를 확보하면서 필요할 때만 수동 마디 설정을 펼친다."""
@@ -1120,7 +1045,6 @@ class ToneMatchApp:
             self.result["chord_chart_settings"] = dict(candidate)
         self.chart_data = chart
         self._reset_chart_reader()
-        self.chart_page_index = 0
         self.selected_chart_bar = None
         self.playing_chart_bar = None
         self.playback.set_loop()
@@ -1132,190 +1056,37 @@ class ToneMatchApp:
         self.chart_canvas.yview_moveto(0)
         self._draw_chart_page()
 
-    def _previous_chart_page(self) -> None:
-        """16마디씩 이전 묶음으로 이동하고 세로 위치를 맨 위로 돌린다."""
-        self.chart_page_index = max(0, self.chart_page_index - 1)
-        self.chart_canvas.yview_moveto(0)
-        self._draw_chart_page()
-
-    def _next_chart_page(self) -> None:
-        """16마디씩 다음 묶음으로 이동하되 마지막 페이지를 넘지 않는다."""
-        self.chart_page_index = min(max(0, len(self.chart_data.get("pages", [])) - 1), self.chart_page_index + 1)
-        self.chart_canvas.yview_moveto(0)
-        self._draw_chart_page()
-
     def _chart_pointer(self, _event, *, details=False):
         """Resolve the exact clicked segment without registering callbacks on every redraw."""
         tags = self.chart_canvas.gettags("current")
-        pages = self.chart_data["pages"]
-        if not pages:
+        number = next((int(t[10:]) for t in tags if t.startswith("chart_bar_") and t[10:].removeprefix("-").isdigit()), None)
+        bar = self.chart_bars.get(number)
+        if bar is None:
             return
-        for bar in pages[self.chart_page_index]["bars"]:
-            tag = f"chart_bar_{bar['number']}"
-            if tag not in tags:
-                continue
-            if not details:
-                position = next((float(t[5:]) for t in tags if t.startswith("seek_")), None)
-                if position is None:
-                    self._select_chart_bar(bar)
-                else:
-                    self._select_chart_bar(bar, position)
-                return
-            for i, segment in enumerate(bar["segments"]):
-                if f"{tag}_segment_{i}" in tags:
-                    self._show_chart_bar_details(segment["event_index"])
-                    return
-            first = next((seg["event_index"] for seg in bar["segments"] if seg["event_index"] is not None), None)
-            self._show_chart_bar_details(first)
-            return
-
-    def _show_chart_bar_details(self, event_index: int | None) -> None:
-        """코드표 아래의 해당 근거·후보로 이동하고 동일한 작업 화면을 유지한다."""
-        if event_index is None:
-            return
-        self.voicing_views.select(self.chart_tab)
-        box = self.chart_canvas.bbox(f"chord_evidence_{event_index}")
-        region = self.chart_canvas.bbox("all")
-        if box and region:
-            self.chart_canvas.yview_moveto(max(0, box[1] - 10) / max(1, region[3]))
-
-    def _draw_chart_shape(self, shape: dict, x: float, y: float, tag: str) -> None:
-        """이론상 후보의 6현·프렛·개방현·뮤트를 그리고 추정하지 않은 손가락 번호는 생략한다."""
-        frets = shape.get("frets_low_e_to_high_e", ())
-        if len(frets) != 6:
-            return
-        positive = [value for value in frets if isinstance(value, int) and value > 0]
-        base = max(1, min(positive, default=1))
-        canvas = self.chart_canvas
-        ink = "#253a3a"
-        for string in range(6):
-            canvas.create_line(x + string * 9, y, x + string * 9, y + 44, fill=ink, tags=(tag, "fret_diagram"))
-        for fret in range(5):
-            canvas.create_line(x, y + fret * 11, x + 45, y + fret * 11,
-                               fill=ink, width=2 if fret == 0 and base == 1 else 1, tags=(tag, "fret_diagram"))
-        canvas.create_text(x - 4, y + 5, text=str(base), anchor="e", fill=ink,
-                           font=(self.ui_font, 7), tags=(tag, "fret_diagram"))
-        for string, fret in enumerate(frets):
-            sx = x + string * 9
-            if fret == "x" or (isinstance(fret, int) and fret < 0):
-                canvas.create_text(sx, y - 8, text="×", fill=ink, font=(self.ui_font, 8), tags=(tag, "fret_diagram"))
-            elif fret == 0:
-                canvas.create_oval(sx - 2, y - 10, sx + 2, y - 6, outline=ink, tags=(tag, "fret_diagram"))
-            elif isinstance(fret, int):
-                sy = y + (fret - base + 0.5) * 11
-                canvas.create_oval(sx - 3, sy - 3, sx + 3, sy + 3, fill=ink, outline=ink, tags=(tag, "fret_diagram"))
-        canvas.create_text(x + 22, y + 52, text="E A D G B e", fill=ink,
-                           font=("Consolas", 6), tags=(tag, "fret_diagram"))
+        position = next((float(t[5:]) for t in tags if t.startswith("seek_")), None)
+        self._select_chart_bar(bar, position)
+        if details:
+            self._open_chord_editor()
 
     def _draw_chart_page(self, width: int | None = None) -> None:
-        """코드 길이에 맞춰 마디 열 수를 조절하고 구간별 박과 근거를 유지한다."""
+        """화면은 인쇄 페이지 경계와 무관하게 마지막 마디까지 이어진다."""
         canvas = self.chart_canvas
         canvas.delete("all")
-        page_width = max(100, width or canvas.winfo_width())
+        self._chart_width = page_width = max(100, width or canvas.winfo_width())
         pages = self.chart_data.get("pages", [])
-        self.chart_page_index = max(0, min(self.chart_page_index, len(pages) - 1))
-        self.chart_previous.configure(state="normal" if self.chart_page_index > 0 else "disabled")
-        self.chart_next.configure(state="normal" if self.chart_page_index + 1 < len(pages) else "disabled")
+        self.chart_labels = {}
+        self.highlighted_bars = set()
         if not pages:
-            self.chart_page_var.set(tr("ui.chart_no_pages", self.language))
             canvas.create_text(16, 22, text=tr("ui.voicing_empty", self.language), width=page_width - 32,
-                               anchor="nw", fill="#5b6668", font=(self.ui_font, 10), tags="chart_empty")
+                               anchor="nw", fill="#a9bdcd", font=(self.ui_font, 10), tags="chart_empty")
             canvas.configure(scrollregion=(0, 0, page_width, 90))
             return
-        page = pages[self.chart_page_index]
-        self.chart_page_var.set(tr("ui.chart_page", self.language, first=page["first_bar_number"],
-                                  last=page["last_bar_number"], page=self.chart_page_index + 1, total=len(pages)))
-        source = getattr(self, "chart_analysis", {}).get("analysis_source", "provided_audio")
-        if source not in {"original_mix", "guitar_stem", "provided_audio"}:
-            source = "provided_audio"
-        headline = tr(f"ui.chart_source_{source}", self.language)
-        caption = tr("ui.chart_caption_mix" if source == "original_mix" else "ui.chart_caption", self.language)
-        canvas.create_text(14, 13, text=headline, fill="#125e54", anchor="nw", width=page_width - 28,
-                           font=(self.ui_font, 11, "bold"), tags="chart_source")
-        box = canvas.bbox("chart_source")
-        caption_y = (box[3] if box else 28) + 8
-        canvas.create_text(14, caption_y, text=caption, fill="#536467", anchor="nw", width=page_width - 28,
-                           font=(self.ui_font, 8), tags="chart_caption")
-        notice_y = canvas.bbox("chart_caption")[3] + 8
-        canvas.create_text(14, notice_y, text=self.chart_notice_var.get(), fill="#855c1b", anchor="nw",
-                           width=page_width - 28, font=(self.ui_font, 8), tags="chart_notice")
-        y = canvas.bbox("chart_notice")[3] + 18
-        margin, gap = 12, 6
-        bars = page["bars"]
-        priority = self.chart_analysis.get("priority", "chord")
         fonts = {pt: tkfont.Font(root=self.root, family=self.ui_font, size=pt, weight="bold")
-                 for pt in range(16, 11, -1)}
-        self.chart_labels = {}
-        shift = self._shape_shift()
-        mode = getattr(self, "chart_view_mode", "overview")
-        if mode != "overview":
-            y = draw_beat_grid(canvas, page_width, y, self.chart_data, bars, mode, self.chart_tonic,
-                               shift, self.language, self.ui_font, fonts, self.chart_labels)
-        else:
-            labels = {}
-            longest = 0
-            for bar in bars:
-                for i, segment in enumerate(bar["segments"]):
-                    name, secondary = playing_labels(segment, priority, self.language, shift)
-                    name = ("↳ " if segment["continues_from_previous"] else "") + name
-                    name += " *" if segment.get("manual_edit") else ""
-                    labels[bar["number"], i] = name, secondary
-                    longest = max(longest, fonts[12].measure(name))
-            columns = chart_columns(page_width, longest)
-            cell_width = (page_width - margin * 2 - gap * (columns - 1)) / columns
-            inner = cell_width - 22
-            for row_start in range(0, len(bars), columns):
-                row = bars[row_start:row_start + columns]
-                row_bottom = y
-                for column, bar in enumerate(row):
-                    x = margin + column * (cell_width + gap)
-                    number = bar["number"]
-                    tag = f"chart_bar_{number}"
-                    heading = tr("ui.chart_pickup", self.language, bar=number) if bar["is_pickup"] else str(number)
-                    start = self._format_time(bar["absolute_start_seconds"])
-                    end = self._format_time(bar["absolute_end_seconds"])
-                    header = canvas.create_text(x + 10, y + 8, text=f"{heading}   ·   {start}–{end}",
-                                                anchor="nw", fill="#476260", width=inner,
-                                                font=(self.ui_font, 9), tags=(tag, "bar_number", "bar_time"))
-                    sy = canvas.bbox(header)[3] + 7
-                    for i, segment in enumerate(bar["segments"]):
-                        tags = (tag, f"{tag}_segment_{i}")
-                        name, secondary = labels[number, i]
-                        size = symbol_size(inner, {pt: font.measure(name) for pt, font in fonts.items()})
-                        unknown = segment["unknown"]
-                        ink = "#905407" if unknown else "#122e33"
-                        item = canvas.create_text(x + 10, sy, text=name, anchor="nw", width=inner, fill=ink,
-                                                  font=(self.ui_font, size, "bold"),
-                                                  tags=tags + ("chord_label", "unknown_chord" if unknown else "known_chord"))
-                        self.chart_labels[number, i] = item, size, ink
-                        beat = tr("ui.chart_beat", self.language,
-                                  beat=f"{segment['start_beat']:.2f}".rstrip("0").rstrip("."))
-                        detail = canvas.create_text(x + 10, canvas.bbox(item)[3] + 2,
-                                                    text=f"{beat}   {secondary}", anchor="nw", width=inner,
-                                                    fill="#435e5c", font=(self.ui_font, 9),
-                                                    tags=tags + ("chord_secondary", "chart_beat"))
-                        sy = canvas.bbox(detail)[3] + 10
-                    row_bottom = max(row_bottom, sy)
-                for column, bar in enumerate(row):
-                    x = margin + column * (cell_width + gap)
-                    rectangle = canvas.create_rectangle(x, y, x + cell_width, row_bottom,
-                                                        outline="#b8c8c3", fill="#fffefa", width=1,
-                                                        tags=(f"chart_bar_{bar['number']}", "chart_bar"))
-                    canvas.tag_lower(rectangle)
-                y = row_bottom + 10
-        heading = canvas.create_text(margin, y, text=tr("ui.chart_details", self.language),
-                                     anchor="nw", fill="#185e55", font=(self.ui_font, 12, "bold"))
-        y = canvas.bbox(heading)[3] + 12
-        indices = list(dict.fromkeys(segment["event_index"] for bar in page["bars"]
-                                      for segment in bar["segments"] if segment["event_index"] is not None))
-        event_count = len(self.chart_analysis.get("events", []))
-        for index in indices:
-            end = f"chart_event_{index + 1}" if index + 1 < event_count else "end-1c"
-            detail = self.voicing_text.get(f"chart_event_{index}", end).strip()
-            item = canvas.create_text(margin, y, text=detail, anchor="nw", width=page_width - margin * 2,
-                                      fill="#29443c", font=(self.ui_font, 9),
-                                      tags=("chord_evidence", f"chord_evidence_{index}"))
-            y = canvas.bbox(item)[3] + 16
+                 for pt in (18, 16, 14, 12, 10)}
+        y = draw_beat_grid(canvas, page_width, 6, self.chart_data, list(self.chart_bars.values()),
+                           self.chart_tonic, self._shape_shift(), self.language, self.ui_font,
+                           fonts, self.chart_labels)
+        self.chart_height = y
         canvas.configure(scrollregion=(0, 0, page_width, y))
         self._highlight_chart_bars()
 
@@ -1336,7 +1107,7 @@ class ToneMatchApp:
         if not self.result or not self._can_play_audio() or not self._suspend_playback():
             return None
         pages = self.chart_data.get('pages', [])
-        bar = self.selected_chart_bar or (pages[self.chart_page_index]['bars'][0] if pages else None)
+        bar = self.selected_chart_bar or (pages[0]['bars'][0] if pages else None)
         indices = list(dict.fromkeys(segment['event_index'] for segment in bar['segments']
                                     if segment['event_index'] is not None)) if bar else []
         if not indices:
@@ -1473,15 +1244,15 @@ class ToneMatchApp:
             current = next((index for index, bar in enumerate(bars)
                             if bar == self.selected_chart_bar), -1)
             index = max(0, min(len(bars) - 1, current + step))
-            self.chart_page_index = index // 16
             self._select_chart_bar(bars[index])
-            self._draw_chart_page()
             if hasattr(self, 'chart_reader'):
                 self._scroll_to_bar(bars[index]['number'])
         return 'break'
 
     def _reset_chart_reader(self):
         self.chart_reader = ChartReader(self.chart_data)
+        self.chart_bars = {bar["number"]: bar for page in self.chart_data.get("pages", []) for bar in page["bars"]}
+        self.highlighted_bars = set()
         self.active_cue = None
         self.chart_labels = {}
         seconds = self.playback.position
@@ -1495,17 +1266,12 @@ class ToneMatchApp:
         label = self.chart_labels.get((cue.bar, cue.index))
         if label:
             item, size, ink = label
-            self.chart_canvas.itemconfigure(item, fill="#046958" if active and not cue.current["unknown"] else ink,
+            self.chart_canvas.itemconfigure(item, fill="#5ff0c4" if active and not cue.current["unknown"] else ink,
                                            font=(self.ui_font, size, "bold underline" if active else "bold"))
 
     def _display_cue(self, cue):
         self._mark_cue(self.active_cue, False)
         self.active_cue = cue
-        if cue is None:
-            self.chart_cue.grid_remove()
-            return
-        self.chart_cue.configure(text=cue.caption(self.chart_data["priority"], self.language, self._shape_shift()))
-        self.chart_cue.grid()
         self._mark_cue(cue, True)
 
     def _follow_playback(self, seconds: float, follow_page: bool) -> None:
@@ -1514,39 +1280,33 @@ class ToneMatchApp:
         if cue is not self.active_cue:
             self._display_cue(cue)
         bar = cue.bar if cue else None
+        resume = follow_page and not getattr(self, "_following", False)
+        self._following = follow_page
         changed = self.playing_chart_bar != bar
         self.playing_chart_bar = bar
-        moved = cue and follow_page and self.chart_page_index != cue.page
-        if moved:
-            self.chart_page_index = cue.page
-            self._draw_chart_page()
-        elif changed:
+        if changed:
             self._highlight_chart_bars()
-        if follow_page and cue and (changed or moved):
+        if follow_page and cue and (changed or resume):
             self._scroll_to_bar(bar)
 
     def _scroll_to_bar(self, bar):
-        box = self.chart_canvas.bbox(f"chart_bar_{bar}")
-        region = self.chart_canvas.bbox("all")
-        if box and region:
-            self.chart_canvas.yview_moveto(max(0, box[1] - 12) / max(1, region[3]))
+        canvas = self.chart_canvas
+        box = canvas.bbox(f"chart_bar_{bar}")
+        top = canvas.canvasy(0)
+        if box and (box[1] < top or box[3] > top + canvas.winfo_height()):
+            canvas.yview_moveto(max(0, box[1] - 6) / self.chart_height)
 
     def _highlight_chart_bars(self) -> None:
-        """코드 글자는 보존하고 테두리·태그로 선택과 재생 마디를 구분한다."""
+        """Update only the rows whose playing or selected state may have changed."""
         canvas = self.chart_canvas
-        canvas.dtag('all', 'selected_bar')
-        canvas.dtag('all', 'playing_bar')
-        selected = self.selected_chart_bar['number'] if self.selected_chart_bar else None
-        for item in canvas.find_withtag('chart_bar'):
-            tags = canvas.gettags(item)
-            playing = f'chart_bar_{self.playing_chart_bar}' in tags
-            chosen = f'chart_bar_{selected}' in tags
-            canvas.itemconfigure(item, fill='#d9eee6' if playing else '#fffefa', outline='#185e94' if chosen else '#b8c8c3',
-                                 width=3 if chosen else 1, dash=(4, 2) if chosen else ())
-            if playing:
-                canvas.addtag_withtag('playing_bar', item)
-            if chosen:
-                canvas.addtag_withtag('selected_bar', item)
+        selected = self.selected_chart_bar["number"] if self.selected_chart_bar else None
+        current = {selected, self.playing_chart_bar} - {None}
+        for number in current | self.highlighted_bars:
+            playing = number == self.playing_chart_bar
+            chosen = number == selected
+            canvas.itemconfigure(f"cells_{number}", fill="#20514e" if playing else "#374354",
+                                 outline="#6cdcbf" if chosen else "", width=2 if chosen else 0)
+        self.highlighted_bars = current
         self._mark_cue(self.active_cue, True)
 
     def _render_chord_chart(self, analysis: dict) -> None:
@@ -1849,6 +1609,14 @@ class ToneMatchApp:
         self.stem_source_entry.grid(row=1, column=0, sticky="ew", padx=(0, 6))
         self.stem_source_button = ttk.Button(source, text=tr("ui.choose_file", self.language), command=self._choose_stem_source)
         self.stem_source_button.grid(row=1, column=1)
+        links = ttk.Frame(source, style="Alt.TFrame")
+        links.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(6, 0))
+        self.stem_link_button = ttk.Button(links, text=tr("link.paste", self.language),
+                                           command=lambda: self._paste_link(stem=True))
+        self.stem_link_button.pack(side="left")
+        help_button(links, "youtube", self.language).pack(side="left", padx=4)
+        ttk.Label(links, text=tr("link.notice", self.language), background=COLORS["panel_alt"],
+                  foreground=COLORS["muted"]).pack(side="left")
         self.stem_use_analysis_button = ttk.Button(source, text=tr("ui.stem_use_analysis_source", self.language), command=self._use_analysis_source_for_stem)
         self.stem_use_analysis_button.grid(row=2, column=1, sticky="ew", pady=(5, 0))
         mixer_actions = ttk.Frame(source, style="Alt.TFrame")
@@ -1939,6 +1707,7 @@ class ToneMatchApp:
         self.stem_control_widgets = [
             self.stem_source_entry,
             self.stem_source_button,
+            self.stem_link_button,
             self.stem_use_analysis_button,
             self.stem_destination_entry,
             self.stem_destination_button,
@@ -1989,57 +1758,32 @@ class ToneMatchApp:
             self.stem_canvas.yview_scroll(int(-event.delta / 120), "units")
         return "break"
 
-    def _build_debug_tab(self) -> None:
-        """처리 순서도, 클릭형 실제 소스, 런타임 로그와 디버그 번들 버튼을 만든다."""
-        self.debug_tab = ttk.Frame(self.notebook, style="Alt.TFrame", padding=9)
-        self.notebook.add(self.debug_tab, text=tr("ui.debug_tab", self.language))
-        self.debug_tab.columnconfigure(1, weight=1)
-        self.debug_tab.rowconfigure(0, weight=1)
-        diagram_panel = ttk.Frame(self.debug_tab, style="Panel.TFrame", padding=(9, 10))
-        diagram_panel.grid(row=0, column=0, sticky="nsw", padx=(0, 9))
-        ttk.Label(diagram_panel, text=tr("ui.pipeline", self.language), style="CardTitle.TLabel").pack(anchor="w", padx=4)
-        ttk.Label(diagram_panel, text=tr("ui.click_block", self.language), style="Muted.TLabel", wraplength=248).pack(anchor="w", padx=4, pady=(2, 6))
-        self.debug_canvas = tk.Canvas(diagram_panel, width=270, height=500, bg=COLORS["panel"], highlightthickness=0, bd=0)
-        self.debug_canvas.pack(fill="y", expand=False)
-        self._draw_debug_diagram()
-
-        detail = ttk.Frame(self.debug_tab, style="Alt.TFrame")
-        detail.grid(row=0, column=1, sticky="nsew")
-        detail.columnconfigure(0, weight=1)
-        detail.rowconfigure(2, weight=3)
-        detail.rowconfigure(4, weight=1)
-        self.debug_title_var = tk.StringVar()
-        self.debug_description_var = tk.StringVar()
-        ttk.Label(detail, textvariable=self.debug_title_var, background=COLORS["panel_alt"], foreground=COLORS["accent"], font=(self.ui_font, 14, "bold")).grid(row=0, column=0, sticky="ew", padx=8, pady=(3, 2))
-        ttk.Label(detail, textvariable=self.debug_description_var, background=COLORS["panel_alt"], foreground=COLORS["muted"], font=(self.ui_font, 9), wraplength=640, justify="left").grid(row=1, column=0, sticky="ew", padx=8, pady=(0, 6))
-        self.debug_code = ScrolledText(detail, wrap="none", bg="#091016", fg="#d9e5eb", insertbackground=COLORS["text"], selectbackground="#315369", relief="flat", padx=11, pady=9, font=("Consolas", 9), state="disabled")
-        self.debug_code.grid(row=2, column=0, sticky="nsew", padx=8)
-        self.debug_code.tag_configure("comment", foreground="#67c587")
-        self.debug_code.tag_configure("docstring", foreground="#d9a66f")
-        self.debug_code.tag_configure("line", foreground="#687985")
-        log_header = ttk.Frame(detail, style="Alt.TFrame")
-        log_header.grid(row=3, column=0, sticky="ew", padx=8, pady=(8, 3))
-        log_header.columnconfigure(0, weight=1)
-        ttk.Label(log_header, text=tr("ui.runtime_log", self.language), background=COLORS["panel_alt"], foreground=COLORS["muted"], font=(self.ui_font, 9, "bold")).grid(row=0, column=0, sticky="w")
-        self.debug_bundle_button = ttk.Button(log_header, text=tr("ui.debug_bundle", self.language), command=self._export_debug_bundle)
-        self.debug_bundle_button.grid(row=0, column=1, sticky="e")
-        self.debug_log = ScrolledText(detail, height=6, wrap="word", bg="#0d151c", fg=COLORS["muted"], relief="flat", padx=10, pady=8, font=("Consolas", 8), state="disabled")
-        self.debug_log.grid(row=4, column=0, sticky="nsew", padx=8, pady=(0, 4))
-        self._select_debug_block(self.active_debug_block)
-        for line in self.debug_log_lines[-300:]:
-            self.debug_log.configure(state="normal")
-            self.debug_log.insert("end", line + "\n")
-            self.debug_log.configure(state="disabled")
-        self._append_debug_log(f"v{APP_VERSION} · {BUILD_DATE} · UI ready")
+    def _open_feedback(self):
+        """상단과 사용자 리포트에서 같은 비공개 초안 창을 연다."""
+        from feedback_ui import FeedbackDialog
+        FeedbackDialog(self.root, self.language, self.result, selected_bar=self.selected_chart_bar)
 
     def _build_changelog_tab(self) -> None:
         """패치 버전·변경사항·알려진 제한을 현재 언어로 읽는 탭을 만든다."""
         self.changelog_tab = ttk.Frame(self.notebook, style="Alt.TFrame", padding=12)
         self.notebook.add(self.changelog_tab, text=tr("ui.changelog_tab", self.language))
         self.changelog_tab.columnconfigure(0, weight=1)
-        self.changelog_tab.rowconfigure(0, weight=1)
+        self.changelog_tab.rowconfigure(2, weight=1)
+        header = ttk.Frame(self.changelog_tab, style="Alt.TFrame")
+        header.grid(row=0, column=0, sticky="ew", pady=(0, 8))
+        ko = self.language == "ko"
+        ttk.Label(header, text="버전별 개선 사항" if ko else "Improvements by version",
+                  background=COLORS["panel_alt"], foreground=COLORS["accent"],
+                  font=(self.ui_font, 12, "bold")).pack(side="left")
+        ttk.Button(header, text=tr("feedback.open", self.language), style="Accent.TButton",
+                   command=self._open_feedback).pack(side="right")
+        hint = ("오류나 코드 수정 의견을 작성하고 미리보기에서 복사해 개발자에게 비공개로 전달하세요. 아래는 버전별 개선 내역입니다."
+                if ko else "Write a bug report or chord correction, preview and copy it, then share privately with the developer. Shipped changes are listed below.")
+        ttk.Label(self.changelog_tab, text=hint, background=COLORS["panel_alt"],
+                  foreground=COLORS["muted"], wraplength=385, justify="left").grid(
+                      row=1, column=0, sticky="w", pady=(0, 10))
         self.changelog_text = ScrolledText(self.changelog_tab, wrap="word", bg=COLORS["panel_alt"], fg=COLORS["text"], relief="flat", padx=22, pady=18, font=(self.ui_font, 10))
-        self.changelog_text.grid(row=0, column=0, sticky="nsew")
+        self.changelog_text.grid(row=2, column=0, sticky="nsew")
         self.changelog_text.insert("1.0", changelog_as_text(CHANGELOG, self.language))
         self.changelog_text.configure(state="disabled")
 
@@ -2597,7 +2341,6 @@ class ToneMatchApp:
                     self.reference_status_var.set(tr("status.reference_quiet", self.language))
                 else:
                     self.reference_status_var.set(tr("status.reference_failed", self.language))
-                    self._append_debug_log(f"reference compare error · {type(exc).__name__} · {exc}")
             else:
                 self.last_reference_comparison = comparison
                 self._populate_reference_rows(comparison)
@@ -2704,7 +2447,6 @@ class ToneMatchApp:
         if self.result and isinstance(self.result.get("reference_spectrum"), dict):
             file_name = str(self.result.get("source", {}).get("file_name", "—"))
             self.reference_status_var.set(tr("status.reference_running", self.language, file=file_name, rate=21.5))
-        self._append_debug_log(f"spectrum start · {self.capture_device_id} · session={session_id}")
         self.spectrum_worker = threading.Thread(
             target=self._spectrum_monitor_worker,
             args=(session_id, self.capture_device_id, stop_event, self.language),
@@ -2829,7 +2571,6 @@ class ToneMatchApp:
         self.spectrum_fallback_reason = reason
         text = self._spectrum_backend_text()
         self.spectrum_backend_var.set(text)
-        self._append_debug_log(f"spectrum DSP · session={session_id} · {text}")
 
     def _finish_spectrum_monitor(
         self,
@@ -2848,12 +2589,10 @@ class ToneMatchApp:
             self.spectrum_status_var.set(tr("status.spectrum_stopped", self.language))
             if self.result and isinstance(self.result.get("reference_spectrum"), dict):
                 self.reference_status_var.set(tr("status.reference_stopped", self.language))
-            self._append_debug_log(f"spectrum stop · session={session_id}")
         else:
             self.spectrum_status_var.set(tr("status.spectrum_failed", self.language))
             if self.result and isinstance(self.result.get("reference_spectrum"), dict):
                 self.reference_status_var.set(tr("status.reference_failed", self.language))
-            self._append_debug_log(f"spectrum error · {type(error).__name__} · {error}\n{detail}")
             messagebox.showerror(APP_NAME, str(error))
         self._change_input_method()
         self._update_analysis_availability()
@@ -2928,7 +2667,7 @@ class ToneMatchApp:
         self.stem_compute_backend_code = choice_code("compute", self.stem_compute_var.get())
         self.input_method_code = _input_method_code(self.input_method_var.get())
         self.device_id = device_id_from_label(self.device_var.get())
-        developer_enabled = self.developer_var.get()
+        report_selected = self.notebook.select() == str(self.changelog_tab)
         stem_workspace_selected = bool(
             hasattr(self, "workspace_notebook")
             and hasattr(self, "stem_tab")
@@ -2936,7 +2675,6 @@ class ToneMatchApp:
         )
         harmony_workspace_selected = self.workspace_notebook.select() == str(self.harmony_tab)
         voicing_selected = self.notebook.select() == str(self.voicing_tab)
-        voicing_details_selected = self.voicing_views.select() == str(self.voicing_details_tab)
         self.chord_method_code = self.chord_method_labels[self.chord_method_var.get()]
         self.language = new_language
         if self.result:
@@ -2947,17 +2685,14 @@ class ToneMatchApp:
                 child.destroy()
         self._configure_style()
         self._build_ui()
-        self.developer_var.set(developer_enabled)
-        if developer_enabled:
-            self._toggle_developer_mode()
+        if report_selected:
+            self.notebook.select(self.changelog_tab)
         if stem_workspace_selected:
             self.workspace_notebook.select(self.stem_tab)
         elif harmony_workspace_selected:
             self.workspace_notebook.select(self.harmony_tab)
         if voicing_selected:
             self.notebook.select(self.voicing_tab)
-        if voicing_details_selected:
-            self.voicing_views.select(self.voicing_details_tab)
         self._save_settings()
 
     def _change_device(self, _event: object | None = None) -> None:
@@ -3015,12 +2750,6 @@ class ToneMatchApp:
         self.stem_compute_var.set(choice_label("compute", self.stem_compute_backend_code, self.language))
         self._populate_diagnostics()
         self._update_analysis_availability()
-        self._append_debug_log(
-            "hardware probe · "
-            f"cuda={str(cuda_available).lower()} · "
-            f"gpu={status.get('gpu_name') or '-'} · "
-            f"recommended={status.get('resolved_device', 'unavailable')}"
-        )
 
     def _change_compute_backend(self, _event: object | None = None) -> None:
         """표시된 AI 가속 선택을 안정적인 auto·cuda·cpu 코드로 저장한다."""
@@ -3028,7 +2757,6 @@ class ToneMatchApp:
         self.compute_var.set(choice_label("compute", self.compute_backend_code, self.language))
         self._save_settings()
         self._populate_diagnostics()
-        self._append_debug_log(f"compute preference · {self.compute_backend_code}")
 
     def _set_compute_controls_enabled(self, enabled: bool) -> None:
         """하드웨어 검사·분석 상태에 맞춰 가속 선택과 재검사 버튼을 함께 잠그거나 푼다."""
@@ -3208,7 +2936,6 @@ class ToneMatchApp:
         self.analyze_button.configure(state="disabled")
         self.language_combo.configure(state="disabled")
         self.status_var.set(tr("progress.recording", self.language, elapsed=0.0, limit=limit))
-        self._append_debug_log(f"record start · {self.capture_device_id} · limit={limit:.1f}s")
         self.record_worker = threading.Thread(target=self._recording_worker, args=(destination, limit), daemon=True)
         self.record_worker.start()
         self._update_analysis_availability()
@@ -3225,107 +2952,6 @@ class ToneMatchApp:
             self.events.put(("record_done", destination, duration))
         except Exception as exc:
             self.events.put(("record_error", exc, traceback.format_exc()))
-
-    def _toggle_developer_mode(self) -> None:
-        """개발자 순서도와 변경 기록 탭을 표시하거나 숨긴다."""
-        if self.developer_var.get():
-            self.notebook.add(self.debug_tab, text=tr("ui.debug_tab", self.language))
-            self.notebook.add(self.changelog_tab, text=f"{tr('ui.changelog_tab', self.language)} · {APP_VERSION}")
-            self._append_debug_log("developer options enabled")
-            self.notebook.select(self.debug_tab)
-        else:
-            if self.notebook.select() in {str(self.debug_tab), str(self.changelog_tab)}:
-                self.notebook.select(0)
-            self.notebook.hide(self.debug_tab)
-            self.notebook.hide(self.changelog_tab)
-        self._update_copy_availability()
-
-    def _draw_debug_diagram(self) -> None:
-        """실제 실행 순서대로 클릭 가능한 세로 블록과 연결 화살표를 그린다."""
-        canvas = self.debug_canvas
-        canvas.delete("all")
-        self.debug_nodes.clear()
-        x1, x2 = 10, 258
-        # 720p급 창에서 오른쪽 결과 영역이 높이를 나눠 써도 11개 단계가 모두 보이게 한다.
-        node_height, gap, top = 23, 5, 3
-        active_order = block_by_id(self.active_debug_block)["order"]
-        for index, raw_block in enumerate(PIPELINE_BLOCKS):
-            block = localized_block(raw_block["id"], self.language)
-            y1 = top + index * (node_height + gap)
-            y2 = y1 + node_height
-            if block["id"] in self.completed_debug_blocks:
-                fill, outline = "#14392f", COLORS["accent"]
-            elif block["order"] == active_order:
-                fill, outline = "#17344a", COLORS["blue"]
-            else:
-                fill, outline = "#111a22", COLORS["border"]
-            tag = f"node:{block['id']}"
-            rectangle = canvas.create_rectangle(x1, y1, x2, y2, fill=fill, outline=outline, width=2, tags=(tag, "node"))
-            canvas.create_text(x1 + 13, y1 + 6, text=f"{block['order']:02d}", fill=COLORS["accent"], anchor="w", font=("Consolas", 7, "bold"), tags=(tag, "node"))
-            canvas.create_text(x1 + 47, y1 + 5, text=block["title"], fill=COLORS["text"], anchor="w", font=(self.ui_font, 7, "bold"), tags=(tag, "node"))
-            canvas.create_text(x1 + 47, y1 + 16, text=block["short"], fill=COLORS["muted"], anchor="w", font=(self.ui_font, 6), tags=(tag, "node"))
-            self.debug_nodes[block["id"]] = (rectangle, block["order"])
-            canvas.tag_bind(tag, "<Button-1>", lambda _event, value=block["id"]: self._select_debug_block(value))
-            canvas.tag_bind(tag, "<Enter>", lambda _event: canvas.configure(cursor="hand2"))
-            canvas.tag_bind(tag, "<Leave>", lambda _event: canvas.configure(cursor=""))
-            if index < len(PIPELINE_BLOCKS) - 1:
-                canvas.create_line((x1 + x2) / 2, y2 + 2, (x1 + x2) / 2, y2 + gap - 1, fill="#527080", width=2, arrow="last")
-
-    def _select_debug_block(self, block_id: str) -> None:
-        """선택한 처리 블록의 언어별 설명과 연결된 실제 함수 원문을 표시한다."""
-        self.selected_debug_block = block_id
-        block = localized_block(block_id, self.language)
-        symbols = ", ".join(symbol for _file, symbol in block["symbols"])
-        io_text = "Input" if self.language == "en" else "입력"
-        output_text = "Output" if self.language == "en" else "출력"
-        function_text = "Functions" if self.language == "en" else "함수"
-        self.debug_title_var.set(f"{block['order']:02d} · {block['title']}")
-        self.debug_description_var.set(f"{block['description']}\n{io_text}: {block['inputs']}  →  {output_text}: {block['outputs']}\n{function_text}: {symbols}")
-        try:
-            code = code_for_block(block_id)
-        except Exception as exc:
-            code = f"# 소스 코드를 불러오지 못했습니다.\n# {exc}"
-        self.debug_code.configure(state="normal")
-        self.debug_code.delete("1.0", "end")
-        self.debug_code.insert("1.0", code)
-        for line_number, line in enumerate(code.splitlines(), start=1):
-            stripped = line.lstrip()
-            start, end = f"{line_number}.0", f"{line_number}.end"
-            if stripped.startswith("#") or "  #" in line:
-                self.debug_code.tag_add("comment", start, end)
-            if '"""' in line or "'''" in line:
-                self.debug_code.tag_add("docstring", start, end)
-            self.debug_code.tag_add("line", start, f"{line_number}.6")
-        self.debug_code.configure(state="disabled")
-        self.debug_code.see("1.0")
-
-    def _append_debug_log(self, message: str) -> None:
-        """시각 포함 이벤트를 화면과 EXE 옆 일별 UTF-8 로그 파일에 함께 남긴다."""
-        stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
-        line = f"[{stamp}] {message}"
-        self.debug_log_lines.append(line)
-        self.debug_log_lines = self.debug_log_lines[-300:]
-        try:
-            log_path = self.log_root / f"ToneMatchTMP-{datetime.now():%Y%m%d}.log"
-            with log_path.open("a", encoding="utf-8") as output:
-                output.write(line + "\n")
-        except OSError:
-            pass
-        if hasattr(self, "debug_log") and self.debug_log.winfo_exists():
-            self.debug_log.configure(state="normal")
-            self.debug_log.insert("end", line + "\n")
-            self.debug_log.see("end")
-            self.debug_log.configure(state="disabled")
-
-    def _set_debug_progress(self, progress: float, message: str) -> None:
-        """진행률로 활성·완료 블록을 계산하고 순서도와 로그를 갱신한다."""
-        self.active_debug_block = block_for_progress(progress)
-        active_order = block_by_id(self.active_debug_block)["order"]
-        self.completed_debug_blocks = {block["id"] for block in PIPELINE_BLOCKS if block["order"] < active_order}
-        if progress >= 100:
-            self.completed_debug_blocks.add("result")
-        self._draw_debug_diagram()
-        self._append_debug_log(f"{progress:5.1f}% · {self.active_debug_block} · {message}")
 
     def _refresh_analysis_progress(self) -> None:
         """실제 콜백의 전체 단계 진행률과 독립적인 경과 시간을 표시한다."""
@@ -3419,6 +3045,9 @@ class ToneMatchApp:
     def _default_stem_destination(source: str) -> str:
         """원본 옆에서 기존 파일과 충돌하지 않는 새 WAV 기본 이름을 찾는다."""
         source_path = Path(source).expanduser()
+        if youtube_input.is_link(source):
+            folder = Path.home() / "Music"
+            source_path = (folder if folder.is_dir() else Path.home()) / "YouTube"
         base = source_path.with_name(f"{source_path.stem}_ToneMatchTMP-removed.wav")
         candidate = base
         index = 2
@@ -3459,11 +3088,14 @@ class ToneMatchApp:
         path = self.file_var.get().strip().strip('"')
         if youtube_input.is_link(path):
             try:
-                url, _ = youtube_input.parse_link(path)
-            except youtube_input.LinkError:
-                url = None
-            linked, audio = getattr(self, "_completed_link", (None, None))
-            path = str(audio) if url and linked == url and audio is not None else ""
+                url, seconds = youtube_input.parse_link(path, self.language)
+            except youtube_input.LinkError as exc:
+                messagebox.showwarning(APP_NAME, str(exc))
+                return
+            self._set_stem_source(url)
+            self.stem_start_var.set(str(seconds or self.start_var.get() or 0))
+            self.stem_end_var.set(self.end_var.get())
+            return
         if not path or not Path(path).is_file():
             messagebox.showwarning(APP_NAME, tr("error.stem_choose_source", self.language))
             return
@@ -3486,9 +3118,19 @@ class ToneMatchApp:
     def _parse_stem_removal_inputs(self) -> dict[str, object]:
         """악기 제거 입력·출력·시간·선택을 검증하고 코어 호출 인자로 바꾼다."""
         source_text = self.stem_source_var.get().strip().strip('"')
-        if not source_text or not Path(source_text).is_file():
+        linked_start = 0
+        online = youtube_input.is_link(source_text)
+        if online:
+            try:
+                source_text, linked_start = youtube_input.parse_link(source_text, self.language)
+            except youtube_input.LinkError as exc:
+                raise StemRemovalError(str(exc)) from None
+        elif not source_text or not Path(source_text).is_file():
             raise StemRemovalError(tr("error.stem_choose_source", self.language))
         destination_text = self.stem_destination_var.get().strip().strip('"')
+        if online and not destination_text:
+            destination_text = self._default_stem_destination(source_text)
+            self.stem_destination_var.set(destination_text)
         if not destination_text:
             raise StemRemovalError(tr("error.stem_choose_destination", self.language))
         destination = Path(destination_text)
@@ -3498,14 +3140,14 @@ class ToneMatchApp:
             raise StemRemovalError(tr("error.stem_output_folder", self.language))
         # 마지막 항목은 따라가지 않아 끊어진 심볼릭 링크도 기존 출력으로 거부한다.
         destination = destination.parent.resolve() / destination.name
-        source = Path(source_text)
-        if str(source.resolve()).casefold() == str(destination).casefold():
+        source = source_text if online else Path(source_text)
+        if not online and str(source.resolve()).casefold() == str(destination).casefold():
             raise StemRemovalError(tr("error.stem_same_file", self.language))
         if os.path.lexists(destination):
             raise StemRemovalError(tr("error.stem_output_exists", self.language))
 
         try:
-            start = float(self.stem_start_var.get().strip() or "0")
+            start = float(self.stem_start_var.get().strip() or "0") or linked_start
             end = float(self.stem_end_var.get().strip() or "0")
         except ValueError as exc:
             raise StemRemovalError(tr("error.time_number", self.language)) from exc
@@ -3556,6 +3198,15 @@ class ToneMatchApp:
             messagebox.showwarning(APP_NAME, str(exc))
             return
 
+        if youtube_input.is_link(request["source"]):
+            linked, audio = getattr(self, "_completed_link", (None, None))
+            if linked == request["source"] and audio and audio.is_file():
+                request["source"] = str(audio)
+            else:
+                approved = self._confirm_link_tools()
+                if approved is None:
+                    return
+                request.update(link_tools=self._link_tools_root(), link_approved=approved)
         self.stem_result = None
         self.stem_summary_var.set(tr("ui.stem_result_empty", self.language))
         self.stem_cancel_event.clear()
@@ -3565,10 +3216,6 @@ class ToneMatchApp:
         self.stem_progress_var.set(2.0)
         self._refresh_stem_progress()
         self._set_stem_status("status.stem_preparing")
-        self._append_debug_log(
-            f"stem removal request · {Path(str(request['source'])).name} · "
-            f"remove={','.join(request['removed_stems'])} · compute={request['compute_preference']}"
-        )
         if self.mixer.bank is not None:
             request["prepared_bank"] = self.mixer.bank
         self.stem_worker = threading.Thread(target=self._stem_removal_worker, args=(request,), daemon=True)
@@ -3581,7 +3228,6 @@ class ToneMatchApp:
             self.stem_cancel_event.set()
             self.stem_cancel_button.configure(state="disabled")
             self._set_stem_status("status.stem_cancelling")
-            self._append_debug_log("stem removal cancellation requested")
 
     def _stem_removal_worker(self, request: dict[str, object]) -> None:
         """코어 분리를 실행하고 Tk에서 처리할 진행·결과 이벤트만 큐에 넣는다."""
@@ -3589,15 +3235,30 @@ class ToneMatchApp:
             """코어 진행 콜백을 Tk 메인 스레드용 불변 이벤트로 복사한다."""
             self.events.put(("stem_progress", value, str(text)))
 
+        request = dict(request)
+        tools = request.pop("link_tools", None)
+        cancel = self.stem_cancel_event.is_set
+        media = None
         try:
-            result = remove_stems_from_file(
-                **request,
-                progress=progress,
-                cancel_requested=self.stem_cancel_event.is_set,
-            )
+            if tools is not None:
+                media = youtube_input.fetch_audio(request["source"], tools, request.pop("link_approved"),
+                                                  cancel, progress, request["language"])
+                if cancel():
+                    raise StemRemovalCancelled(tr("error.cancelled", request["language"]))
+                request["source"] = str(media)
+            result = remove_stems_from_file(**request, progress=progress, cancel_requested=cancel)
             self.events.put(("stem_done", dict(result)))
+        except youtube_input.LinkError as exc:
+            error = StemRemovalCancelled if cancel() else StemRemovalError
+            self.events.put(("stem_error", error(str(exc)), ""))
         except Exception as exc:
             self.events.put(("stem_error", exc, traceback.format_exc()))
+        finally:
+            if media is not None:
+                try:
+                    media.unlink(missing_ok=True)
+                except OSError:
+                    self.temporary_recordings.add(media)
 
     def _show_stem_result(self, result: dict[str, object]) -> None:
         """완료된 출력과 처리 요약을 표시하고 모든 공통 컨트롤을 복구한다."""
@@ -3610,10 +3271,6 @@ class ToneMatchApp:
         self._finish_stem_progress()
         self._set_stem_status("status.stem_complete", file=Path(output_path).name or "—")
         self._render_stem_summary()
-        self._append_debug_log(
-            f"stem removal complete · {Path(output_path).name} · "
-            f"remove={','.join(str(value) for value in result.get('removed_stems', ()))}"
-        )
         self._update_analysis_availability()
 
     def _show_stem_error(self, exc: Exception, detail: str) -> None:
@@ -3622,7 +3279,6 @@ class ToneMatchApp:
         self._finish_stem_progress()
         cancelled = isinstance(exc, StemRemovalCancelled)
         self._set_stem_status("status.stem_cancelled" if cancelled else "status.stem_failed")
-        self._append_debug_log(f"stem removal error · {type(exc).__name__} · {exc}\n{detail}")
         if not cancelled:
             message = str(exc) if isinstance(exc, StemRemovalError) else tr("dialog.unexpected", self.language, error=exc)
             messagebox.showerror(APP_NAME, message)
@@ -3656,17 +3312,31 @@ class ToneMatchApp:
             self.file_var.set(path)
             self.status_var.set(tr("status.ready", self.language))
 
-    def _paste_link(self):
+    def _paste_link(self, *, stem=False):
         """Read the clipboard only on a deliberate click. Do not make a network request."""
         try:
             link, seconds = youtube_input.parse_link(self.root.clipboard_get().strip(), self.language)
         except (tk.TclError, youtube_input.LinkError):
             messagebox.showwarning(APP_NAME, tr("link.bad", self.language))
             return
+        if stem:
+            self._set_stem_source(link)
+            self.stem_start_var.set(str(seconds))
+            self.stem_end_var.set("0")
+            return
         self.file_var.set(link)
         self.start_var.set(str(seconds))
         self.end_var.set("0")
         self.status_var.set(tr("link.ready", self.language))
+
+    def _confirm_link_tools(self):
+        """도구를 처음 준비할 때만 동의를 구하고 취소 여부를 반환한다."""
+        if youtube_input.consent_recorded(self._link_tools_root()):
+            return False
+        if messagebox.askokcancel(tr("link.paste", self.language), tr("link.consent", self.language),
+                                  default=messagebox.CANCEL, parent=self.root):
+            return True
+        return None
 
     def _link_tools_root(self):
         return Path(os.environ.get("LOCALAPPDATA") or self.data_root) / "ToneMatchTMP" / "cache" / "link-tools"
@@ -3716,12 +3386,9 @@ class ToneMatchApp:
             messagebox.showwarning(APP_NAME, str(exc))
             return
         online = youtube_input.is_link(path)
-        approved = False
-        if online and not youtube_input.consent_recorded(self._link_tools_root()):
-            if not messagebox.askokcancel(tr("link.paste", self.language), tr("link.consent", self.language),
-                                         default=messagebox.CANCEL, parent=self.root):
-                return
-            approved = True
+        approved = self._confirm_link_tools() if online else False
+        if approved is None:
+            return
         self.pickup_code = choice_code("pickup", self.pickup_var.get())
         self.mix_code = choice_code("mix", self.mix_var.get())
         self.output_code = choice_code("output", self.output_var.get())
@@ -3735,14 +3402,7 @@ class ToneMatchApp:
         self._draw_chart_page()
         self._completed_link = None, None
         self._analysis_source_path = None if online else path
-        self.completed_debug_blocks = {"boot"}
-        self.active_debug_block = "input"
-        self._draw_debug_diagram()
         range_label = f"{start:.3f}s–{'full' if end == 0 else f'{end:.3f}s'}"
-        self._append_debug_log(
-            f"analysis request · {'YouTube' if online else Path(path).name} · {range_label} · "
-            f"separation={self.mix_code} · compute={self.compute_backend_code}"
-        )
         self.analysis_cancel_event.clear()
         self.analysis_started_at = time.monotonic()
         self.analysis_elapsed_seconds = 0.0
@@ -3767,7 +3427,6 @@ class ToneMatchApp:
             "device_id": self.device_id,
             "language": self.language,
             "compute_backend": self.compute_backend_code,
-            "tone_method": self.tone_method_var.get(),
             "selected_stems": self._selected_tone_stems(),
             "analysis_kind": 'chords' if self.chords_only_var.get() else 'tone',
             "qc_firmware": self.qc_firmware_var.get(),
@@ -3787,7 +3446,6 @@ class ToneMatchApp:
             self.analysis_cancel_event.set()
             self.cancel_button.configure(state="disabled")
             self.status_var.set(tr("status.cancelling", self.language))
-            self._append_debug_log("analysis cancellation requested")
 
     def _selected_tone_stems(self):
         if self.chords_only_var.get() or choice_code("mix", self.mix_var.get()) == "isolated":
@@ -3865,7 +3523,6 @@ class ToneMatchApp:
                     self._refresh_analysis_progress()
                     if not self.analysis_cancel_event.is_set():
                         self.status_var.set(event[2])
-                    self._set_debug_progress(self.analysis_progress_percent, event[2])
                 elif event[0] == "done":
                     # The terminal event ends the job even if its thread is still
                     # returning. Retire it before availability checks run.
@@ -3965,7 +3622,6 @@ class ToneMatchApp:
         self.language_combo.configure(state="readonly")
         self._set_compute_controls_enabled(True)
         self.status_var.set(tr("status.recording_complete", self.language, seconds=duration))
-        self._append_debug_log(f"record complete · {path.name} · {duration:.2f}s")
         self._update_analysis_availability()
 
     def _recording_failed(self, exc: Exception, detail: str) -> None:
@@ -3974,7 +3630,6 @@ class ToneMatchApp:
         self.record_button.configure(text=tr("ui.start_record", self.language), style="TButton", state="normal")
         self.language_combo.configure(state="readonly")
         self._set_compute_controls_enabled(True)
-        self._append_debug_log(f"record error · {type(exc).__name__} · {exc}\n{detail}")
         messagebox.showerror(APP_NAME, str(exc))
         self._update_analysis_availability()
 
@@ -3986,7 +3641,6 @@ class ToneMatchApp:
         self.cancel_button.configure(state="disabled")
         self.language_combo.configure(state="readonly")
         self._set_compute_controls_enabled(True)
-        self._append_debug_log(f"analysis error · {type(exc).__name__} · {exc}\n{detail}")
         message = str(exc) if isinstance(exc, AnalysisError) else tr("dialog.unexpected", self.language, error=exc)
         if "취소" not in message and "cancel" not in message.lower():
             messagebox.showerror(APP_NAME, message)
@@ -3996,8 +3650,8 @@ class ToneMatchApp:
         """추천 체인 세 개, 기타 stem 진단과 상태를 현재 언어 화면에 표시한다."""
         self.result = result
         if reset_notebook:
+            self.chart_canvas.yview_moveto(0)
             self.chart_settings = None
-            self.chart_page_index = 0
             self.chord_undo = []
             self.selected_chart_bar = None
             self.playing_chart_bar = None
@@ -4009,7 +3663,6 @@ class ToneMatchApp:
             self.playback_controls.refresh()
         self.analysis_progress_percent = 100.0
         self._finish_analysis_progress()
-        self._set_debug_progress(100, tr("progress.complete", self.language))
         self.progress_var.set(100)
         features = result["features"]
         chord_only = result.get('analysis_kind') == 'chords'
@@ -4026,14 +3679,6 @@ class ToneMatchApp:
             self._render_recipe(self.recipe_texts[index], recipe)
             self.notebook.tab(index, text=f"{tr('ui.recipe_tab', self.language, rank=index + 1)} · {recipe['match_percent']}%")
         self._render_voicing(effective_voicing(result))
-        separation = result.get("source_separation", {})
-        if separation.get("used"):
-            self._append_debug_log(
-                "separation backend · "
-                f"requested={separation.get('requested_device', '-')} · "
-                f"active={separation.get('resolved_device', '-')} · "
-                f"inference={float(separation.get('inference_total_seconds', 0.0)):.2f}s"
-            )
         self._populate_diagnostics()
         self._refresh_reference_profile(reset_comparison=reset_notebook)
         if reset_notebook:
@@ -4082,77 +3727,12 @@ class ToneMatchApp:
         widget.see("1.0")
 
     def _render_voicing(self, analysis: dict) -> None:
-        """코드·보이싱 타임라인의 근거와 대안 해석 및 연주 후보를 구분해 표시한다."""
+        """구형 결과에도 시작 시간과 입력 정보를 보완해 코드표 한 곳에 전달한다."""
         result = getattr(self, "result", None) or {}
         analysis = dict(analysis)
         analysis.setdefault("source_start_seconds", result.get("source", {}).get("start_seconds", 0.0))
         analysis.setdefault("analysis_source", "guitar_stem" if result.get("source_separation", {}).get("used", True) else "provided_audio")
-        widget = self.voicing_text
-        widget.configure(state="normal")
-        widget.delete("1.0", "end")
-        widget.insert("end", tr("ui.voicing_tab", self.language) + "\n", "heading")
-        for line in voicing_context_lines(analysis, self.language):
-            widget.insert("end", line + "\n", "intro")
-        widget.insert("end", "\n")
-        events = analysis.get("events", [])
-        reliable = [event for event in events if event.get("chord_type", "unknown") != "unknown"]
-        if not reliable:
-            notice = "ui.voicing_candidates_available" if any(event.get("alternatives") for event in events) else "ui.voicing_empty"
-            widget.insert("end", tr(notice, self.language) + "\n", "warning")
-        offset = float(analysis.get("source_start_seconds", 0.0))
-        for event_index, event in enumerate(events):
-            if hasattr(widget, "mark_set"):
-                widget.mark_set(f"chart_event_{event_index}", "end-1c")
-                widget.mark_gravity(f"chart_event_{event_index}", "left")
-            start = self._format_time(offset + float(event["start_seconds"]), precise=True)
-            end = self._format_time(offset + float(event["end_seconds"]), precise=True)
-            if event.get('manual_edit'):
-                widget.insert('end', tr('edit.manual', self.language) + ' · '
-                              + tr('edit.original', self.language, symbol=event.get('original_symbol', '?')) + '\n', 'warning')
-            unknown = event.get("chord_type", "unknown") == "unknown"
-            symbol = "?" if unknown else str(event["symbol"])
-            primary, secondary = chord_display_labels(event, analysis.get('priority', 'chord'), self.language)
-            if unknown and primary == "?":
-                widget.insert("end", f"{start}–{end}   {tr('ui.voicing_unknown', self.language)}\n", "warning")
-            else:
-                try:
-                    confidence = float(event.get("confidence"))
-                except (TypeError, ValueError):
-                    confidence = math.nan
-                score = f"{max(0, min(100, round(confidence * 100)))}/100" if math.isfinite(confidence) else "—"
-                widget.insert("end", f"{start}–{end}   {primary}   {tr('ui.voicing_confidence', self.language)} {score}\n", "event")
-            widget.insert("end", secondary + "\n", "detail")
-            engine_line = engine_evidence_line(event, self.language)
-            if engine_line:
-                widget.insert("end", engine_line + "\n", "detail")
-            reason = uncertainty_description(event, self.language)
-            if reason:
-                widget.insert("end", reason + "\n", "warning")
-            evidence = event.get("evidence") or {}
-            notes = pitch_class_names(evidence.get("observed_pitch_classes", () if unknown else event.get("pitch_classes", ()))) or "—"
-            notes_label = "ui.voicing_observed_notes" if unknown or "observed_pitch_classes" in evidence else "ui.voicing_template_notes"
-            widget.insert("end", f"{tr(notes_label, self.language)} · {notes}\n", "detail")
-            if not unknown and "observed_pitch_classes" in evidence and evidence.get("required_pitch_classes"):
-                required = pitch_class_names(evidence["required_pitch_classes"])
-                widget.insert("end", f"{tr('ui.voicing_template_notes', self.language)} · {required}\n", "detail")
-            if evidence.get("analyzed_window_count", 0) > 0:
-                support = tr("ui.voicing_window_support", self.language, supported=evidence.get("supported_window_count", 0), total=evidence["analyzed_window_count"])
-                widget.insert("end", support + "\n", "detail")
-            alternatives = []
-            for candidate in event.get("alternatives", ())[:3]:
-                alternative = str(candidate.get("symbol", ""))
-                if alternative and alternative != symbol and alternative not in alternatives:
-                    alternatives.append(alternative)
-            if alternatives:
-                widget.insert("end", f"{tr('ui.voicing_alternatives', self.language)} · {', '.join(alternatives)}\n", "detail")
-            if evidence.get("ambiguous"):
-                widget.insert("end", tr("ui.voicing_ambiguous", self.language) + "\n", "warning")
-        widget.insert("end", "\n" + tr("ui.voicing_limit", self.language), "warning")
-        widget.configure(state="disabled")
-        widget.see("1.0")
-
-        if hasattr(self, "chart_canvas"):
-            self._render_chord_chart(analysis)
+        self._render_chord_chart(analysis)
 
     @staticmethod
     def _format_time(seconds: float, *, precise: bool = False) -> str:
@@ -4207,8 +3787,6 @@ class ToneMatchApp:
             self.tone_mixer_button.configure(state="disabled" if busy else "normal")
         else:
             self.tone_mixer_button.grid_remove()
-        for button in self.tone_buttons:
-            button.configure(state='disabled' if busy or chord_only else 'normal')
         for widget in (self.pickup_combo, self.mix_combo, self.output_combo, self.compute_combo):
             widget.configure(state='disabled' if busy or chord_only else 'readonly')
         if self.device_id == 'quad_cortex' and not chord_only:
@@ -4226,23 +3804,19 @@ class ToneMatchApp:
             return
         selected_tab = self.notebook.select()
         self._update_result_header_layout(selected_tab)
-        developer_tabs = {
-            str(getattr(self, "debug_tab", "")),
-            str(getattr(self, "changelog_tab", "")),
-        }
         busy = bool(
             (self.worker is not None)
             or (self.record_worker is not None)
             or self._stem_is_running()
         )
-        has_content = bool(self.result) or selected_tab in developer_tabs
+        has_content = bool(self.result) or selected_tab == str(getattr(self, "changelog_tab", ""))
         self.copy_button.configure(state="normal" if has_content and not busy else "disabled")
 
     def _update_result_header_layout(self, selected_tab: str) -> None:
         """코드 보기에서는 톤 레시피 전용 제목·요약을 접고 내보내기와 악보 높이를 보존한다."""
         if not all(hasattr(self, name) for name in ("result_header", "result_actions", "voicing_tab")):
             return
-        compact = selected_tab == str(self.voicing_tab)
+        compact = selected_tab in (str(self.voicing_tab), str(getattr(self, "changelog_tab", "")))
         if compact:
             self.analysis_workspace.configure(padding=(8, 2, 8, 0))
             self.result_title_label.grid_remove()
@@ -4290,10 +3864,6 @@ class ToneMatchApp:
 
     def _mark_export(self, path: str, kind: str) -> None:
         """내보내기 단계를 순서도에 표시하고 상태와 영구 로그를 갱신한다."""
-        self.completed_debug_blocks.add("export")
-        self.active_debug_block = "export"
-        self._draw_debug_diagram()
-        self._append_debug_log(f"{kind} export · {path}")
         key = "status.json_saved" if kind == "JSON" else "status.html_saved"
         self.status_var.set(tr(key, self.language, path=path))
 
@@ -4337,12 +3907,10 @@ class ToneMatchApp:
             if not self.result:
                 return
             value = recipe_as_text(self.result, selected_index)
-            log_detail = f"recipe rank={selected_index + 1}"
         elif selected_tab == str(self.voicing_tab):
             if not self.result:
                 return
-            value = self.voicing_text.get("1.0", "end-1c")
-            log_detail = "chord voicing"
+            value = chart_text(self.chart_data, self._shape_shift(), self.language)
         elif selected_tab == str(self.reference_compare_tab):
             if not self.result or not isinstance(self.result.get("reference_spectrum"), dict):
                 return
@@ -4356,74 +3924,19 @@ class ToneMatchApp:
             )
             rows = ["\t".join(str(part) for part in self.reference_tree.item(item, "values")) for item in self.reference_tree.get_children()]
             value = "\n".join((headings, *rows, "", tr("ui.reference_compare_note", self.language)))
-            log_detail = "reference comparison"
         elif selected_tab == str(self.diag_tab):
             if not self.result:
                 return
             headings = f"{tr('ui.metric', self.language)}\t{tr('ui.value', self.language)}"
             rows = ["\t".join(str(part) for part in self.diag_tree.item(item, "values")) for item in self.diag_tree.get_children()]
             value = "\n".join((headings, *rows))
-            log_detail = "DSP diagnostics"
-        elif selected_tab == str(self.debug_tab):
-            value = "\n\n".join(
-                part
-                for part in (
-                    self.debug_title_var.get(),
-                    self.debug_description_var.get(),
-                    self.debug_code.get("1.0", "end-1c"),
-                )
-                if part
-            )
-            log_detail = f"developer source block={self.selected_debug_block}"
         elif selected_tab == str(self.changelog_tab):
             value = self.changelog_text.get("1.0", "end-1c")
-            log_detail = "changelog"
         else:
             return
         self.root.clipboard_clear()
         self.root.clipboard_append(value)
-        self.completed_debug_blocks.add("export")
-        self.active_debug_block = "export"
-        self._draw_debug_diagram()
-        self._append_debug_log(f"clipboard copy · {log_detail}")
         self.status_var.set(tr("status.tab_copied", self.language, tab=tab_name))
-
-    def _export_debug_bundle(self) -> None:
-        """다른 PC에서 진단·개발을 이어갈 소스, 로그, 이력, 환경 정보를 ZIP으로 묶는다."""
-        initial = f"ToneMatchTMP-v{APP_VERSION}-DebugBundle.zip"
-        destination = filedialog.asksaveasfilename(title=tr("dialog.debug_bundle_title", self.language), defaultextension=".zip", initialfile=initial, filetypes=(("ZIP", "*.zip"),))
-        if not destination:
-            return
-        source_names = ("app.py", "youtube_input.py", "catalog.py", "chord_chart.py", "chart_reading.py", "help_ui.py", "debug_info.py", "devices.py", "engine.py", "guitar_shapes.py", "harmony_reference.py", "i18n.py", "native_dsp.py", "native/tonematch_dsp.cpp", "native/tonematch_dsp.h", "recorder.py", "reference_compare.py", "report.py", "separator.py", "spectrum.py", "stem_removal.py", "stem_diagnostics.py", "voicing.py", "song_chords.py", "window_icon.py", "feedback.py", "feedback_ui.py", "chord_methods.py", "chord_assets.py", "chord_madmom.py", "chord_chordino.py", "chord_former.py", "playback.py", "playback_ui.py", "chord_edits.py", "chord_edit_ui.py", "stem_mixer.py", "stem_mixer_ui.py", "chart_pdf.py", "music_diagnostics.py")
-        diagnostics = {
-            "app_version": APP_VERSION,
-            "build_date": BUILD_DATE,
-            "python": sys.version,
-            "platform": platform.platform(),
-            "compute_preference": self.compute_backend_code,
-            "separator": self.hardware_status or {"status": "not_probed"},
-            "native_dsp": native_runtime_info(),
-            "last_live_dsp_backend": self.spectrum_backend,
-            "last_live_dsp_diagnostics": self.last_live_dsp_diagnostics,
-            "data_root": str(self.data_root),
-        }
-        try:
-            with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-                archive.writestr("diagnostics/runtime.json", json.dumps(diagnostics, ensure_ascii=False, indent=2))
-                archive.writestr("history/CHANGELOG_KO.txt", changelog_as_text(CHANGELOG, "ko"))
-                archive.writestr("history/CHANGELOG_EN.txt", changelog_as_text(CHANGELOG, "en"))
-                archive.writestr("logs/current-session.log", "\n".join(self.debug_log_lines) + "\n")
-                for log_path in sorted(self.log_root.glob("*.log")):
-                    archive.write(log_path, f"logs/{log_path.name}")
-                for name in source_names:
-                    try:
-                        archive.write(source_file_path(name), f"source/{name}")
-                    except FileNotFoundError:
-                        continue
-            self._append_debug_log(f"debug bundle export · {destination}")
-            self.status_var.set(tr("status.debug_bundle_saved", self.language, path=destination))
-        except OSError as exc:
-            messagebox.showerror(APP_NAME, tr("dialog.save_failed", self.language, error=exc))
 
     def _on_close(self) -> None:
         """모든 작업에 중지 신호를 보내고 임시 녹음을 정리한 뒤 창을 닫는다."""
@@ -4701,7 +4214,18 @@ def run_self_test(output_path: str | Path) -> int:
         with tempfile.TemporaryDirectory(prefix="tonematch_selftest_") as temp_dir:
             source = Path(temp_dir) / "synthetic-guitar.wav"
             _write_self_test_audio(source)
-            result = analyze_file(source, 0, 8, "unknown", "isolated", "frfr", language="ko")
+            # This portable smoke check runs before setup. Model checks have separate CLI modes.
+            from engine import decode_segment, extract_features, _recipe_from_template, TEMPLATES
+            from reference_compare import build_reference_profile
+            from dataclasses import asdict
+            from catalog import TARGET_FIRMWARE
+            pcm, rate, duration = decode_segment(source, 0, 8, None, "ko")
+            features = extract_features(pcm, rate, "ko")
+            result = dict(reference_spectrum=build_reference_profile(pcm, rate), features=asdict(features),
+                          source={"duration_seconds": duration}, target_firmware=TARGET_FIRMWARE,
+                          input_profile=dict(pickup="unknown", mix_mode="isolated", output_mode="frfr"),
+                          recipes=[_recipe_from_template(template, features, "unknown", "frfr", 1., "ko", "clean")
+                                   for template in TEMPLATES[:3]])
             english = relocalize_result(result, "en")
         sample_axis = np.arange(2048, dtype=np.float64) / 44_100
         live_sample = 0.3 * np.sin(2.0 * np.pi * 440.0 * sample_axis)

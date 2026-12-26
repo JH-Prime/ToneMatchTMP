@@ -20,7 +20,7 @@ from typing import Callable, Iterable
 import numpy as np
 
 from catalog import APP_VERSION, MODEL_GUIDE_REVISION, TARGET_FIRMWARE, TEMPLATES
-from chord_methods import METHODS, PRIORITIES, method_label
+from chord_methods import ACTIVE_METHODS, DEFAULT_METHOD, PRIORITIES, method_label
 from devices import device_by_id, device_label, is_supported_device
 from i18n import choice_code, choice_label, tr
 from reference_compare import InsufficientReferenceSignal, build_reference_profile
@@ -903,7 +903,7 @@ def estimate_grid_tempo(samples, sample_rate):
 
 
 def _analyze_chords(samples, sample_rate, start_seconds, language, progress=None, cancel_requested=None,
-                    progress_start=82, progress_span=3, chord_method='cqt', chord_priority='chord'):
+                    progress_start=82, progress_span=3, chord_method=DEFAULT_METHOD, chord_priority='chord'):
     """이미 디코딩된 원본만 코드 분석에 쓰고 취소·실패를 명시적으로 전달한다."""
     try:
         result = analyze_song_chords(
@@ -914,10 +914,8 @@ def _analyze_chords(samples, sample_rate, start_seconds, language, progress=None
     except ChordAnalysisCancelled as exc:
         raise AnalysisError(tr("error.cancelled", language)) from exc
     except ValueError:
-        if chord_method not in ('cqt', 'fft'):
-            raise
-        result = {"schema": "tonematch-voicing/v1", "method": method_label(chord_method, language), "method_id": chord_method,
-                  "event_count": 0, "events": [], "tonal_coverage": 0,
+        result = {"schema": "tonematch-voicing/v1", "method": method_label(chord_method, language),
+                  "method_id": chord_method, "event_count": 0, "events": [], "tonal_coverage": 0,
                   "diagnostics": {"status": "unavailable", "reason": "invalid_chord_input"},
                   "limitations": []}
     result["grid_bpm"] = estimate_grid_tempo(samples, sample_rate)
@@ -964,17 +962,17 @@ def analyze_file(
     compute_backend: str = "auto",
     analysis_kind: str = "tone",
     qc_firmware: str = quad_cortex.TARGET_COROS,
-    chord_method: str = 'cqt',
+    chord_method: str = DEFAULT_METHOD,
     chord_priority: str = 'chord',
-    tone_method: str = 'tmp',
+    tone_method: str = 'afx',
     stem_bank=None,
 ) -> dict:
     """디코딩·기타 분리·DSP 분석·장치 레시피 조립의 전체 순서를 실행한다."""
     if analysis_kind not in {'tone', 'chords'}:
         raise ValueError('Unsupported analysis purpose')
-    if tone_method not in ('tmp', 'afx'):
+    if tone_method != 'afx':
         raise ValueError('Unsupported tone method')
-    if chord_method not in METHODS:
+    if chord_method not in ACTIVE_METHODS:
         raise ValueError('Unsupported chord analysis method')
     if chord_priority not in PRIORITIES:
         raise ValueError('Unsupported chord analysis priority')
@@ -1047,18 +1045,20 @@ def analyze_file(
         progress(70, tr("progress.decode_done", language))
         progress(72, tr("progress.features", language))
     raw_features = extract_features(samples, sample_rate, language)
-    tone = {"method": "tmp"}
-    if tone_method == "afx":
-        def download(percent):
-            if progress:
-                label = "AFx-Rep 다운로드" if language == "ko" else "Downloading AFx-Rep"
-                progress(73 + 5 * percent / 100, f"{label} · {percent}%")
+
+    def download(percent):
         if progress:
-            progress(73, "AFx-Rep · 기타 톤 분석" if language == "ko" else "AFx-Rep · Guitar tone")
-        try:
-            tone = tone_afx.analyze(samples, sample_rate, cancel_requested, download)
-        except InterruptedError as exc:
-            raise AnalysisError(tr("error.cancelled", language)) from exc
+            label = "AFx-Rep 다운로드" if language == "ko" else "Downloading AFx-Rep"
+            progress(73 + 5 * percent / 100, f"{label} · {percent}%")
+
+    if progress:
+        progress(73, "AFx-Rep · 기타 톤 분석" if language == "ko" else "AFx-Rep · Guitar tone")
+    try:
+        tone = tone_afx.analyze(samples, sample_rate, cancel_requested, download)
+    except InterruptedError as exc:
+        raise AnalysisError(tr("error.cancelled", language)) from exc
+    if tone.get("method") != "afx":
+        raise AnalysisError(tone_afx.summary(tone, language))
     family = _confirmed_family(tone)
     try:
         reference_spectrum = build_reference_profile(samples, sample_rate)
@@ -1092,8 +1092,7 @@ def analyze_file(
         tr("warning.inference", language),
         tr("warning.manual_apply", language),
     ]
-    if tone_method == "afx":
-        warnings.insert(0, tone_afx.summary(tone, language))
+    warnings.insert(0, tone_afx.summary(tone, language))
     if separation_requested:
         warnings.append(tr("warning.separation_experimental", language))
         if float(separation_data.get("guitar_rms_dbfs", 0.0)) < -50.0:

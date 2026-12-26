@@ -176,8 +176,8 @@ class StemBank:
         self._segment = None
         self._temporary.cleanup()
 
-    def analyze_guitar(self, *, language="ko", progress=None, cancel_requested=None):
-        """준비된 스테레오 기타를 원래 레벨로 읽어 선택 구간의 FFT 코드표를 만든다."""
+    def guitar_pcm(self, language, progress, cancel_requested):
+        """준비된 스테레오 기타를 원래 레벨로 읽어 선택 구간의 Chordino 코드표를 만든다."""
         from scipy.signal import firwin, resample_poly
 
         _check_cancelled(cancel_requested, language)
@@ -208,8 +208,14 @@ class StemBank:
                 samples[start // 2:(stop + 1) // 2] = filtered[(start - left) // 2:(stop - left + 1) // 2]
                 if progress:
                     progress(10 * stop / self.frames, message)
+        return samples, rate
+
+    def analyze_guitar(self, *, language="ko", progress=None, cancel_requested=None):
+        """분리된 기타를 Chordino로 분석하고 원본 구간 시작점을 기록한다."""
+        samples, rate = self.guitar_pcm(language, progress, cancel_requested)
+        message = tr("mixer.analyzing_guitar", language)
         result = analyze_song_chords(
-            samples, rate, method="fft", cancel_requested=cancel_requested,
+            samples, rate, method="chordino", cancel_requested=cancel_requested,
             progress=(lambda fraction: progress(10 + 90 * fraction, message)) if progress else None)
         _check_cancelled(cancel_requested, language)
         result.update(analysis_source="guitar_stem", source_start_seconds=self.start_seconds)
@@ -404,7 +410,7 @@ class MixerSession:
         if self.busy or self.bank is None:
             raise RuntimeError("Mixer is not ready")
         bank = self.bank
-        self._start("guitar_fft", lambda cancel, progress: bank.analyze_guitar(
+        self._start("guitar_chords", lambda cancel, progress: bank.analyze_guitar(
             language=language, cancel_requested=cancel, progress=progress))
 
     def toggle(self):
@@ -450,7 +456,7 @@ class MixerSession:
                 generation, kind, value = self._events.get_nowait()
             except queue.Empty:
                 break
-            if generation != self._generation or (self._cancel.is_set() and kind in ("prepare", "guitar_fft")):
+            if generation != self._generation or (self._cancel.is_set() and kind in ("prepare", "guitar_chords")):
                 if kind == "prepare":
                     self._retired.append((None, value))
                 if generation == self._generation:
@@ -467,7 +473,7 @@ class MixerSession:
             elif kind == "export":
                 self.saved_path = value
                 self.progress = 100.0
-            elif kind == "guitar_fft":
+            elif kind == "guitar_chords":
                 self.guitar_analysis = value
                 self.progress = 100.0
             elif kind == "error":

@@ -91,31 +91,33 @@ class ChartInteractionTests(unittest.TestCase):
         view.chart_analysis = dict(events=[event(0, .75, 'C/E'), event(.75, 32.25, 'Dm7'),
                                            event(32.25, 33, 'F#m7b5/C#')])
         view.chart_data = build_chord_chart(view.chart_analysis, bpm=120)
+        view.chart_tonic = ""
+        view.playback_controls = Mock()
         view._reset_chart_reader()
 
-    def test_second_change_goes_to_its_own_evidence(self):
+    def test_second_change_seeks_and_opens_editor(self):
         view = self.view
-        view.chart_canvas.gettags.return_value = ('chart_bar_1', 'chart_bar_1_segment_1', 'chart_beat')
-        view._show_chart_bar_details = Mock()
+        view.chart_canvas.gettags.return_value = ('chart_bar_1', 'chart_bar_1_segment_1', 'seek_0.75')
+        view._open_chord_editor = Mock()
         view._chart_pointer(None, details=True)
-        view._show_chart_bar_details.assert_called_once_with(1)
+        view.playback.seek.assert_called_once_with(.75)
+        view._open_chord_editor.assert_called_once()
 
     def test_seek_and_follow_across_pages_without_repainting_each_tick(self):
         view = self.view
         view._draw_chart_page = Mock()
+        view._scroll_to_bar = Mock()
         view._follow_playback(.75, True)
-        self.assertIn('Dm7', view.chart_cue.configure.call_args.kwargs['text'])
-        updates = view.chart_cue.configure.call_count
+        self.assertEqual(view.active_cue.current['label'], 'Dm7')
         view._follow_playback(.9, True)
-        self.assertEqual(updates, view.chart_cue.configure.call_count)
+        view._scroll_to_bar.assert_called_once_with(1)
         view._follow_playback(32.5, False)
-        self.assertEqual(view.chart_page_index, 0)
-        view._draw_chart_page.assert_not_called()
+        view._scroll_to_bar.assert_called_once()
         view._follow_playback(32.5, True)
-        view._draw_chart_page.assert_called_once()
-        self.assertEqual(view.chart_page_index, 1)
+        view._scroll_to_bar.assert_called_with(17)
         view._follow_playback(33, True)
         self.assertIsNone(view.active_cue)
+        view._draw_chart_page.assert_not_called()
         view.playback.seek.assert_not_called()
 
     def test_small_and_wide_panes_keep_all_chords_without_a_tk_root(self):
@@ -128,10 +130,10 @@ class ChartInteractionTests(unittest.TestCase):
                 view._draw_chart_page(width)
                 labels = [c.kwargs for c in view.chart_canvas.create_text.call_args_list
                           if 'chord_label' in c.kwargs.get('tags', ())]
-                self.assertEqual(len(labels), 17)
+                self.assertEqual(len(labels), 19)
                 self.assertEqual([label['text'] for label in labels[:2]], ['C/E', 'Dm7'])
-                self.assertTrue(all(label['font'][1] >= 12 for label in labels))
-                self.assertEqual(view.chart_canvas.create_rectangle.call_count, 16)
+                self.assertTrue(all(label['font'][1] >= 10 for label in labels))
+                self.assertEqual(view.chart_canvas.create_rectangle.call_count, 68)
 
     def test_pdf_shows_all_four_changes_and_marks_dense_overflow(self):
         import chart_pdf
@@ -142,10 +144,11 @@ class ChartInteractionTests(unittest.TestCase):
             with patch('chart_pdf._draw_text') as draw:
                 chart_pdf._draw_chart_page(Mock(), chart, chart['pages'][0], 'Test', 'Test', 'en')
                 texts = [c.args[3] for c in draw.call_args_list]
-                self.assertIn('F' if n == 4 else '+2 see details', texts)
-                details = ' '.join(chart_pdf._detail_lines(chart['pages'][0],
-                                   [dict(chord_type='known') for _ in range(n)], 'en'))
-                self.assertIn(f'#{n} ', details)
+                self.assertIn('F' if n == 4 else '+2 continued', texts)
+                lines = list(chart_pdf._overflow_lines(chart['pages'][0], 'en', 'chord', 0))
+                self.assertEqual(len(lines), 0 if n == 4 else 2)
+                if n == 5:
+                    self.assertTrue(lines[-1].endswith('G'))
 
     def test_help_closes_without_grabbing_or_invoking_owner(self):
         from help_ui import show_help

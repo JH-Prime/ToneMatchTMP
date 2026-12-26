@@ -1,28 +1,16 @@
-# ToneMatch TMP 0.1.21 · Beat grids, guitar shapes and shared instrument separation
+# ToneMatch TMP 0.1.22 · Continuous chord chart
+
+Choose Chordino for detail (default), ChordFormer for roots, madmom for major/minor or madmom + Chordino. New analyses exclude the TMP FFT/CQT estimators and all combinations that use them. Existing results remain readable.
+
+Scroll from the first measure to the last. A blank cell sustains the preceding chord. The next measure repeats its opening chord. Click to seek, double-click to edit. Use grid settings for tempo, meter, first downbeat and concert key. Uniform tuning and capo transpose both root and bass. The PDF paginates for printing.
+
+Select a measure and open **Lyrics · TAB · Staff**. Apply typed lyrics and save the result as JSON. Lines are keyed by bar number. Changing the grid can move their musical alignment. TAB and guitar staff show one suggested fingering per selected chord. These examples do not transcribe the performance or lyrics.
+
+AFx-Rep is the only guitar tone option. Setup prepares its verified weights first. Portable builds fetch missing files on first use. Track selection controls mixer solo. The isolated guitar chart uses Chordino. Backing WAV excludes the selected tracks from a new file and accepts permitted video links.
 
 Paste a single YouTube video URL in the file input or use the paste button. Start chord or tone analysis. Only use content YouTube and the rights holder permit you to download and analyze. On first use, confirm a separate verified download of yt-dlp and Deno from GitHub. No browser, login or capture is used. Live streams and restricted videos are unsupported. The complete audio may be retrieved even for an excerpt. The limit is 256 MiB. Temporary audio is removed on normal exit. Use a permitted local file to relink a saved result.
 
-Choose instruments during a mixed-source tone analysis to keep all six channels for the mixer and solo the selected tracks. Removing tracks from the same file, segment and compute setting reuses that separation. With no selection, tone analysis skips the extra mixer cache.
-
-The default view has four beats per bar. Set the tempo, meter and first beat if the estimate needs correction. Weak pulses default to 120 BPM. Four-bar groups show 16 beats in 4/4. Sixteenth-note mode divides each beat into four. Empty cells sustain the previous chord, which is restated on the next bar. Set a concert key to show scale degrees.
-
-Choose the tuning offset for all strings and the capo fret above the chart. Play the large shape. The smaller text gives the sounding pitch when different. A sounding D/F# becomes C/E with a capo on fret 2. PDFs include both names. Edits and evidence remain at concert pitch. Partial tunings such as drop D are outside the scope of this conversion.
-
-Choose the small **?** beside a control for local guidance in Korean or English. Tab to it and press Enter or Space to open. Press Escape to return. The help works offline.
-
-The chart shows the current and next chord or root. Underlining tracks the current change, including within a bar. A question mark inside the score means unresolved, an arrow carries a chord over, and an asterisk marks an edit. Double-click a specific change for evidence and alternatives. Select a bar and press Enter to edit.
-
-Each page keeps 16 bars. In Overview, narrow panes reflow from four columns to two or one. Chart PDFs retain four columns and show up to four changes in a bar. Denser bars show three changes and an overflow count with complete details below.
-
-## Guitar tone matching
-
-Choose **Guitar tone → AFx-Rep · Effects** before analysis. The first use retrieves a pinned 1.16 GB checkpoint from Hugging Face. Only the model is downloaded. Audio processing stays local. Choose **Classic TMP** (the default) to avoid the additional download. A valid cache works offline.
-
-Effect families and three nearest single-effect examples appear above the recipe. A weak or inconclusive match leaves the original TMP ranking intact. The Quad Cortex mapping remains independent. A similar effect does not establish the actual hardware or knob settings. See [attributions and licenses](THIRD_PARTY_NOTICES.txt).
-
-## ChordFormer and full-mix recognition
-
-Choose a purpose directly from the **Chord analysis method** list. Use **ChordFormer** to follow roots, **Chordino** for detailed chord names, or **ChordFormer + legacy trio** to compare the full mix with TMP FFT, madmom and Chordino.
+Use **User reports** to review shipped improvements and prepare private feedback. There is no personal ticket tracker.
 
 ### Share feedback privately
 
@@ -32,15 +20,9 @@ Choose a purpose directly from the **Chord analysis method** list. Use **ChordFo
 
 This distribution has no private intake endpoint configured. Copying or saving a report does not submit it. [Privacy](PRIVACY.md)
 
-The window uses a locally installed Pro Control icon when available. The portable executable includes an original pedalboard icon. [Unsigned Windows developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.21)
+The window uses a locally installed Pro Control icon when available. The portable executable includes an original pedalboard icon. [Unsigned Windows developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.22)
 
-## Analyze chords in the full mix and guitar part
-
-1. Open the original recording to analyze the band's harmony. Under **Analysis priority** choose **Root first** or **Chord name first**, then select a **Chord analysis method**. Use CQT, FFT, madmom, Chordino or ChordFormer on its own, or choose **TMP FFT + madmom**, **TMP FFT + Chordino**, **madmom + Chordino** **TMP FFT + madmom + Chordino** or **ChordFormer + legacy trio**. The chord details show the selected label's source and estimates from the participating engines.
-2. For the guitar part, choose **Open instrument mixer…**, then **Separate current input / prepare again**. Once the stems are ready, choose **Analyze guitar stem (FFT)**. This reads the prepared guitar directly.
-3. Select an interval in the mixer's **Guitar stem chord (FFT)** chart to see observed notes, alternatives and reasons for uncertain readings. Times refer to the original recording. Use **Show guitar FFT chart** to revisit the result in the same mixer session. The main chart retains its edits and export controls.
-
-The first analysis using an external method downloads the selected engine's resources. ChordFormer requires five checkpoints totaling about 368 MB. The madmom models total about 2.16 MB and are licensed for noncommercial use under CC BY-NC-SA 4.0. The Windows tools used by Chordino total about 9.44 MB. Subsequent analyses can use the verified cache offline. All audio is processed on your PC. [Privacy and storage](PRIVACY.md) · [Third-party notices](THIRD_PARTY_NOTICES.txt)
+## Previous release records
 
 [Developer measurement notes](TRANSCRIPTION_RESEARCH_KO.md)
 
