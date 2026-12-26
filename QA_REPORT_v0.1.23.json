@@ -1,0 +1,108 @@
+{
+  "app_version": "0.1.23",
+  "checked_at": "2026-12-26 14:53:23 KST",
+  "distribution": "unsigned_development",
+  "public_signing_verified": false,
+  "headless": {
+    "ok": true,
+    "tests": 686,
+    "seconds": 100.535,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "gui_creation_guard": true,
+    "native_ui_tested": false,
+    "audio_output_guard": true,
+    "audible_output_tested": false,
+    "receipt_sha256": "ea742a8efbd7d7e6e4d15c6651d71ff5c7898aac994ce2e6bb7bcd9783167df0"
+  },
+  "deferred_gui_tests": 92,
+  "native_ui_tested": false,
+  "audible_output_tested": false,
+  "real_song_accuracy_measured": false,
+  "real_guitar_effects_measured": false,
+  "accuracy_study": {
+    "measured_in": "0.1.19",
+    "report": "parent-session-runs/v0-1-19/accuracy-study.json",
+    "report_sha256": "c14f0e70c402c5e0ab31a3627012a57084f47e5375cbfe818fa368d115e2ecd6",
+    "scope": "Unchanged reference bank provenance only. No recordings evaluated in this patch."
+  },
+  "chart": {
+    "continuous": true,
+    "default_meter": 4,
+    "printed_measures_per_page": 16,
+    "evidence_in_chart": false,
+    "lyrics": "user entered by measure in analysis JSON",
+    "tab_staff": "Separate chord heading, adaptive guitar staff and six strings. Single theoretical voicing per chord.",
+    "notation_sweep": {
+      "shown": 46800,
+      "max_height": 377,
+      "min_height": 293,
+      "concert_label": 42768,
+      "pairs": 325,
+      "tests": 46800,
+      "draw_surface": "headless",
+      "pitch_and_shape_consistent": true,
+      "staff_and_tab_separate": true
+    },
+    "manual_edit": "Clicked event survives redraw and playback cursor changes. Synthetic gaps have no event. Undo and JSON round trip tested."
+  },
+  "help_topics": 36,
+  "help_languages": [
+    "ko",
+    "en"
+  ],
+  "help_scope": "Native help glyph and keyboard access. Visual appearance not tested.",
+  "native_install_tested": false,
+  "stems": {
+    "mixer_solo": true,
+    "backing_wav_link": "mocked",
+    "isolated_guitar": "chordino"
+  },
+  "youtube_input": {
+    "live_transfer": false,
+    "mocked_link_and_cleanup": true
+  },
+  "tone": {
+    "method": "afx",
+    "old_verified_cache_reuse": true
+  },
+  "methods": [
+    "chordino",
+    "chordformer",
+    "madmom",
+    "madmom_chordino"
+  ],
+  "fingering_check": {
+    "source": "one privately supplied three-page guitar score",
+    "selection": "printed measures with a labeled first simultaneous attack, no repeat expansion",
+    "positions": 72,
+    "measures": 35,
+    "position_matches": {
+      "generated": 45,
+      "chords_db_first": 48,
+      "combined": 50
+    },
+    "matched_attacks": {
+      "generated": 16,
+      "chords_db_first": 14,
+      "combined": 17
+    },
+    "same_score_used_to_select_method": true,
+    "audio_transcription_tested": false,
+    "reference": "https://github.com/tombatossals/chords-db",
+    "blob": "e6cc70f0951545adcb7581171bb48945b0864376",
+    "measured_in": "0.1.22",
+    "matched_attacks_includes_extra_strings": true,
+    "exact_attacks_excluding_extra_strings": {
+      "generated": 0,
+      "chords_db_first": 0,
+      "combined": 0
+    }
+  },
+  "installer_model_cache": {
+    "model_files": 12,
+    "preparation_checks": 22,
+    "source": "isolated offline cache"
+  }
+}
