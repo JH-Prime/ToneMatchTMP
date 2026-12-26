@@ -123,13 +123,12 @@
 | 33 | `validate_identity` | 설명 누락 |
 | 43 | `inventory` | Reject links/reparse points and bind all regular files with exact casing. |
 | 67 | `_pe_fields` | 설명 누락 |
-| 90 | `verify_pe_binding` | Only allow Authenticode's checksum, certificate entry and appended table. |
-| 112 | `verify_authenticode` | Run the checked-in Windows verifier; never accept a supplied receipt. |
-| 140 | `_disjoint` | 설명 누락 |
-| 146 | `prepare` | 설명 누락 |
-| 166 | `validate_signer` | 설명 누락 |
-| 179 | `finalize` | 설명 누락 |
-| 260 | `main` | 설명 누락 |
+| 86 | `verify_pe_binding` | Only allow Authenticode's checksum, certificate entry and appended table. |
+| 108 | `verify_authenticode` | Run the checked-in Windows verifier; never accept a supplied receipt. |
+| 135 | `_disjoint` | 설명 누락 |
+| 141 | `prepare` | 설명 누락 |
+| 161 | `finalize` | 설명 누락 |
+| 250 | `main` | 설명 누락 |
 
 ## `tools/prepare_ci.py`
 
@@ -1877,4 +1876,4 @@
 
 ---
 
-총 함수 수: **1416**
+총 함수 수: **1415**
