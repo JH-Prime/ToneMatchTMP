@@ -1,0 +1,90 @@
+{
+  "public": {
+    "ok": true,
+    "unauthenticated": true,
+    "actual_downloads_verified": true,
+    "previous_updater_live_check": {
+      "ok": true,
+      "tls_context_ok": true,
+      "certificate_verification_required": true,
+      "hostname_verification": true,
+      "app_version": "0.1.22",
+      "metadata_status": 200,
+      "release_version": "0.1.23",
+      "update_available": true,
+      "asset_status": 200,
+      "asset_prefix_bytes": 4
+    },
+    "frozen_exe_https_verified_after_publication": true,
+    "checked_at_kst": "2026-12-26T15:13:43.009917+09:00",
+    "url": "https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.23",
+    "published_at": "2026-12-26T06:12:41Z",
+    "tag_commit": "0ee933c21725a74c8a1582d10a7852880a7b4757",
+    "assets": [
+      {
+        "name": "ToneMatchTMP-v0.1.23-ARCHIVE-VERIFICATION.json",
+        "size": 2684,
+        "digest": "sha256:dee2c92adcacd90dec9682e7b12fb1f8d53c2dec90f360a8b701ddf57a35aeff",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.23/ToneMatchTMP-v0.1.23-ARCHIVE-VERIFICATION.json",
+        "downloaded_bytes": 2684,
+        "downloaded_sha256": "sha256:dee2c92adcacd90dec9682e7b12fb1f8d53c2dec90f360a8b701ddf57a35aeff"
+      },
+      {
+        "name": "ToneMatchTMP-v0.1.23-SHA256SUMS.txt",
+        "size": 595,
+        "digest": "sha256:9128ed0b021327360248a8bc6415ef4ab718697b5e3050d8ffe0a950eca6ba91",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.23/ToneMatchTMP-v0.1.23-SHA256SUMS.txt",
+        "downloaded_bytes": 595,
+        "downloaded_sha256": "sha256:9128ed0b021327360248a8bc6415ef4ab718697b5e3050d8ffe0a950eca6ba91"
+      },
+      {
+        "name": "ToneMatchTMP-v0.1.23-Windows-x64-Portable-Dev.zip",
+        "size": 359115080,
+        "digest": "sha256:117b0ba79fefecd909e3447e199587b7d4bb5ba8518cf69c861fc97bb19ec30f",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.23/ToneMatchTMP-v0.1.23-Windows-x64-Portable-Dev.zip",
+        "downloaded_bytes": 359115080,
+        "downloaded_sha256": "sha256:117b0ba79fefecd909e3447e199587b7d4bb5ba8518cf69c861fc97bb19ec30f"
+      }
+    ]
+  },
+  "preservation": {
+    "old_release_metadata_and_assets_preserved": true,
+    "old_tag_refs_preserved": true,
+    "previous_assets": 82,
+    "prior_releases": 31,
+    "prior_tag_refs": 61
+  },
+  "headless_tests": 686,
+  "deferred_gui_tests": 92,
+  "native_ui_tested": false,
+  "real_video_download_tested": false,
+  "real_song_accuracy_measured": false,
+  "native_install_tested": false,
+  "audible_output_tested": false,
+  "unsigned": true,
+  "temporary_installer_fixtures": {
+    "upgrades": [
+      "0.1.19",
+      "0.1.20",
+      "0.1.21",
+      "0.1.22"
+    ],
+    "files_checked": 4927,
+    "private_files_preserved_per_fixture": 3,
+    "offline_resources": 12,
+    "setup_uploaded": false,
+    "setup_sha256": "6a03dfa6dc40680821b99d18f9d6871add8d2d72bd5d860fb80c3ca74d305a5b",
+    "setup_bytes": 308162488
+  },
+  "notation_sweep": {
+    "shown": 46800,
+    "max_height": 377,
+    "min_height": 293,
+    "concert_label": 42768,
+    "pairs": 325,
+    "tests": 46800,
+    "draw_surface": "headless",
+    "pitch_and_shape_consistent": true,
+    "staff_and_tab_separate": true
+  }
+}
