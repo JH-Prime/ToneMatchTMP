@@ -406,7 +406,7 @@ def run_startup(root, version: str, installation_root: Path, data_root: Path) ->
             schedule(0, poll)
         else:
             view.set_version('current', None)
-            view.button.configure(text='Continue' if view.english else '바로 시작')
+            view.button.configure(text='Continue' if language == 'en' else '바로 시작')
             update_finished(False)
         root.mainloop()
     finally:

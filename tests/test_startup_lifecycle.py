@@ -71,6 +71,7 @@ class FakeView:
         self.command = None
         self.button.configure.side_effect = self.configure_button
         self.progress_calls = []
+        self.set_version = Mock()
         self.destroy_count = 0
 
     def configure_button(self, **options):
@@ -148,6 +149,8 @@ class StartupLifecycleTests(unittest.TestCase):
         self.assertGreaterEqual(self.clock.now, 0.65)
         self.assertLessEqual(self.clock.now, 0.8)
         self.view_factory.assert_called_once_with(self.root, 'ko', '0.1.10')
+        self.view.set_version.assert_called_once_with('current', None)
+        self.view.button.configure.assert_any_call(text='바로 시작')
         self.controller_factory.assert_not_called()
         self.assert_clean()
 
@@ -288,6 +291,7 @@ class StartupLifecycleTests(unittest.TestCase):
         (self.directory / 'settings.json').write_text('{"language":"en"}', encoding='utf-8')
         self.assertFalse(self.run_startup())
         self.view_factory.assert_called_once_with(self.root, 'en', '0.1.10')
+        self.view.button.configure.assert_any_call(text='Continue')
         self.assert_clean()
 
     def test_malformed_settings_do_not_prevent_startup(self):
