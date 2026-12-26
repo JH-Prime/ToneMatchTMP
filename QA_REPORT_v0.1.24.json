@@ -1,0 +1,97 @@
+{
+  "app_version": "0.1.24",
+  "checked_at": "2026-12-27 07:45:58 KST",
+  "distribution": "unsigned_development",
+  "public_signing_verified": false,
+  "headless": {
+    "ok": true,
+    "tests": 698,
+    "seconds": 165.415,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "gui_creation_guard": true,
+    "native_ui_tested": false,
+    "audio_output_guard": true,
+    "audible_output_tested": false,
+    "receipt_sha256": "158fb649f3ed9985d72137aff544fccf22a1dab7941503fd1f3afc74a2d50b9e"
+  },
+  "deferred_gui_tests": 92,
+  "native_ui_tested": false,
+  "audible_output_tested": false,
+  "real_song_accuracy_measured": false,
+  "real_guitar_effects_measured": false,
+  "accuracy_study": {
+    "measured_in": "0.1.19",
+    "report": "parent-session-runs/v0-1-19/accuracy-study.json",
+    "report_sha256": "c14f0e70c402c5e0ab31a3627012a57084f47e5375cbfe818fa368d115e2ecd6",
+    "scope": "Unchanged reference bank provenance only. No recordings evaluated in this patch."
+  },
+  "chart": {
+    "continuous": true,
+    "default_meter": 4,
+    "printed_measures_per_page": 16,
+    "evidence_in_chart": false,
+    "lyrics": "user entered by measure in analysis JSON",
+    "tab_staff": "Separate chord heading, adaptive guitar staff and six strings. Single theoretical voicing per chord.",
+    "manual_edit": "Clicked event survives redraw and playback cursor changes. Synthetic gaps have no event. Undo and JSON round trip tested."
+  },
+  "help_topics": 36,
+  "help_languages": [
+    "ko",
+    "en"
+  ],
+  "help_scope": "Native help glyph and keyboard access. Visual appearance not tested.",
+  "native_install_tested": false,
+  "stems": {
+    "mixer_solo": true,
+    "backing_wav_link": "mocked",
+    "isolated_guitar": "chordino"
+  },
+  "youtube_input": {
+    "live_transfer": false,
+    "mocked_link_and_cleanup": true
+  },
+  "tone": {
+    "method": "afx",
+    "old_verified_cache_reuse": true
+  },
+  "methods": [
+    "chordino",
+    "chordformer",
+    "madmom",
+    "madmom_chordino"
+  ],
+  "installer_model_cache": {
+    "model_files": 12,
+    "preparation_checks": 22,
+    "source": "isolated offline cache"
+  },
+  "startup": {
+    "checking_and_target_version": true,
+    "skip_and_offline_fallback": "simulated",
+    "old_launcher_needs_replacement": true
+  },
+  "recent_analyses": {
+    "combined_limit": 4,
+    "lifetime_days_from_completion": 30,
+    "applied_edits": true,
+    "concurrent_stale_writes_rejected": true,
+    "requires_audio_relink": true,
+    "manual_files_preserved": true
+  },
+  "synthetic_roundtrip": {
+    "instrument": "synthetic diagnostic signal",
+    "tone_method": "afx",
+    "templates_restored": 3,
+    "chords_method": "chordino",
+    "chord_events": 12,
+    "offline": true
+  },
+  "separation": {
+    "choice": "automatic",
+    "distributed_runtime": "cpu",
+    "gpu_benchmark_run": false,
+    "workspace": "MR"
+  }
+}
