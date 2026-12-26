@@ -423,7 +423,7 @@ def _download(release: Release, target: Path, cancel, progress) -> None:
         raise UpdateError('Update download checksum mismatch')
 
 
-def _cached(root: Path, current_version: str, cancel, progress) -> Path | None:
+def _cached(root: Path, current_version: str, cancel, progress, on_target=None) -> Path | None:
     pointer = root / 'current.json'
     if not pointer.exists():
         return None
@@ -439,6 +439,8 @@ def _cached(root: Path, current_version: str, cancel, progress) -> Path | None:
     versions = root / 'versions'
     _ordinary(versions)
     target = versions / ('ToneMatchTMP-v' + version)
+    if on_target:
+        on_target(version)
     if verify_installation(target, version, cancel, progress) != digest:
         raise UpdateError('Update cache checksum mismatch')
     return target / ('ToneMatchTMP-v' + version + '.exe')
@@ -486,7 +488,7 @@ def _repair_activated_files(root: Path, target: Path, fresh: Path, version: str,
 
 
 def prepare_update(current_version: str, installation_root: Path, cache_root: Path,
-                   cancel, progress) -> Path | None:
+                   cancel, progress, *, on_target=None) -> Path | None:
     """Prepare a newer verified executable, falling back safely on any I/O failure.
 
     Call on a worker thread. progress(stage, completed_bytes, total_bytes) must
@@ -501,10 +503,12 @@ def prepare_update(current_version: str, installation_root: Path, cache_root: Pa
         _ordinary(root)
         with _cache_lock(root), _record_update_failure(root, current_version, cancel) as set_stage:
             try:
-                cached = _cached(root, current_version, cancel, progress)
+                cached = _cached(root, current_version, cancel, progress, on_target)
             except (OSError, ValueError, UpdateError) as error:
                 _cancelled(cancel)
                 _write_failure(root, current_version, 'cache', error)
+            if on_target and not cached:
+                on_target(None)
             set_stage('checking')
             progress('checking', 0, 0)
             _cancelled(cancel)
@@ -527,6 +531,8 @@ def prepare_update(current_version: str, installation_root: Path, cache_root: Pa
             with tempfile.TemporaryDirectory(prefix='staging-', dir=root) as staging_name:
                 staging = Path(staging_name)
                 archive = staging / 'download.zip'
+                if on_target:
+                    on_target(release.version)
                 set_stage('downloading')
                 _download(release, archive, cancel, progress)
                 set_stage('verifying')
@@ -567,7 +573,9 @@ def prepare_update(current_version: str, installation_root: Path, cache_root: Pa
     except UpdateCancelled:
         return None
     except _UPDATE_FAILURES:
-        progress('unavailable', 0, 0)
+        if on_target:
+            on_target(cached.parent.name.removeprefix('ToneMatchTMP-v') if cached else None)
+        progress('ready' if cached else 'unavailable', 0, 0)
         return None if cancel.is_set() else cached
 
 

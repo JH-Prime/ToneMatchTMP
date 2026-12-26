@@ -253,7 +253,6 @@ class DeveloperModeTests(unittest.TestCase):
                 patch.object(root, "after"),
                 patch.object(application, "_render_recipe"),
                 patch.object(application, "_render_voicing"),
-                patch.object(application, "_populate_diagnostics"),
                 patch.object(application, "_refresh_reference_profile"),
             ):
                 application.events.put(("done", result))

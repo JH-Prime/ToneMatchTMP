@@ -8,10 +8,10 @@
 from __future__ import annotations
 
 
-APP_VERSION = "0.1.23"
+APP_VERSION = "0.1.24"
 TARGET_FIRMWARE = "1.8.58"
 MODEL_GUIDE_REVISION = "Rev. J (2026-07)"
-BUILD_DATE = "2026-12-26"
+BUILD_DATE = "2026-12-27"
 
 
 # 앱 내부의 변경 기록 화면과 배포 문서가 함께 사용하는 단일 원본이다.
@@ -19,6 +19,14 @@ BUILD_DATE = "2026-12-26"
 CHANGELOG: list[dict] = [
     {
         "version": APP_VERSION, "date": BUILD_DATE,
+        "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
+        "changes": ["시작 시 확인 상태와 업데이트 대상 버전 구분", "MR 만들기 명칭 통일과 처리 장치 자동 선택", "최근 분석에서 코드·톤 결과 4개와 수정 내용 다시 열기", "분석 후 30일이 지난 기록 자동 정리"],
+        "changes_en": ["Distinguish checking from the target update version", "Use Make MR throughout and select the compute device automatically", "Reopen four recent chord and tone analyses including edits", "Clear entries 30 days after analysis"],
+        "known_issues": ["기존 시작 화면 교체는 새 설치본으로 한 번 업데이트해야 합니다.", "실제 화면과 재생 검증 보류"],
+        "known_issues_en": ["Update the installed launcher once to replace the old splash.", "Native layout and playback remain unverified."],
+    },
+    {
+        "version": "0.1.23", "date": "2026-12-26",
         "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
         "changes": ["선택한 코드 바로 수정, 되돌리기, JSON 저장", "코드 크기와 박자 칸 테두리 개선", "튜닝과 카포에 맞춰 오선보와 TAB 사이 간격 자동 조정", "높은 음과 코드명 사이 여백 확보 및 임시표 간격 개선"],
         "changes_en": ["Edit the selected chord, undo and save JSON from the chart", "Larger chord names and clearer beat borders", "Adapt the staff and TAB spacing to tuning and capo", "Reserve space for high notes below chord headings and separate accidentals"],

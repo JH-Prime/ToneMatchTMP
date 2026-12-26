@@ -3,6 +3,7 @@
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import Mock
 from unittest.mock import patch
 
 from test_chord_chart_ui import hidden_chart_application, chart_result, chart_text
@@ -48,9 +49,9 @@ class PlaybackUiTests(unittest.TestCase):
             app._show_result(chart_result())
             app.playback_controls.refresh()
             self.assertEqual(str(app.playback_controls.play_button.cget('state')), 'disabled')
-            app.hardware_probe_active = True
+            app.worker = Mock()
             self.assertFalse(app._can_play_audio())
-            app.hardware_probe_active = False
+            app.worker = None
             self.assertTrue(app._can_play_audio())
 
     def test_grid_edit_clears_obsolete_loop_and_selection(self):

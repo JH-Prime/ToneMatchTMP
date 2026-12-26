@@ -83,7 +83,7 @@ class StemRemovalLayoutTests(unittest.TestCase):
                         self.assertEqual(application.stem_source_var.get(), next_source)
                         self.assertEqual(
                             application.stem_destination_var.get(),
-                            str(root_path / "next-song_ToneMatchTMP-removed.wav"),
+                            str(root_path / "next-song_ToneMatchTMP-MR.wav"),
                         )
                         self.assertIsNone(application.stem_result)
                         self.assertIsNone(application.stem_started_at)
@@ -135,7 +135,7 @@ class StemRemovalLayoutTests(unittest.TestCase):
                         application.stem_canvas.itemcget(application.stem_scroll_window, "window")
                     )
                     footer_y = application.stem_footer.winfo_rooty()
-                    for widget in (*application.stem_control_widgets, application.stem_compute_combo):
+                    for widget in application.stem_control_widgets:
                         with self.subTest(language=language, widget=str(widget)):
                             self.assertGreater(widget.winfo_width(), 1)
                             self.assertGreaterEqual(widget.winfo_rootx(), left)
@@ -261,9 +261,9 @@ class StemRemovalValidationTests(unittest.TestCase):
             root_path = Path(temporary)
             source = root_path / "song.mp3"
             candidates = [
-                root_path / "song_ToneMatchTMP-removed.wav",
-                root_path / "song_ToneMatchTMP-removed-2.wav",
-                root_path / "song_ToneMatchTMP-removed-3.wav",
+                root_path / "song_ToneMatchTMP-MR.wav",
+                root_path / "song_ToneMatchTMP-MR-2.wav",
+                root_path / "song_ToneMatchTMP-MR-3.wav",
             ]
             self.assertTrue(all(not candidate.exists() for candidate in candidates))
             with patch("app.os.path.lexists", side_effect=[True, True, False]) as lexists:
@@ -466,8 +466,7 @@ class StemRemovalWorkerTests(unittest.TestCase):
                     application._start_analysis()
                     application._toggle_recording()
                     application._toggle_spectrum_monitor()
-                    application._start_hardware_probe()
-                self.assertEqual(wait.call_count, 3)
+                self.assertEqual(wait.call_count, 2)
                 thread.assert_not_called()
 
                 application.stem_worker = None

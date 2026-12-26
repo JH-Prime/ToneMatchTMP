@@ -161,6 +161,7 @@ def open_notes(app):
             show()
         else:
             app.result["bar_lyrics"] = lyrics
+            app._save_recent_edits()
             window.destroy()
 
     prev = ttk.Button(panel, text="‹", width=4, command=lambda: move(-1))
@@ -169,8 +170,8 @@ def open_notes(app):
     nxt.grid(row=0, column=2)
     ttk.Label(panel, textvariable=title, anchor="center", background="#162433",
               foreground="#85e5ce", font=(app.ui_font, 13, "bold")).grid(row=0, column=1)
-    label("마디별 가사  ·  적용 후 분석 결과를 JSON으로 저장하세요." if ko else
-          "Lyrics by bar number. Apply, then save the result as JSON.", 1)
+    label("마디별 가사  ·  오래 보관하려면 적용 후 JSON으로 저장하세요." if ko else
+          "Lyrics by bar number. For long-term use, apply and save as JSON.", 1)
     entry.grid(row=2, column=0, columnspan=3, sticky="ew")
     label("박 · 연주 코드   /   오선보와 TAB은 이론상 운지 예시입니다. 실제 연주와 다를 수 있습니다."
           if ko else "Beat · Shape   /   Staff and TAB show a suggested fingering. The performance may differ.", 3)

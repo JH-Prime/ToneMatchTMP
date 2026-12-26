@@ -4,6 +4,10 @@
 
 This append-only record tracks source scope, verification, and artifact hashes. Keep the newest entry first and never rewrite dates or hashes for an artifact that was already shared.
 
+## v0.1.24 · 2026-12-27
+
+업데이트 확인 상태와 대상 버전을 구분했다. 기존 바로가기의 시작 화면은 설치본을 한 번 갱신해야 바뀐다. MR 만들기로 이름을 통일하고 가속 선택, 성능 진단 탭과 중복 모델 안내를 제거했다. 최근 분석은 코드와 톤을 합쳐 4개까지 로컬에 보관하고 수정해도 분석 완료 후 30일에 만료한다. [검사 기록](QA_REPORT_v0.1.24.json)
+
 ## v0.1.23 · 2026-12-26
 
 연주 예시에서 고음과 저음을 함께 계산해 코드명, 오선보와 TAB을 분리했다. 코드표에 박별 테두리와 수정·되돌리기·저장 버튼을 추가했다. 한 마디 안에서 뒤쪽 코드를 눌러도 첫 구간이 열리던 문제와 수정 후 이전 마디 정보가 남던 문제를 고쳤다. [검증 기록](QA_REPORT_v0.1.23.json)

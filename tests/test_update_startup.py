@@ -97,6 +97,31 @@ class StartupTests(unittest.TestCase):
         finish.assert_called_once_with(False)
         launch.assert_not_called()
 
+    def test_cached_and_download_versions_survive_coalescing(self):
+        controller, view, finish, launch = self.controller(Mock())
+        controller._set_target("0.1.23")
+        controller._progress("verifying", 42, 100)
+        controller._set_target("0.1.24")
+        controller._progress("downloading", 17, 100)
+        controller._set_target(None)
+        self.assertTrue(controller.poll())
+        view.set_version.assert_called_once_with("downloading", "0.1.24")
+        view.progress.assert_called_once_with("downloading", 17, 100)
+
+    def test_header_never_claims_launcher_is_the_update(self):
+        view = startup._StartupView.__new__(startup._StartupView)
+        view.installed_version, view.version_label = "0.1.20", Mock()
+        for view.english in (True, False):
+            for stage, candidate in (("checking", None), ("verifying", "0.1.23"),
+                                     ("downloading", "0.1.24"), ("ready", "0.1.23")):
+                view.set_version(stage, candidate)
+                text = view.version_label.configure.call_args.kwargs["text"]
+                self.assertNotIn("0.1.20", text)
+                if candidate:
+                    self.assertIn(candidate, text)
+            view.set_version("unavailable", "0.1.24")
+            view.version_label.configure.assert_called_with(text="v0.1.20")
+
     def test_verified_update_launches_with_original_data_context(self):
         path = Path('newer.exe')
         controller, view, finish, launch = self.controller(Mock(return_value=path))

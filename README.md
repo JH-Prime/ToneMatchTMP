@@ -1,4 +1,10 @@
-# ToneMatch TMP 0.1.23 · Continuous chord chart
+# ToneMatch TMP 0.1.24 · Continuous chord chart
+
+If the startup screen still shows v0.1.20, close TMP and run the newer installer once in the existing install folder. The shortcut opens the installed launcher first. From v0.1.24 it shows a checking state followed by the update target when known.
+
+**Recent analyses** keeps the last four successful chord and tone results combined. File names, results, applied lyrics, chord corrections and grid settings stay in the app data folder. Opening or editing keeps the original expiry of 30 days after analysis. Expired entries are cleared while running or at the next launch. Audio and URLs are excluded. Relink your source for playback. Save JSON for longer retention. Cleanup leaves source files and manual exports alone.
+
+Separation selects the compute device automatically. This Windows build uses CPU. Compatible CUDA builds can select GPU automatically.
 
 Choose Chordino for detail (default), ChordFormer for roots, madmom for major/minor or madmom + Chordino. New analyses exclude the TMP FFT/CQT estimators and all combinations that use them. Existing results remain readable.
 
@@ -6,7 +12,7 @@ Scroll from the first measure to the last. A blank cell sustains the preceding c
 
 Select a measure and open **Lyrics · TAB · Staff**. Apply typed lyrics and save the result as JSON. Lines are keyed by bar number. Changing the grid can move their musical alignment. TAB and guitar staff show one suggested fingering per selected chord. Staff spacing adapts to the range of the notes above the TAB. These examples do not transcribe the performance or lyrics.
 
-AFx-Rep is the only guitar tone option. Setup prepares its verified weights first. Portable builds fetch missing files on first use. Track selection controls mixer solo. The isolated guitar chart uses Chordino. Backing WAV excludes the selected tracks from a new file and accepts permitted video links.
+AFx-Rep is the only guitar tone option. Setup prepares its verified weights first. Portable builds fetch missing files on first use. Track selection controls mixer solo. The isolated guitar chart uses Chordino. **Make MR** excludes the selected tracks from a new file and accepts permitted video links.
 
 Paste a single YouTube video URL in the file input or use the paste button. Start chord or tone analysis. Only use content YouTube and the rights holder permit you to download and analyze. On first use, confirm a separate verified download of yt-dlp and Deno from GitHub. No browser, login or capture is used. Live streams and restricted videos are unsupported. The complete audio may be retrieved even for an excerpt. The limit is 256 MiB. Temporary audio is removed on normal exit. Use a permitted local file to relink a saved result.
 
@@ -20,7 +26,7 @@ Use **User reports** to review shipped improvements and prepare private feedback
 
 This distribution has no private intake endpoint configured. Copying or saving a report does not submit it. [Privacy](PRIVACY.md)
 
-The window uses a locally installed Pro Control icon when available. The portable executable includes an original pedalboard icon. [Unsigned Windows developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.23)
+The window uses a locally installed Pro Control icon when available. The portable executable includes an original pedalboard icon. [Unsigned Windows developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.24)
 
 ## Previous release records
 

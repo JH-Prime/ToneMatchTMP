@@ -145,11 +145,37 @@ def _separation_diagnostics(separation):
 
 def load_result(path, language='ko'):
     """검증된 분석 JSON만 다시 열고 파일 경로·명령·임의 재생 요청은 가져오지 않는다."""
+    with Path(path).open('rb') as stream:
+        return decode_result(stream.read(MAX_RESULT_BYTES + 1), language)
+
+
+def _validated_tone(match):
+    """저장된 AFx 결과를 다시 표시하기 전에 허용된 값과 숫자 범위를 확인한다."""
+    from tone_afx import EFFECTS, FAMILIES
+
+    if not isinstance(match, dict):
+        raise ValueError("Invalid tone result")
+    if match.get("method") == "unavailable":
+        return dict(method="unavailable", reason="weak" if match.get("reason") == "weak" else "unavailable")
+    if match.get("method") != "afx":
+        return {}
+    candidates = match.get("candidates")
+    if (match.get("family") not in FAMILIES or not isinstance(candidates, list)
+            or not 1 <= len(candidates) <= 3 or any(c not in EFFECTS for c in candidates)
+            or any(type(match.get(k)) is not bool for k in ("uncertain", "detail_uncertain"))
+            or any(type(match.get(k)) is not int for k in ("agreement", "windows"))
+            or not 0 <= match["agreement"] <= match["windows"] or match["windows"] < 1
+            or any(type(match.get(k)) not in (int, float) or not 0 <= match[k] <= 1 for k in ("flux", "sustain"))):
+        raise ValueError("Invalid tone result")
+    return {k: match[k] for k in ("method", "family", "candidates", "uncertain", "detail_uncertain",
+                                  "windows", "agreement", "flux", "sustain")}
+
+
+def decode_result(payload, language='ko'):
+    """수동 파일과 최근 분석에 동일한 입력 검증을 적용한다."""
     from engine import ANALYSIS_SCHEMA, ToneFeatures, TEMPLATES, relocalize_result
 
     try:
-        with Path(path).open('rb') as stream:
-            payload = stream.read(MAX_RESULT_BYTES + 1)
         if len(payload) > MAX_RESULT_BYTES:
             raise ValueError('Analysis file exceeds 8 MiB')
         incoming = json.loads(payload)
@@ -195,6 +221,8 @@ def load_result(path, language='ko'):
                   'chord_corrections', 'chord_chart_settings', 'device_id', 'app_version') if key in incoming}
         result['schema'] = ANALYSIS_SCHEMA
         if not chord_only:
+            if 'tone_match' in incoming:
+                result['tone_match'] = _validated_tone(incoming['tone_match'])
             raw_features = incoming.get('raw_features')
             if raw_features is not None:
                 if not isinstance(raw_features, dict) or not all(type(value) in (int, float) for value in raw_features.values()):

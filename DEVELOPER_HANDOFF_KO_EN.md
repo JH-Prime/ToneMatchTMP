@@ -1,4 +1,11 @@
-# ToneMatch TMP v0.1.23 · 개발 인수인계 / Developer handoff
+# ToneMatch TMP v0.1.24 · 개발 인수인계 / Developer handoff
+
+- 바로가기의 EXE가 업데이트 대상을 정하기 전에 화면을 그린다. 확인 중에는 버전을 가리고 후보 검증과 다운로드에서는 해당 후보를 표시한다. 이전 설치본의 화면을 바꾸려면 설치본을 한 번 갱신한다.
+- MR 만들기와 톤 분석은 분리 장치를 자동 선택한다. CPU용 배포본에서 GPU 사용을 약속하지 않는다. AFx-Rep으로 분석하고 결과를 불러올 때 분류 정보도 복원한다.
+- RecentResults stores four successful analyses across both modes in recent-analyses.sqlite3 under the writable app data root. SQL transactions prune on startup, access and idle checks. Revisions update the same row without resetting its completion time. Only this database is pruned. Do not attach history to telemetry or feedback. Manual imports are independent.
+- Keep the updater target together with its progress event. A verified fallback can be a different version from the download candidate.
+
+## v0.1.23
 
 - 연주 예시의 윗음과 아랫음에 맞춰 오선 위치와 TAB 시작점을 결정한다. 코드표의 마디·구간 선택은 재생 커서와 독립적이다. 합성된 빈 구간은 원본 이벤트가 없어 수정할 수 없다.
 - Preserve the event selection across redraws and after undo. Save the original events, correction map and lyrics together. When a user selects a sustained event they edit its full time range.

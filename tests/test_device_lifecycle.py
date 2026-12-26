@@ -61,11 +61,11 @@ def application(chords_only=False):
     view.purpose_buttons = [Control(), Control()]
     view.worker = None
     view.record_worker = None
-    view.hardware_probe_active = False
+    view.recent = Mock()
     view._stem_is_running.return_value = False
     view._spectrum_is_running.return_value = False
     for name in ('device_combo', 'pickup_combo', 'mix_combo', 'output_combo',
-                 'compute_combo', 'analyze_button', 'language_combo',
+                 'analyze_button', 'language_combo',
                  'chord_method_combo', 'qc_firmware_combo', 'cancel_button', 'record_button'):
         setattr(view, name, Control())
     return view
@@ -148,7 +148,7 @@ class DeviceLifecycleTests(unittest.TestCase):
                 (app.data_root / 'settings.json').write_text(json.dumps(payload), encoding='utf-8')
                 ToneMatchApp._load_settings(app)
                 self.assertEqual(app.language, 'ko')
-            self.assertEqual(app.compute_backend_code, 'cpu')
+            self.assertEqual(app.compute_backend_code, 'auto')
 
     def test_analysis_terminal_event_keeps_ownership_until_consumed(self):
         view = application(True)
@@ -250,7 +250,7 @@ class DeviceLifecycleTests(unittest.TestCase):
 
     def test_other_busy_operations_stay_locked_after_recording_completion(self):
         for kind in ('record_done', 'record_error'):
-            for activity in ('analysis', 'stem', 'spectrum', 'hardware'):
+            for activity in ('analysis', 'stem', 'spectrum'):
                 with self.subTest(event=kind, activity=activity), patch('app.messagebox.showerror'):
                     view = application(True)
                     view.record_worker = Mock()
@@ -258,8 +258,6 @@ class DeviceLifecycleTests(unittest.TestCase):
                     if activity == 'analysis':
                         view.worker = Mock()
                         view.worker.is_alive.return_value = True
-                    elif activity == 'hardware':
-                        view.hardware_probe_active = True
                     else:
                         getattr(view, '_' + activity + '_is_running').return_value = True
                     event = ((kind, Path('recorded.wav'), 3.0) if kind == 'record_done'
@@ -332,7 +330,7 @@ class DeviceLifecycleTests(unittest.TestCase):
         view = application(True)
         view._update_analysis_availability()
         self.assertEqual(view.device_combo['state'], 'readonly')
-        for widget in (view.pickup_combo, view.mix_combo, view.output_combo, view.compute_combo):
+        for widget in (view.pickup_combo, view.mix_combo, view.output_combo):
             self.assertEqual(widget['state'], 'disabled')
         self.assertEqual(view.analyze_button['state'], 'normal')
 
@@ -360,7 +358,7 @@ class DeviceLifecycleTests(unittest.TestCase):
         self.assertEqual(view.status_var.get(), tr('status.unsupported_device', 'ko'))
 
     def test_other_busy_operations_still_lock_device_after_analysis_completion(self):
-        for activity in ('record', 'stem', 'spectrum', 'hardware'):
+        for activity in ('record', 'stem', 'spectrum'):
             with self.subTest(activity=activity):
                 view = application(True)
                 view.worker = Mock()
@@ -368,8 +366,6 @@ class DeviceLifecycleTests(unittest.TestCase):
                 if activity == 'record':
                     view.record_worker = Mock()
                     view.record_worker.is_alive.return_value = True
-                elif activity == 'hardware':
-                    view.hardware_probe_active = True
                 else:
                     getattr(view, '_' + activity + '_is_running').return_value = True
                 view.events.put(('done', chord_result()))

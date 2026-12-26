@@ -67,7 +67,7 @@ class UpdateTests(unittest.TestCase):
         self.cancel = threading.Event()
         self.progress = []
 
-    def prepare(self, data=None, releases=None, fail=None, callback=None):
+    def prepare(self, data=None, releases=None, fail=None, callback=None, on_target=None):
         data = archive_bytes() if data is None else data
         payload = [release(data)] if releases is None else releases
         def open_url(url):
@@ -79,7 +79,25 @@ class UpdateTests(unittest.TestCase):
             if callback:
                 callback(*values)
         with patch.object(updater, '_open', side_effect=open_url):
-            return updater.prepare_update('0.1.07', self.install, self.cache, self.cancel, progress)
+            return updater.prepare_update('0.1.07', self.install, self.cache, self.cancel, progress, on_target=on_target)
+
+    def test_progress_identifies_each_candidate_and_verified_offline_fallback(self):
+        targets, frames = [], []
+        def capture(stage, *_):
+            frames.append((stage, targets[-1] if targets else None))
+        path = self.prepare(callback=capture, on_target=targets.append)
+        self.assertIn(('downloading', VERSION), frames)
+        self.assertIn(('verifying', VERSION), frames)
+        self.assertEqual(frames[-1], ('ready', VERSION))
+        frames.clear()
+        self.assertEqual(path, self.prepare(fail=OSError('offline'), callback=capture, on_target=targets.append))
+        self.assertIn(('verifying', VERSION), frames)
+        self.assertEqual(frames[-1], ('ready', VERSION))
+        frames.clear()
+        self.assertEqual(path, self.prepare(releases=[release(archive_bytes(), '0.1.09')],
+                                            callback=capture, on_target=targets.append))
+        self.assertIn(('downloading', '0.1.09'), frames)
+        self.assertEqual(frames[-1], ('ready', VERSION))
 
     def test_numeric_versions_and_only_newer_published_assets(self):
         self.assertGreater(updater.parse_version('0.1.10'), updater.parse_version('0.1.09'))

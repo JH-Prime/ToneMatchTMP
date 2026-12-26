@@ -60,6 +60,7 @@ import tone_afx
 from chord_methods import ACTIVE_METHODS, DEFAULT_METHOD, PRIORITIES
 from chord_edits import effective_voicing, set_correction, load_result
 from chord_edit_ui import ChordEditor
+from recent_results import RecentResults, STORAGE_ERRORS
 from debug_info import (
     PIPELINE_BLOCKS,
     changelog_as_text,
@@ -215,6 +216,8 @@ class ToneMatchApp:
         _center_window(root, 1320, 880)
         self.root.configure(bg=COLORS["bg"])
         self.data_root = _runtime_data_root()
+        self.recent = RecentResults(self.data_root)
+        self.recent_id = None
         self.result: dict | None = None
         self.worker: threading.Thread | None = None
         self.record_worker: threading.Thread | None = None
@@ -262,7 +265,6 @@ class ToneMatchApp:
         self.pickup_code = "unknown"
         self.mix_code = "auto"
         self.output_code = "frfr"
-        self.compute_backend_code = "auto"
         self.chord_method_code = DEFAULT_METHOD
         self.chord_priority_code = "chord"
         self.input_method_code = "local"
@@ -276,11 +278,8 @@ class ToneMatchApp:
         self.chart_tuning = self.chart_capo = 0
         self.selected_segment = 0
         self.chart_tonic = ""
-        self.hardware_status: dict[str, object] = {}
-        self.hardware_probe_active = False
         self.recipe_texts: list[ScrolledText] = []
         self._load_settings()
-        self.stem_compute_backend_code = self.compute_backend_code
 
         self.file_var = tk.StringVar()
         self.start_var = tk.StringVar(value="0")
@@ -295,14 +294,12 @@ class ToneMatchApp:
         self.pickup_var = tk.StringVar()
         self.mix_var = tk.StringVar()
         self.output_var = tk.StringVar()
-        self.compute_var = tk.StringVar()
         self.input_method_var = tk.StringVar()
         self.capture_var = tk.StringVar()
         self.stem_source_var = tk.StringVar()
         self.stem_destination_var = tk.StringVar()
         self.stem_start_var = tk.StringVar(value="0")
         self.stem_end_var = tk.StringVar(value="0")
-        self.stem_compute_var = tk.StringVar(value=choice_label("compute", self.stem_compute_backend_code, self.language))
         self.tone_stem_vars = {stem: tk.BooleanVar(value=False) for stem in REMOVABLE_STEMS}
         self.stem_remove_vars = {stem: tk.BooleanVar(value=False) for stem in REMOVABLE_STEMS}
         self.stem_progress_var = tk.DoubleVar(value=0.0)
@@ -313,10 +310,10 @@ class ToneMatchApp:
         self._configure_style()
         self._build_ui()
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
+        self._expire_recent()
         self.root.after(50, self._drain_spectrum_frames)
         self.root.after(80, self._drain_events)
         self.root.after(250, self._tick_analysis_progress)
-        self.root.after(180, self._start_hardware_probe)
 
     @property
     def ui_font(self) -> str:
@@ -324,7 +321,7 @@ class ToneMatchApp:
         return "Arial Narrow" if self.language == "en" else "Malgun Gothic"
 
     def _load_settings(self) -> None:
-        """이전 실행의 언어·장치·연산 백엔드 선택을 읽되 손상된 파일은 무시한다."""
+        """이전 실행의 언어·장치·코드 분석 설정을 읽되 손상된 파일은 무시한다."""
         path = self.data_root / "settings.json"
         try:
             settings = json.loads(path.read_text(encoding="utf-8"))
@@ -338,9 +335,6 @@ class ToneMatchApp:
         candidate_device = str(settings.get("device_id", self.device_id))
         if any(item["id"] == candidate_device for item in DEVICE_PROFILES):
             self.device_id = candidate_device
-        candidate_compute = str(settings.get("compute_backend", self.compute_backend_code))
-        if candidate_compute in {"auto", "cuda", "cpu"}:
-            self.compute_backend_code = candidate_compute
         if settings.get("chord_method") in ACTIVE_METHODS:
             self.chord_method_code = settings["chord_method"]
         if settings.get("chord_priority") in PRIORITIES:
@@ -351,7 +345,6 @@ class ToneMatchApp:
         payload = {
             "language": self.language,
             "device_id": self.device_id,
-            "compute_backend": self.compute_backend_code,
             "chord_method": self.chord_method_code,
             "chord_priority": self.chord_priority_var.get(),
         }
@@ -513,8 +506,6 @@ class ToneMatchApp:
         self.pickup_var.set(choice_label("pickup", self.pickup_code, self.language))
         self.mix_var.set(choice_label("mix", self.mix_code, self.language))
         self.output_var.set(choice_label("output", self.output_code, self.language))
-        self.compute_var.set(choice_label("compute", self.compute_backend_code, self.language))
-        self.stem_compute_var.set(choice_label("compute", self.stem_compute_backend_code, self.language))
         self.input_method_var.set(_input_method_label(self.input_method_code, self.language))
         self.chord_method_labels = {chord_method_choice(code, self.language): code for code in ACTIVE_METHODS}
         self.chord_method_var.set(chord_method_choice(self.chord_method_code, self.language))
@@ -540,6 +531,13 @@ class ToneMatchApp:
                    command=self._open_feedback).grid(
                        row=0, column=4, sticky="ne", padx=(10, 0))
         help_button(tools, "feedback", self.language).grid(row=0, column=5, padx=(4, 0))
+        self.recent_button = ttk.Menubutton(tools, text=tr("recent.open", self.language))
+        self.recent_button.grid(row=2, column=1, sticky="e", pady=(5, 0))
+        self.recent_menu = tk.Menu(self.recent_button, tearoff=False, postcommand=self._recent_menu_items,
+                                   font=(self.ui_font, 10), background=COLORS["panel_alt"],
+                                   foreground=COLORS["text"], activebackground="#225d55",
+                                   activeforeground="#ffffff", disabledforeground="#adc3d3")
+        self.recent_button.configure(menu=self.recent_menu)
         self.header_tools = tools
         self.header_compact = None
         tools.grid(row=0, column=1, sticky="e")
@@ -688,19 +686,13 @@ class ToneMatchApp:
         self._field_label(options, "ui.output", 2, 0, 2)
         self.output_combo = ttk.Combobox(options, textvariable=self.output_var, values=choice_values("output", self.language), state="readonly")
         self.output_combo.grid(row=3, column=0, columnspan=2, sticky="ew")
-        self._field_label(options, "tone", 4, 0, 2)
-        hint = ("AFx-Rep · 기타 톤 분석  /  설치 시 모델 준비" if self.language == "ko"
-                else "AFx-Rep · Guitar tone  /  Model prepared during setup")
-        ttk.Label(options, text=hint, style="Panel.TLabel", wraplength=330).grid(
-            row=6, column=0, columnspan=2, sticky="w", pady=(2, 6))
-
-        self._field_label(options, "ui.tone_stems", 7, 0, 2)
+        self._field_label(options, "ui.tone_stems", 4, 0, 2)
         tracks = ttk.Frame(options, style="Panel.TFrame")
-        tracks.grid(row=8, column=0, columnspan=2, sticky="ew")
+        tracks.grid(row=5, column=0, columnspan=2, sticky="ew")
         self.tone_stem_checks = self._track_options(tracks, self.tone_stem_vars)
         self.mix_combo.bind("<<ComboboxSelected>>", lambda _event: self._update_analysis_availability())
         self.track_hint = ttk.Label(options, style="Muted.TLabel", wraplength=322)
-        self.track_hint.grid(row=9, column=0, columnspan=2, sticky="w", pady=(3, 6))
+        self.track_hint.grid(row=6, column=0, columnspan=2, sticky="w", pady=(3, 6))
 
         # 입력 옵션을 스크롤해도 분석 버튼·진행률·현재 단계는 항상 보존한다.
         analyze_area = ttk.Frame(left_shell, style="Panel.TFrame", padding=(16, 10, 16, 12))
@@ -791,37 +783,6 @@ class ToneMatchApp:
         self._build_spectrum_tab()
         self._build_reference_compare_tab()
 
-        self.diag_tab = ttk.Frame(self.notebook, style="Alt.TFrame", padding=12)
-        self.notebook.add(self.diag_tab, text=tr("ui.diagnostics", self.language))
-        self.diag_tab.rowconfigure(2, weight=1)
-        self.diag_tab.columnconfigure(0, weight=1)
-
-        compute_controls = ttk.Frame(self.diag_tab, style="Alt.TFrame")
-        compute_controls.grid(row=0, column=0, sticky="ew", pady=(0, 5))
-        compute_controls.columnconfigure(1, weight=1)
-        ttk.Label(compute_controls, text=tr("ui.compute_backend", self.language), background=COLORS["panel_alt"], foreground=COLORS["text"], font=(self.ui_font, 10, "bold")).grid(row=0, column=0, sticky="w", padx=(0, 10))
-        self.compute_combo = ttk.Combobox(compute_controls, textvariable=self.compute_var, values=choice_values("compute", self.language), state="readonly", width=28)
-        self.compute_combo.grid(row=0, column=1, sticky="w")
-        self.compute_combo.bind("<<ComboboxSelected>>", self._change_compute_backend)
-        self.hardware_refresh_button = ttk.Button(compute_controls, text=tr("ui.recheck_hardware", self.language), command=self._start_hardware_probe)
-        self.hardware_refresh_button.grid(row=0, column=2, sticky="e", padx=(8, 0))
-        help_button(compute_controls, "compute", self.language).grid(row=0, column=3, padx=(4, 0))
-        ttk.Label(self.diag_tab, text=tr("ui.compute_hint", self.language), background=COLORS["panel_alt"], foreground=COLORS["muted"], font=(self.ui_font, 9), wraplength=700, justify="left").grid(row=1, column=0, sticky="ew", pady=(0, 8))
-
-        diagnostics_table = ttk.Frame(self.diag_tab, style="Alt.TFrame")
-        diagnostics_table.grid(row=2, column=0, sticky="nsew")
-        diagnostics_table.rowconfigure(0, weight=1)
-        diagnostics_table.columnconfigure(0, weight=1)
-        self.diag_tree = ttk.Treeview(diagnostics_table, columns=("metric", "value"), show="headings", selectmode="none")
-        self.diag_tree.heading("metric", text=tr("ui.metric", self.language))
-        self.diag_tree.heading("value", text=tr("ui.value", self.language))
-        self.diag_tree.column("metric", width=235, minwidth=180, stretch=False, anchor="w")
-        self.diag_tree.column("value", width=360, minwidth=220, stretch=True, anchor="w")
-        self.diag_tree.grid(row=0, column=0, sticky="nsew")
-        diag_scroll = ttk.Scrollbar(diagnostics_table, orient="vertical", command=self.diag_tree.yview)
-        diag_scroll.grid(row=0, column=1, sticky="ns")
-        self.diag_tree.configure(yscrollcommand=diag_scroll.set)
-
         self._build_changelog_tab()
         self._update_copy_availability()
         self._build_stem_removal_tab()
@@ -835,7 +796,6 @@ class ToneMatchApp:
 
         self._refresh_capture_devices(silent=True)
         self._change_input_method()
-        self._populate_diagnostics()
         self._update_analysis_availability()
         if self.result:
             self._show_result(self.result, reset_notebook=False)
@@ -1059,6 +1019,7 @@ class ToneMatchApp:
         self.chart_settings = candidate
         if self.result is not None:
             self.result["chord_chart_settings"] = dict(candidate)
+            self._save_recent_edits()
         self.chart_data = chart
         self._reset_chart_reader()
         self.selected_chart_bar = None
@@ -1119,7 +1080,7 @@ class ToneMatchApp:
         return not (self.closing or (mixer_output and not allow_mixer)
                     or (practice_output and not allow_practice) or (self.worker is not None)
                     or (self.record_worker is not None)
-                    or self._stem_is_running() or self._spectrum_is_running() or self.hardware_probe_active)
+                    or self._stem_is_running() or self._spectrum_is_running())
 
     def _open_chord_editor(self):
         """현재 마디의 이벤트를 편집하며 자동 추정과 사용자의 입력을 분리한다."""
@@ -1152,6 +1113,7 @@ class ToneMatchApp:
                     self.selected_segment = index
                     break
         self._render_voicing(effective_voicing(candidate))
+        self._save_recent_edits()
         return candidate
 
     def _undo_chord_edit(self) -> dict | None:
@@ -1159,7 +1121,74 @@ class ToneMatchApp:
         if self.result and self.chord_undo:
             self.result = {**self.result, 'chord_corrections': self.chord_undo.pop()}
             self._render_voicing(effective_voicing(self.result))
+            self._save_recent_edits()
         return self.result
+
+    def _expire_recent(self):
+        """장시간 실행 중에도 만료 기록을 정리한다. 메뉴를 열 때에도 다시 확인한다."""
+        if self.closing:
+            return
+        try:
+            if self.recent.path.exists():
+                self.recent.entries()
+        except STORAGE_ERRORS:
+            pass  # 메뉴와 실제 저장 시 오류를 알리고, 대기 중에는 다음 주기에 재시도한다.
+        self.root.after(60_000, self._expire_recent)
+
+    def _remember_analysis(self):
+        """취소되지 않은 새 분석만 목록에 추가한다."""
+        self.recent_id = None
+        try:
+            result = self.result
+            if getattr(self, "_completed_link", (None, None))[0]:
+                result = {**result, "source": {**result["source"], "file_name": "YouTube"}}
+            self.recent_id = self.recent.remember(result)
+        except STORAGE_ERRORS:
+            self.status_var.set(tr("recent.failed", self.language))
+
+    def _save_recent_edits(self):
+        """직접 연 JSON과 만료된 결과에는 자동 저장을 적용하지 않는다."""
+        if getattr(self, "recent_id", None) is None:
+            return
+        try:
+            if self.recent.revise(self.recent_id, self.result):
+                return
+            self.recent_id = None
+        except STORAGE_ERRORS:
+            pass
+        self.status_var.set(tr("recent.failed", self.language))
+
+    def _recent_menu_items(self):
+        """현재 언어로 분석 종류, 파일 이름과 완료 시각을 표시한다."""
+        menu = self.recent_menu
+        menu.delete(0, "end")
+        try:
+            rows = self.recent.entries()
+            for key, completed, kind, name in rows:
+                when = datetime.fromtimestamp(completed).strftime("%m/%d %H:%M")
+                title = tr("recent.chords" if kind == "chords" else "recent.tone", self.language)
+                menu.add_command(label=f"{when}   ·   {title}   ·   {name}",
+                                 command=lambda item=key: self._open_recent(item))
+            if not rows:
+                menu.add_command(label=tr("recent.empty", self.language), state="disabled")
+        except STORAGE_ERRORS:
+            menu.add_command(label=tr("recent.unavailable", self.language), state="disabled")
+        menu.add_separator()
+        menu.add_command(label=tr("recent.retention", self.language), state="disabled")
+
+    def _open_recent(self, key):
+        """녹음이나 연결된 오디오 없이 검증된 결과만 다시 표시한다."""
+        if not self._can_play_audio() or not self._suspend_playback():
+            return
+        try:
+            candidate = self.recent.reopen(key, self.language)
+        except STORAGE_ERRORS:
+            messagebox.showwarning(APP_NAME, tr("recent.unavailable", self.language))
+            return
+        self._analysis_source_path = None
+        self.playback.clear()
+        self._show_result(candidate)
+        self.recent_id = key
 
     def _open_result(self) -> None:
         """검증을 마친 로컬 결과만 열고 이전 오디오 연결과 되돌리기 이력은 지운다."""
@@ -1238,7 +1267,7 @@ class ToneMatchApp:
             request = (self.stem_source_var.get().strip().strip('"'),
                        float(self.stem_start_var.get().strip() or '0'),
                        float(self.stem_end_var.get().strip() or '0'),
-                       self.stem_compute_backend_code)
+                       "auto")
         except ValueError:
             messagebox.showwarning(APP_NAME, tr('error.time_number', self.language))
             return None
@@ -1701,11 +1730,6 @@ class ToneMatchApp:
         self.stem_start_entry.grid(row=1, column=0, sticky="ew")
         self.stem_end_entry = ttk.Entry(options, textvariable=self.stem_end_var, width=10)
         self.stem_end_entry.grid(row=1, column=1, sticky="ew", padx=(8, 0))
-        self.stem_compute_combo = ttk.Combobox(options, textvariable=self.stem_compute_var, values=choice_values("compute", self.language), state="readonly", width=20)
-        ttk.Label(options, text=tr("ui.stem_compute", self.language), background=COLORS["panel_alt"], foreground=COLORS["text"]).grid(row=2, column=0, columnspan=2, sticky="w", pady=(7, 3))
-        self.stem_compute_combo.grid(row=3, column=0, columnspan=2, sticky="ew")
-        self.stem_compute_combo.bind("<<ComboboxSelected>>", self._change_stem_compute_backend)
-
         stems = ttk.Frame(content, style="Alt.TFrame")
         stems.grid(row=5, column=0, sticky="ew", pady=(10, 0))
         stems.columnconfigure((0, 1, 2), weight=1)
@@ -2477,7 +2501,7 @@ class ToneMatchApp:
             (self.worker is not None)
             or (self.record_worker is not None)
             or self._stem_is_running()
-            or self.hardware_probe_active
+
         )
         if other_busy:
             messagebox.showinfo(APP_NAME, tr("dialog.wait_for_task", self.language))
@@ -2663,7 +2687,7 @@ class ToneMatchApp:
             (self.worker is not None)
             or (self.record_worker is not None)
             or self._stem_is_running()
-            or self.hardware_probe_active
+
         )
         if active:
             self.spectrum_button.configure(
@@ -2720,8 +2744,6 @@ class ToneMatchApp:
         self.pickup_code = choice_code("pickup", self.pickup_var.get())
         self.mix_code = choice_code("mix", self.mix_var.get())
         self.output_code = choice_code("output", self.output_var.get())
-        self.compute_backend_code = choice_code("compute", self.compute_var.get())
-        self.stem_compute_backend_code = choice_code("compute", self.stem_compute_var.get())
         self.input_method_code = _input_method_code(self.input_method_var.get())
         self.device_id = device_id_from_label(self.device_var.get())
         report_selected = self.notebook.select() == str(self.changelog_tab)
@@ -2762,136 +2784,6 @@ class ToneMatchApp:
             self.status_var.set(tr("status.ready", self.language) if self.file_var.get() else tr("status.choose_file", self.language))
         self._update_analysis_availability()
         self._save_settings()
-
-    def _start_hardware_probe(self) -> None:
-        """PyTorch·CUDA 확인을 UI 밖의 스레드에서 시작해 창 멈춤을 방지한다."""
-        if not self._suspend_playback():
-            return
-        if (
-            self.hardware_probe_active
-            or (self.worker is not None)
-            or (self.record_worker is not None)
-            or self._stem_is_running()
-            or self._spectrum_is_running()
-        ):
-            return
-        self.hardware_probe_active = True
-        self.hardware_status = {}
-        self._set_compute_controls_enabled(False)
-        self._populate_diagnostics()
-        self._update_analysis_availability()
-        threading.Thread(target=self._hardware_probe_worker, daemon=True).start()
-
-    def _hardware_probe_worker(self) -> None:
-        """Demucs와 GPU 런타임을 검사하고 메인 UI 큐로 결과를 전달한다."""
-        try:
-            status = separator_runtime_status("auto")
-        except Exception as exc:
-            status = {"available": False, "error": str(exc), "resolved_device": "unavailable"}
-        self.events.put(("hardware_status", status))
-
-    def _apply_hardware_status(self, status: dict[str, object]) -> None:
-        """하드웨어 검사 결과를 저장하고 가능한 선택값·진단표·로그를 갱신한다."""
-        self.hardware_probe_active = False
-        self.hardware_status = dict(status)
-        cuda_available = bool(status.get("cuda_available"))
-        codes = ("auto", "cuda", "cpu") if cuda_available else ("auto", "cpu")
-        if self.compute_backend_code == "cuda" and not cuda_available:
-            self.compute_backend_code = "auto"
-            self._save_settings()
-        if self.stem_compute_backend_code == "cuda" and not cuda_available:
-            self.stem_compute_backend_code = "auto"
-        self.compute_combo.configure(values=tuple(choice_label("compute", code, self.language) for code in codes))
-        self.compute_var.set(choice_label("compute", self.compute_backend_code, self.language))
-        self.stem_compute_combo.configure(values=tuple(choice_label("compute", code, self.language) for code in codes))
-        self.stem_compute_var.set(choice_label("compute", self.stem_compute_backend_code, self.language))
-        self._populate_diagnostics()
-        self._update_analysis_availability()
-
-    def _change_compute_backend(self, _event: object | None = None) -> None:
-        """표시된 AI 가속 선택을 안정적인 auto·cuda·cpu 코드로 저장한다."""
-        self.compute_backend_code = choice_code("compute", self.compute_var.get())
-        self.compute_var.set(choice_label("compute", self.compute_backend_code, self.language))
-        self._save_settings()
-        self._populate_diagnostics()
-
-    def _set_compute_controls_enabled(self, enabled: bool) -> None:
-        """하드웨어 검사·분석 상태에 맞춰 가속 선택과 재검사 버튼을 함께 잠그거나 푼다."""
-        if not hasattr(self, "compute_combo") or not self.compute_combo.winfo_exists():
-            return
-        busy = bool(
-            (self.worker is not None)
-            or (self.record_worker is not None)
-            or self._stem_is_running()
-            or self._spectrum_is_running()
-        )
-        active = bool(enabled and not busy and not self.hardware_probe_active)
-        self.compute_combo.configure(state="readonly" if active else "disabled")
-        self.hardware_refresh_button.configure(state="normal" if active else "disabled")
-
-    @staticmethod
-    def _format_bytes(value: object) -> str:
-        """바이트 값을 진단표에서 읽기 쉬운 MiB 또는 GiB 문자열로 바꾼다."""
-        if value is None:
-            return "-"
-        try:
-            size = max(0, int(value))
-        except (TypeError, ValueError):
-            return "-"
-        if size >= 1024**3:
-            return f"{size / 1024**3:.2f} GiB"
-        return f"{size / 1024**2:.1f} MiB"
-
-    def _populate_diagnostics(self) -> None:
-        """하드웨어·AI 분리 벤치마크·DSP 특징을 한 진단표에 순서대로 표시한다."""
-        if not hasattr(self, "diag_tree") or not self.diag_tree.winfo_exists():
-            return
-        for item in self.diag_tree.get_children():
-            self.diag_tree.delete(item)
-
-        def add(label_key: str, value: object) -> None:
-            """번역된 항목명과 문자열 값을 진단표 끝에 추가한다."""
-            self.diag_tree.insert("", "end", values=(tr(label_key, self.language), str(value)))
-
-        add("diag.compute_preference", choice_label("compute", self.compute_backend_code, self.language))
-        status = self.hardware_status
-        if not status:
-            add("diag.hardware_status", tr("value.checking", self.language))
-        else:
-            add("diag.hardware_status", tr("value.available" if status.get("available") else "value.unavailable", self.language))
-            resolved = str(status.get("resolved_device") or "unavailable").upper()
-            add("diag.recommended_device", resolved)
-            add("diag.cuda_available", tr("value.yes" if status.get("cuda_available") else "value.no", self.language))
-            add("diag.cuda_build", status.get("cuda_build") or "CPU-only")
-            add("diag.gpu_model", status.get("gpu_name") or "-")
-            total = self._format_bytes(status.get("gpu_vram_total_bytes"))
-            free = self._format_bytes(status.get("gpu_vram_free_bytes"))
-            add("diag.gpu_memory", f"{total} / {free}")
-            add("diag.runtime_versions", f"{status.get('torch_version', '-')} / {status.get('cuda_build') or '-'}")
-            add("diag.model_cache", tr("value.cached" if status.get("model_cached") else "value.not_cached", self.language))
-            if status.get("device_resolution_error") or status.get("error"):
-                add("diag.fallback_reason", status.get("device_resolution_error") or status.get("error"))
-        add("diag.native_dsp", tr("value.numpy_native", self.language))
-
-        if not self.result:
-            return
-        separation = self.result.get("source_separation", {})
-        if separation.get("used"):
-            self.diag_tree.insert("", "end", values=(tr("ui.guitar_source", self.language), tr("ui.guitar_stem_only", self.language)))
-            self.diag_tree.insert("", "end", values=(tr("ui.separator_model", self.language), separation.get("model", "")))
-            add("diag.requested_device", str(separation.get("requested_device") or "-").upper())
-            add("diag.effective_device", str(separation.get("resolved_device") or "-").upper())
-            add("diag.inference_time", f"{float(separation.get('inference_total_seconds', 0.0)):.2f} s")
-            add("diag.chunk_speed", f"{float(separation.get('inference_seconds_per_chunk', 0.0)):.2f} s")
-            realtime_factor = float(separation.get("realtime_factor", 0.0))
-            speed = (1.0 / realtime_factor) if realtime_factor > 0 else 0.0
-            add("diag.realtime_factor", f"{realtime_factor:.3f} RTF · {speed:.2f}× realtime")
-            if separation.get("peak_gpu_memory_bytes") is not None:
-                add("diag.peak_gpu_memory", self._format_bytes(separation.get("peak_gpu_memory_bytes")))
-        else:
-            add("diag.effective_device", tr("value.not_applicable", self.language))
-        for label, value in (human_feature_rows(self.result["features"], self.language) if self.result.get('features') else ()):
-            self.diag_tree.insert("", "end", values=(label, value))
 
     def _change_input_method(self, _event: object | None = None) -> None:
         """로컬 파일과 PC 재생음 녹음 모드에 맞춰 관련 컨트롤 상태를 바꾼다."""
@@ -2969,7 +2861,6 @@ class ToneMatchApp:
             (self.worker is not None)
             or self._stem_is_running()
             or self._spectrum_is_running()
-            or self.hardware_probe_active
         ):
             messagebox.showinfo(APP_NAME, tr("dialog.wait_for_task", self.language))
             return
@@ -3073,7 +2964,6 @@ class ToneMatchApp:
 
     def _refresh_stem_localization(self) -> None:
         """재구성된 탭의 상태·결과·가속 라벨을 현재 언어에 맞춰 복원한다."""
-        self.stem_compute_var.set(choice_label("compute", self.stem_compute_backend_code, self.language))
         self.stem_status_var.set(tr(self.stem_status_key, self.language, **self.stem_status_values))
         self._render_stem_summary()
         self._refresh_stem_progress()
@@ -3093,11 +2983,6 @@ class ToneMatchApp:
         self._refresh_stem_progress()
         self.stem_started_at = None
 
-    def _change_stem_compute_backend(self, _event: object | None = None) -> None:
-        """악기 제거 전용 가속 선택을 auto·cuda·cpu 코드로 보존한다."""
-        self.stem_compute_backend_code = choice_code("compute", self.stem_compute_var.get())
-        self.stem_compute_var.set(choice_label("compute", self.stem_compute_backend_code, self.language))
-
     @staticmethod
     def _default_stem_destination(source: str) -> str:
         """원본 옆에서 기존 파일과 충돌하지 않는 새 WAV 기본 이름을 찾는다."""
@@ -3105,7 +2990,7 @@ class ToneMatchApp:
         if youtube_input.is_link(source):
             folder = Path.home() / "Music"
             source_path = (folder if folder.is_dir() else Path.home()) / "YouTube"
-        base = source_path.with_name(f"{source_path.stem}_ToneMatchTMP-removed.wav")
+        base = source_path.with_name(f"{source_path.stem}_ToneMatchTMP-MR.wav")
         candidate = base
         index = 2
         while os.path.lexists(candidate):
@@ -3113,15 +2998,13 @@ class ToneMatchApp:
             index += 1
         return str(candidate)
 
-    def _set_stem_source(self, path: str, *, start=None, end=None, compute=None) -> None:
+    def _set_stem_source(self, path: str, *, start=None, end=None) -> None:
         """유휴 상태에서 입력을 선택하면 이전 결과를 비우고 새 출력 기본값을 채운다."""
         if self._stem_is_running() and start is None:
             return
         if start is not None:
             self.stem_start_var.set(str(start))
             self.stem_end_var.set(str(end))
-            self.stem_compute_backend_code = compute
-            self.stem_compute_var.set(choice_label("compute", compute, self.language))
         self.stem_source_var.set(path)
         self.stem_destination_var.set(self._default_stem_destination(path))
         self.stem_result = None
@@ -3161,7 +3044,7 @@ class ToneMatchApp:
     def _choose_stem_destination(self) -> None:
         """개별 stem이 아닌 최종 혼합 WAV의 새 저장 경로를 선택한다."""
         source = self.stem_source_var.get().strip().strip('"')
-        default = self._default_stem_destination(source) if source else Path("ToneMatchTMP-removed.wav")
+        default = self._default_stem_destination(source) if source else Path("ToneMatchTMP-MR.wav")
         path = filedialog.asksaveasfilename(
             title=tr("dialog.choose_stem_output_title", self.language),
             defaultextension=".wav",
@@ -3223,14 +3106,13 @@ class ToneMatchApp:
             raise StemRemovalError(tr("error.stem_select_one", self.language))
         if len(removed) >= len(REMOVABLE_STEMS):
             raise StemRemovalError(tr("error.stem_keep_one", self.language))
-        self.stem_compute_backend_code = choice_code("compute", self.stem_compute_var.get())
         return {
             "source": str(source),
             "destination": str(destination),
             "removed_stems": removed,
             "start_seconds": start,
             "end_seconds": end,
-            "compute_preference": self.stem_compute_backend_code,
+            "compute_preference": "auto",
             "language": self.language,
         }
 
@@ -3244,7 +3126,6 @@ class ToneMatchApp:
             (self.worker is not None)
             or (self.record_worker is not None)
             or self._spectrum_is_running()
-            or self.hardware_probe_active
         )
         if other_busy:
             messagebox.showinfo(APP_NAME, tr("dialog.wait_for_task", self.language))
@@ -3350,12 +3231,10 @@ class ToneMatchApp:
             (self.worker is not None)
             or (self.record_worker is not None)
             or self._spectrum_is_running()
-            or self.hardware_probe_active
         )
         editable = not active and not other_busy
         for widget in self.stem_control_widgets:
             widget.configure(state="normal" if editable else "disabled")
-        self.stem_compute_combo.configure(state="readonly" if editable else "disabled")
         self.stem_start_button.configure(state="normal" if editable else "disabled")
         self.stem_cancel_button.configure(
             state="normal" if active and not self.stem_cancel_event.is_set() else "disabled"
@@ -3434,7 +3313,7 @@ class ToneMatchApp:
             return
         if self.worker is not None:
             return
-        if (self.record_worker is not None) or self._stem_is_running() or self._spectrum_is_running() or self.hardware_probe_active:
+        if (self.record_worker is not None) or self._stem_is_running() or self._spectrum_is_running():
             messagebox.showinfo(APP_NAME, tr("dialog.wait_for_task", self.language))
             return
         try:
@@ -3449,8 +3328,8 @@ class ToneMatchApp:
         self.pickup_code = choice_code("pickup", self.pickup_var.get())
         self.mix_code = choice_code("mix", self.mix_var.get())
         self.output_code = choice_code("output", self.output_var.get())
-        self.compute_backend_code = choice_code("compute", self.compute_var.get())
         self.result = None
+        self.recent_id = None
         self.playback.clear()
         self.chart_data = {"pages": []}
         self.chart_analysis = {}
@@ -3471,7 +3350,6 @@ class ToneMatchApp:
         self.analyze_button.configure(state="disabled", text=tr("ui.analyzing", self.language))
         self.cancel_button.configure(state="normal")
         self.language_combo.configure(state="disabled")
-        self._set_compute_controls_enabled(False)
         for button in (self.export_json_button, self.export_html_button, self.copy_button):
             button.configure(state="disabled")
         request = {
@@ -3483,7 +3361,7 @@ class ToneMatchApp:
             "output_mode": self.output_code,
             "device_id": self.device_id,
             "language": self.language,
-            "compute_backend": self.compute_backend_code,
+            "compute_backend": "auto",
             "selected_stems": self._selected_tone_stems(),
             "analysis_kind": 'chords' if self.chords_only_var.get() else 'tone',
             "qc_firmware": self.qc_firmware_var.get(),
@@ -3515,8 +3393,7 @@ class ToneMatchApp:
         if view and view.winfo_exists():
             view.close()
         self.mixer.adopt(bank, selected)
-        self._set_stem_source(str(bank.source), start=bank.start_seconds, end=end,
-                              compute=bank.separation_info.requested_device)
+        self._set_stem_source(str(bank.source), start=bank.start_seconds, end=end)
         self._set_stem_status("status.stem_prepared")
 
     def _analysis_worker(self, request: dict) -> None:
@@ -3611,6 +3488,7 @@ class ToneMatchApp:
                     if bank is not None:
                         self.status_var.set(tr("status.tone_stems", self.language,
                                                names=self._localized_stem_names(event[3])))
+                    self._remember_analysis()
                 elif event[0] == "error":
                     self.worker = None
                     self._show_error(event[1], event[2])
@@ -3653,8 +3531,6 @@ class ToneMatchApp:
                 elif event[0] == "pdf_cancelled":
                     self.pdf_worker = None
                     self.status_var.set(tr("pdf.cancelled", self.language))
-                elif event[0] == "hardware_status":
-                    self._apply_hardware_status(event[1])
                 elif event[0] == "spectrum_backend":
                     self._apply_spectrum_backend(event[1], event[2], event[3])
                 elif event[0] == "spectrum_finished":
@@ -3677,7 +3553,6 @@ class ToneMatchApp:
         self.progress_var.set(0)
         self.record_button.configure(text=tr("ui.start_record", self.language), style="TButton", state="normal")
         self.language_combo.configure(state="readonly")
-        self._set_compute_controls_enabled(True)
         self.status_var.set(tr("status.recording_complete", self.language, seconds=duration))
         self._update_analysis_availability()
 
@@ -3686,7 +3561,6 @@ class ToneMatchApp:
         self.progress_var.set(0)
         self.record_button.configure(text=tr("ui.start_record", self.language), style="TButton", state="normal")
         self.language_combo.configure(state="readonly")
-        self._set_compute_controls_enabled(True)
         messagebox.showerror(APP_NAME, str(exc))
         self._update_analysis_availability()
 
@@ -3697,7 +3571,6 @@ class ToneMatchApp:
         self.analyze_button.configure(text=tr("ui.analyze", self.language))
         self.cancel_button.configure(state="disabled")
         self.language_combo.configure(state="readonly")
-        self._set_compute_controls_enabled(True)
         message = str(exc) if isinstance(exc, AnalysisError) else tr("dialog.unexpected", self.language, error=exc)
         if "취소" not in message and "cancel" not in message.lower():
             messagebox.showerror(APP_NAME, message)
@@ -3707,6 +3580,7 @@ class ToneMatchApp:
         """추천 체인 세 개, 기타 stem 진단과 상태를 현재 언어 화면에 표시한다."""
         self.result = result
         if reset_notebook:
+            self.recent_id = None
             self.chart_canvas.yview_moveto(0)
             self.chart_settings = None
             self.chord_undo = []
@@ -3736,7 +3610,6 @@ class ToneMatchApp:
             self._render_recipe(self.recipe_texts[index], recipe)
             self.notebook.tab(index, text=f"{tr('ui.recipe_tab', self.language, rank=index + 1)} · {recipe['match_percent']}%")
         self._render_voicing(effective_voicing(result))
-        self._populate_diagnostics()
         self._refresh_reference_profile(reset_comparison=reset_notebook)
         if reset_notebook:
             self.workspace_notebook.select(self.analysis_workspace)
@@ -3745,7 +3618,6 @@ class ToneMatchApp:
         self.analyze_button.configure(text=tr("ui.analyze_again", self.language))
         self.cancel_button.configure(state="disabled")
         self.language_combo.configure(state="readonly")
-        self._set_compute_controls_enabled(True)
         self._update_analysis_availability()
         for button in (self.export_json_button, self.export_html_button, self.copy_button):
             button.configure(state="normal")
@@ -3815,7 +3687,6 @@ class ToneMatchApp:
             or (self.record_worker is not None)
             or self._stem_is_running()
             or self._spectrum_is_running()
-            or self.hardware_probe_active
         )
         chord_only = self.chords_only_var.get()
         if chord_only:
@@ -3828,12 +3699,13 @@ class ToneMatchApp:
         if hasattr(self, "link_button"):
             self.link_button.configure(state="disabled" if busy or self.input_method_code == "record" else "normal")
         self.language_combo.configure(state="disabled" if busy else "readonly")
-        self._set_compute_controls_enabled(not busy)
         for button in self.purpose_buttons + self.chord_priority_buttons:
             button.configure(state='disabled' if busy else 'normal')
         self.chord_method_combo.configure(state='disabled' if busy else 'readonly')
         # Device selection is also useful for the next tone analysis. Chord-only
         # analysis remains device-independent; only tone-specific inputs lock.
+        if hasattr(self, "recent_button"):
+            self.recent_button.configure(state="disabled" if busy else "normal")
         self.device_combo.configure(state='disabled' if busy else 'readonly')
         allowed = not chord_only and choice_code("mix", self.mix_var.get()) != "isolated"
         for button in self.tone_stem_checks:
@@ -3844,7 +3716,7 @@ class ToneMatchApp:
             self.tone_mixer_button.configure(state="disabled" if busy else "normal")
         else:
             self.tone_mixer_button.grid_remove()
-        for widget in (self.pickup_combo, self.mix_combo, self.output_combo, self.compute_combo):
+        for widget in (self.pickup_combo, self.mix_combo, self.output_combo):
             widget.configure(state='disabled' if busy or chord_only else 'readonly')
         if self.device_id == 'quad_cortex' and not chord_only:
             self.qc_options.pack(anchor='w', pady=3)
@@ -3981,12 +3853,6 @@ class ToneMatchApp:
             )
             rows = ["\t".join(str(part) for part in self.reference_tree.item(item, "values")) for item in self.reference_tree.get_children()]
             value = "\n".join((headings, *rows, "", tr("ui.reference_compare_note", self.language)))
-        elif selected_tab == str(self.diag_tab):
-            if not self.result:
-                return
-            headings = f"{tr('ui.metric', self.language)}\t{tr('ui.value', self.language)}"
-            rows = ["\t".join(str(part) for part in self.diag_tree.item(item, "values")) for item in self.diag_tree.get_children()]
-            value = "\n".join((headings, *rows))
         elif selected_tab == str(self.changelog_tab):
             value = self.changelog_text.get("1.0", "end-1c")
         else:

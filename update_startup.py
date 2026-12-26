@@ -116,9 +116,11 @@ class StartupController:
 
     def __init__(self, version, installation_root, data_root, update_cache, view, finish,
                  *, prepare=None, launch=launch_update):
+        self._target_version = None
         if prepare is None:
+            from functools import partial
             from auto_update import prepare_update
-            prepare = prepare_update
+            prepare = partial(prepare_update, on_target=self._set_target)
         self.version = version
         self.installation_root = installation_root
         self.data_root = data_root
@@ -136,12 +138,16 @@ class StartupController:
         if not self.finished:
             threading.Thread(target=self._work, name='ToneMatch-update', daemon=True).start()
 
+    def _set_target(self, version):
+        # The worker snapshots the version with each frame, including a replacement download.
+        self._target_version = version
+
     def _progress(self, stage, done=0, total=0) -> None:
         try:
             self.progress_queue.get_nowait()
         except queue.Empty:
             pass
-        self.progress_queue.put_nowait((stage, done, total))
+        self.progress_queue.put_nowait((stage, done, total, self._target_version))
 
     def _work(self) -> None:
         try:
@@ -168,7 +174,9 @@ class StartupController:
         if self.finished:
             return False
         try:
-            self.view.progress(*self.progress_queue.get_nowait())
+            stage, done, total, version = self.progress_queue.get_nowait()
+            self.view.set_version(stage, version)
+            self.view.progress(stage, done, total)
         except queue.Empty:
             pass
         try:
@@ -181,6 +189,7 @@ class StartupController:
             try:
                 self.launch(target, self.installation_root, self.data_root)
             except (OSError, ValueError):
+                self.view.set_version('unavailable', None)
                 self.view.progress('unavailable', 0, 0)
                 self._finish(False)
             else:
@@ -258,8 +267,9 @@ class _StartupView:
         heading.pack(fill='x')
         tk.Label(heading, text='ToneMatch TMP', font=('Arial Narrow', 25, 'bold'),
                  bg='#121b24', fg='#edf4f7').pack(side='left')
-        tk.Label(heading, text=f'v{version}', font=('Arial Narrow', 11),
-                 bg='#121b24', fg='#9fb0bc').pack(side='right', anchor='s', pady=5)
+        self.installed_version = version
+        self.version_label = tk.Label(heading, font=(font, 10), bg='#121b24', fg='#9fb0bc')
+        self.version_label.pack(side='right', anchor='s', pady=5)
         self.canvas = tk.Canvas(self.frame, width=324, height=92, bg='#121b24',
                                 highlightthickness=0)
         self.canvas.pack(pady=(8, 0))
@@ -278,11 +288,20 @@ class _StartupView:
                                    style='Update.Horizontal.TProgressbar')
         self.bar.pack(fill='x')
         self.button = tk.Button(self.frame, font=(font, 11),
-                                text='Use installed version' if self.english else '현재 버전 실행',
+                                text='Skip update' if self.english else '업데이트 건너뛰기',
                                 bg='#283846', fg='#edf4f7', activebackground='#39d6a5',
                                 activeforeground='#0b1117', relief='flat', padx=12, pady=7)
         self.button.pack(anchor='e', pady=(16, 0))
         self.progress('opening', 0, 0)
+
+    def set_version(self, stage, candidate):
+        if stage in ('downloading', 'verifying') and candidate:
+            text = ('Update ' if self.english else '업데이트 대상 ') + 'v' + candidate
+        elif stage == 'checking':
+            text = ('Verified ' if self.english else '확인됨 ') + 'v' + candidate if candidate else ''
+        else:
+            text = 'v' + (candidate if stage == 'ready' and candidate else self.installed_version)
+        self.version_label.configure(text=text)
 
     def progress(self, stage, done, total):
         labels = {
@@ -386,6 +405,8 @@ def run_startup(root, version: str, installation_root: Path, data_root: Path) ->
             controller.start()
             schedule(0, poll)
         else:
+            view.set_version('current', None)
+            view.button.configure(text='Continue' if view.english else '바로 시작')
             update_finished(False)
         root.mainloop()
     finally:

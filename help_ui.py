@@ -97,8 +97,8 @@ HELP = {
         ('코드와 스케일 찾기', '근음을 고른 뒤 코드, 스케일, 다이아토닉 중에서 선택하세요. 구성음과 도수를 보면서 분석 결과에 나온 음과 비교할 수 있습니다.'),
         ('Chord and scale reference', 'Choose a root and select chords, scales or diatonic harmony. Compare the notes and degrees with the detected chord.')),
     'remove': (
-        ('파트 제거', '원본 파일과 저장 위치를 고른 뒤 연습할 악기를 제거 대상으로 선택하세요. 소리가 조금 남을 수 있으므로 저장 후 결과를 확인하세요.'),
-        ('Remove a part', 'Choose the source, output location and part to remove for practice. Some sound may remain after separation.')),
+        ('MR 만들기', '원본 파일이나 허용된 링크를 넣고 MR에서 뺄 악기를 선택하세요. 기타를 고르면 기타 소리를 줄인 반주 WAV가 저장됩니다. 분리 후 소리가 일부 남을 수 있습니다.'),
+        ('Make MR', 'Choose a file or permitted link, then select the instruments to reduce in your backing WAV. Some sound can remain after separation.')),
     'spectrum': (
         ('실시간 소리 확인', '입력 장치를 선택하고 측정을 시작하세요. 연주하면서 레벨과 주파수 분포를 확인하고 끝나면 측정을 멈추세요.'),
         ('Live spectrum', 'Select an input and start monitoring. Watch the level and spectrum as you play. Stop monitoring when you finish.')),
