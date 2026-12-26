@@ -1,0 +1,93 @@
+{
+  "public": {
+    "ok": true,
+    "unauthenticated": true,
+    "actual_downloads_verified": true,
+    "previous_updater_live_check": {
+      "ok": true,
+      "tls_context_ok": true,
+      "certificate_verification_required": true,
+      "hostname_verification": true,
+      "app_version": "0.1.23",
+      "metadata_status": 200,
+      "release_version": "0.1.24",
+      "update_available": true,
+      "asset_status": 200,
+      "asset_prefix_bytes": 4
+    },
+    "frozen_exe_https_verified_after_publication": true,
+    "checked_at_kst": "2026-12-27T08:35:42.814463+09:00",
+    "url": "https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.24",
+    "published_at": "2026-12-26T23:34:37Z",
+    "tag_commit": "f5e847b72dac9333c9863827be3b799b50934580",
+    "assets": [
+      {
+        "name": "ToneMatchTMP-v0.1.24-ARCHIVE-VERIFICATION.json",
+        "size": 2684,
+        "digest": "sha256:718ac19dbf4b55ff595bea858023e9ff2e6f3da0abc07c9c81259f0cdfa7ca1d",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.24/ToneMatchTMP-v0.1.24-ARCHIVE-VERIFICATION.json",
+        "downloaded_bytes": 2684,
+        "downloaded_sha256": "sha256:718ac19dbf4b55ff595bea858023e9ff2e6f3da0abc07c9c81259f0cdfa7ca1d"
+      },
+      {
+        "name": "ToneMatchTMP-v0.1.24-SHA256SUMS.txt",
+        "size": 595,
+        "digest": "sha256:c25b70f329b8edd866819d30c049fbd2ad3f552dd15cb23cf47e838e8d418fed",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.24/ToneMatchTMP-v0.1.24-SHA256SUMS.txt",
+        "downloaded_bytes": 595,
+        "downloaded_sha256": "sha256:c25b70f329b8edd866819d30c049fbd2ad3f552dd15cb23cf47e838e8d418fed"
+      },
+      {
+        "name": "ToneMatchTMP-v0.1.24-Windows-x64-Portable-Dev.zip",
+        "size": 359127397,
+        "digest": "sha256:430b56700d3949da6baa012fc6b45dffcdeabc531d69f0d47f89100f9888de48",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.24/ToneMatchTMP-v0.1.24-Windows-x64-Portable-Dev.zip",
+        "downloaded_bytes": 359127397,
+        "downloaded_sha256": "sha256:430b56700d3949da6baa012fc6b45dffcdeabc531d69f0d47f89100f9888de48"
+      }
+    ]
+  },
+  "installed_version_updater_source_check": {
+    "ok": true,
+    "tls_context_ok": true,
+    "certificate_verification_required": true,
+    "hostname_verification": true,
+    "app_version": "0.1.20",
+    "metadata_status": 200,
+    "release_version": "0.1.24",
+    "update_available": true,
+    "asset_status": 200,
+    "asset_prefix_bytes": 4
+  },
+  "preservation": {
+    "old_release_metadata_and_assets_preserved": true,
+    "old_tag_refs_preserved": true,
+    "previous_assets": 85,
+    "prior_releases": 32,
+    "prior_tag_refs": 63
+  },
+  "headless_tests": 698,
+  "deferred_gui_tests": 92,
+  "native_ui_tested": false,
+  "real_video_download_tested": false,
+  "real_song_accuracy_measured": false,
+  "native_install_tested": false,
+  "audible_output_tested": false,
+  "unsigned": true,
+  "temporary_installer_fixtures": {
+    "upgrades": [
+      "0.1.19",
+      "0.1.20",
+      "0.1.21",
+      "0.1.22",
+      "0.1.23"
+    ],
+    "files_checked": 4928,
+    "private_files_preserved_per_fixture": 4,
+    "recent_database_preserved": true,
+    "offline_resources": 12,
+    "setup_uploaded": false,
+    "setup_sha256": "abde20ca22e7f1591eeaed16c0f002f04a22b4aee3e7e9a75f81ed222d60e3ec",
+    "setup_bytes": 308164915
+  }
+}
