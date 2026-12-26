@@ -17,8 +17,6 @@ def _editor(parent, width, height):
     bg = style.lookup("TEntry", "fieldbackground")
     accent = style.lookup("Accent.TButton", "background")
     border = style.lookup("TEntry", "bordercolor")
-    style.configure("Feedback.Vertical.TScrollbar", background=border, troughcolor=bg,
-                    arrowcolor=fg, bordercolor=bg, lightcolor=border, darkcolor=border)
     frame = ttk.Frame(parent)
     frame.grid(sticky="nsew")
     frame.rowconfigure(0, weight=1)
@@ -29,7 +27,7 @@ def _editor(parent, width, height):
                    highlightbackground=border, highlightcolor=accent, highlightthickness=1,
                    relief="flat", borderwidth=0, exportselection=False)
     text.grid(row=0, column=0, sticky="nsew")
-    scroll = ttk.Scrollbar(frame, style="Feedback.Vertical.TScrollbar", command=text.yview)
+    scroll = ttk.Scrollbar(frame, orient="vertical", command=text.yview)
     scroll.grid(row=0, column=1, sticky="ns")
     text.configure(yscrollcommand=scroll.set)
     return text

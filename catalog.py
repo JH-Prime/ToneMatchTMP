@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 
-APP_VERSION = "0.1.24"
+APP_VERSION = "0.1.25"
 TARGET_FIRMWARE = "1.8.58"
 MODEL_GUIDE_REVISION = "Rev. J (2026-07)"
 BUILD_DATE = "2026-12-27"
@@ -19,6 +19,14 @@ BUILD_DATE = "2026-12-27"
 CHANGELOG: list[dict] = [
     {
         "version": APP_VERSION, "date": BUILD_DATE,
+        "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
+        "changes": ["코드표와 사용자 리포트로 전환해도 제목과 탭 위치 유지", "앱 전체에 어두운 스크롤바와 민트색 강조 적용", "레퍼런스 비교를 EQ 설정으로 변경하고 대역별 차이 안내"],
+        "changes_en": ["Keep the header and tabs in place across result views", "Use dark scrollbars with mint interaction cues", "Rename the comparison tab to EQ settings and clarify band differences"],
+        "known_issues": ["실제 화면과 재생 검증 보류"],
+        "known_issues_en": ["Native layout and playback remain unverified."],
+    },
+    {
+        "version": "0.1.24", "date": "2026-12-27",
         "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
         "changes": ["시작 시 확인 상태와 업데이트 대상 버전 구분", "MR 만들기 명칭 통일과 처리 장치 자동 선택", "최근 분석에서 코드·톤 결과 4개와 수정 내용 다시 열기", "분석 후 30일이 지난 기록 자동 정리"],
         "changes_en": ["Distinguish checking from the target update version", "Use Make MR throughout and select the compute device automatically", "Reopen four recent chord and tone analyses including edits", "Clear entries 30 days after analysis"],

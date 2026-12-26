@@ -35,7 +35,7 @@ REPORT_TEXT = {
     "isolated": {"ko": "Demucs guitar stem만 분석", "en": "Demucs guitar stem only"},
     "skipped": {"ko": "기타 단독 파일 · 분리 생략", "en": "Guitar-only file · isolation skipped"},
     "fingerprint": {"ko": "톤 지문", "en": "Tone fingerprint"},
-    "reference_compare": {"ko": "참조 비교", "en": "Reference compare"},
+    "reference_compare": {"ko": "EQ 설정 · 참조 비교", "en": "EQ settings · Reference comparison"},
     "band": {"ko": "대역", "en": "Band"},
     "reference": {"ko": "Reference", "en": "Reference"},
     "current": {"ko": "Current", "en": "Current"},

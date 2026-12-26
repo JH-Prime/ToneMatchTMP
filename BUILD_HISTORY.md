@@ -4,6 +4,10 @@
 
 This append-only record tracks source scope, verification, and artifact hashes. Keep the newest entry first and never rewrite dates or hashes for an artifact that was already shared.
 
+## v0.1.25 · 2026-12-27
+
+코드표와 사용자 리포트 선택 시 접히던 공통 제목과 요약을 유지하고 선택 탭의 여백을 통일했다. 앱 내 가로·세로 스크롤바에 어두운 트랙과 둥근 손잡이를 적용했다. EQ 설정 탭은 기준 음원과 현재 입력의 대역 차이를 설명한다. [검사 기록](QA_REPORT_v0.1.25.json)
+
 ## v0.1.24 · 2026-12-27
 
 업데이트 확인 상태와 대상 버전을 구분했다. 기존 바로가기의 시작 화면은 설치본을 한 번 갱신해야 바뀐다. MR 만들기로 이름을 통일하고 가속 선택, 성능 진단 탭과 중복 모델 안내를 제거했다. 최근 분석은 코드와 톤을 합쳐 4개까지 로컬에 보관하고 수정해도 분석 완료 후 30일에 만료한다. [검사 기록](QA_REPORT_v0.1.24.json)

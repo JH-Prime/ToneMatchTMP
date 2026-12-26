@@ -1,4 +1,10 @@
-# ToneMatch TMP v0.1.24 · 개발 인수인계 / Developer handoff
+# ToneMatch TMP v0.1.25 · 개발 인수인계 / Developer handoff
+
+- 결과 탭 선택은 복사 버튼의 활성 상태를 바꾼다. 공통 제목, 요약, 여백과 저장 버튼의 위치는 탭 선택에 의존하지 않는다. 창 크기와 글자 줄바꿈에 따른 조정은 유지한다.
+- Keep image references on the Tk root through language changes. The themed thumb and trough preserve the Tk class bindings for wheel, drag and paging. Avoid classic text scrollbars in new panels.
+- EQ 설정은 측정한 대역 차이를 안내한다. 장비 제어나 자동 EQ는 제공하지 않는다. 실제 화면과 DPI별 마우스 조작은 별도 검증이 필요하다.
+
+## v0.1.24
 
 - 바로가기의 EXE가 업데이트 대상을 정하기 전에 화면을 그린다. 확인 중에는 버전을 가리고 후보 검증과 다운로드에서는 해당 후보를 표시한다. 이전 설치본의 화면을 바꾸려면 설치본을 한 번 갱신한다.
 - MR 만들기와 톤 분석은 분리 장치를 자동 선택한다. CPU용 배포본에서 GPU 사용을 약속하지 않는다. AFx-Rep으로 분석하고 결과를 불러올 때 분류 정보도 복원한다.

@@ -33,7 +33,6 @@ from tkinter import ttk
 
 from chart_reading import ChartReader, chart_text, draw_beat_grid, playing_shift, shape_label
 from help_ui import configure_help_style, HELP, help_button
-from tkinter.scrolledtext import ScrolledText
 from uuid import uuid4
 
 
@@ -128,6 +127,72 @@ COLORS = {
     "warning": "#ffca69",
     "danger": "#ff7b7b",
 }
+
+
+def _thumb_pixels(width: int, height: int, color: str) -> list[list[str]]:
+    """손잡이의 둥근 양 끝과 마우스로 잡을 수 있는 양옆 여백을 그린다."""
+    bg = COLORS["panel"]
+    radius = width * 0.21
+    half = height / 2 - radius - 2
+    rows = []
+    for y in range(height):
+        dy = max(0.0, abs(y + 0.5 - height / 2) - half)
+        row = []
+        for x in range(width):
+            coverage = radius + 0.5 - math.hypot(x + 0.5 - width / 2, dy)
+            if 0 < coverage < 1:
+                channels = (round(int(bg[i:i+2], 16) * (1 - coverage) + int(color[i:i+2], 16) * coverage)
+                            for i in (1, 3, 5))
+                row.append("#%02x%02x%02x" % tuple(channels))
+            else:
+                row.append(color if coverage >= 1 else bg)
+        rows.append(row)
+    return rows
+
+
+def _configure_scrollbars(root: tk.Tk, style: ttk.Style) -> None:
+    """언어 전환 시에도 같은 이미지와 기본 스크롤바 동작을 유지한다."""
+    if hasattr(root, "_tone_scroll_images"):
+        return
+    scale = min(3.0, max(1.0, root.winfo_fpixels("1i") / 96))
+    width, length = round(16 * scale), round(24 * scale)
+    track = tk.PhotoImage(master=root, width=1, height=1)
+    track.put(COLORS["panel"], to=(0, 0, 1, 1))
+    images = [track]
+    style.element_create("Tone.Scrollbar.trough", "image", track, sticky="nsew")
+    for orientation in ("Vertical", "Horizontal"):
+        vertical = orientation == "Vertical"
+        thumbs = []
+        for color in ("#657e91", COLORS["accent"], COLORS["accent_hover"], COLORS["panel"]):
+            rows = _thumb_pixels(width, length, color)
+            if not vertical:
+                rows = list(zip(*rows))
+            image = tk.PhotoImage(master=root, width=len(rows[0]), height=len(rows))
+            image.put(" ".join("{" + " ".join(row) + "}" for row in rows))
+            thumbs.append(image)
+        images.extend(thumbs)
+        name = f"Tone.{orientation}.Scrollbar.thumb"
+        # 가운데만 늘리고 둥근 양 끝을 유지한다. 배경색 여백까지 마우스로 잡을 수 있다.
+        end = length // 2 - 1
+        style.element_create(name, "image", thumbs[0], ("disabled", thumbs[3]),
+                             ("pressed", thumbs[2]), ("active", thumbs[1]),
+                             border=(0, end, 0, end) if vertical else (end, 0, end, 0), sticky="nsew")
+        style.layout(orientation + ".TScrollbar", [
+            ("Tone.Scrollbar.trough", {"sticky": "nsew", "children": [
+                (name, {"expand": True, "sticky": "nsew"})
+            ]})
+        ])
+    root._tone_scroll_images = images
+
+
+def _scrollable_text(parent, *, row: int, **options) -> tk.Text:
+    """추천과 리포트 본문에 앱 공통 스크롤바를 연결한다."""
+    text = tk.Text(parent, borderwidth=0, highlightthickness=0, **options)
+    text.grid(row=row, column=0, sticky="nsew")
+    scroll = ttk.Scrollbar(parent, orient="vertical", command=text.yview)
+    scroll.grid(row=row, column=1, sticky="ns")
+    text.configure(yscrollcommand=scroll.set)
+    return text
 
 
 def _window_work_area(window: tk.Tk) -> tuple[int, int, int, int]:
@@ -278,7 +343,7 @@ class ToneMatchApp:
         self.chart_tuning = self.chart_capo = 0
         self.selected_segment = 0
         self.chart_tonic = ""
-        self.recipe_texts: list[ScrolledText] = []
+        self.recipe_texts: list[tk.Text] = []
         self._load_settings()
 
         self.file_var = tk.StringVar()
@@ -360,6 +425,7 @@ class ToneMatchApp:
             style.theme_use("clam")
         except tk.TclError:
             pass
+        _configure_scrollbars(self.root, style)
         font = self.ui_font
         style.configure("TFrame", background=COLORS["bg"])
         style.configure("Panel.TFrame", background=COLORS["panel"], relief="flat")
@@ -397,7 +463,8 @@ class ToneMatchApp:
         style.configure("Horizontal.TProgressbar", troughcolor="#1d2b35", background=COLORS["accent"], bordercolor="#1d2b35", lightcolor=COLORS["accent"], darkcolor=COLORS["accent"])
         style.configure("TNotebook", background=COLORS["panel"], borderwidth=0)
         style.configure("TNotebook.Tab", background="#111a22", foreground=COLORS["muted"], padding=(13, 8), borderwidth=0, font=(font, 9, "bold"))
-        style.map("TNotebook.Tab", background=[("selected", COLORS["panel_alt"])], foreground=[("selected", COLORS["accent"])])
+        # clam의 선택 탭 전용 여백을 지워 탭을 눌러도 높이와 폭이 같다.
+        style.map("TNotebook.Tab", padding=[], background=[("selected", COLORS["panel_alt"])], foreground=[("selected", COLORS["accent"])])
         style.configure("Alt.TCheckbutton", background=COLORS["panel_alt"], foreground=COLORS["text"], font=(font, 9), padding=4)
         style.map("Alt.TCheckbutton", background=[("active", COLORS["panel_alt"])], foreground=[("selected", COLORS["accent"]), ("active", COLORS["text"]), ("disabled", "#64727c")])
         style.configure("Purpose.TRadiobutton", background=COLORS["panel"], foreground=COLORS["text"],
@@ -738,14 +805,12 @@ class ToneMatchApp:
         self.analysis_workspace.rowconfigure(2, weight=1)
 
         top = ttk.Frame(self.analysis_workspace, style="Panel.TFrame")
-        self.result_header = top
         top.grid(row=0, column=0, sticky="ew", pady=(0, 9))
         top.columnconfigure(0, weight=1)
         self.result_title_var = tk.StringVar(value=tr("ui.result", self.language))
         self.result_title_label = ttk.Label(top, textvariable=self.result_title_var, style="CardTitle.TLabel", width=1, wraplength=700)
         self.result_title_label.grid(row=0, column=0, sticky="ew")
         result_actions = ttk.Frame(top, style="Panel.TFrame")
-        self.result_actions = result_actions
         result_actions.grid(row=1, column=0, sticky="e", pady=(5, 0))
         self.export_json_button = ttk.Button(result_actions, text=tr("ui.save_json", self.language), command=self._export_json, state="disabled")
         self.export_json_button.grid(row=0, column=0)
@@ -767,8 +832,7 @@ class ToneMatchApp:
             self.notebook.add(tab, text=tr("ui.recipe_tab", self.language, rank=rank))
             tab.rowconfigure(0, weight=1)
             tab.columnconfigure(0, weight=1)
-            text = ScrolledText(tab, wrap="word", bg=COLORS["panel_alt"], fg=COLORS["text"], insertbackground=COLORS["text"], selectbackground="#315369", relief="flat", padx=17, pady=15, font=(self.ui_font, 10), state="disabled")
-            text.grid(row=0, column=0, sticky="nsew")
+            text = _scrollable_text(tab, row=0, wrap="word", bg=COLORS["panel_alt"], fg=COLORS["text"], insertbackground=COLORS["text"], selectbackground="#315369", relief="flat", padx=17, pady=15, font=(self.ui_font, 10), state="disabled")
             text.tag_configure("heading", font=(self.ui_font, 17, "bold"), foreground=COLORS["accent"], spacing3=6)
             text.tag_configure("subheading", font=(self.ui_font, 10), foreground=COLORS["muted"], spacing3=12)
             text.tag_configure("route", font=(self.ui_font, 10, "bold"), foreground=COLORS["warning"], spacing1=2, spacing3=8)
@@ -1851,7 +1915,7 @@ class ToneMatchApp:
         self.changelog_tab.columnconfigure(0, weight=1)
         self.changelog_tab.rowconfigure(2, weight=1)
         header = ttk.Frame(self.changelog_tab, style="Alt.TFrame")
-        header.grid(row=0, column=0, sticky="ew", pady=(0, 8))
+        header.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 8))
         ko = self.language == "ko"
         ttk.Label(header, text="버전별 개선 사항" if ko else "Improvements by version",
                   background=COLORS["panel_alt"], foreground=COLORS["accent"],
@@ -1862,9 +1926,8 @@ class ToneMatchApp:
                 if ko else "Write a bug report or chord correction, preview and copy it, then share privately with the developer. Shipped changes are listed below.")
         ttk.Label(self.changelog_tab, text=hint, background=COLORS["panel_alt"],
                   foreground=COLORS["muted"], wraplength=385, justify="left").grid(
-                      row=1, column=0, sticky="w", pady=(0, 10))
-        self.changelog_text = ScrolledText(self.changelog_tab, wrap="word", bg=COLORS["panel_alt"], fg=COLORS["text"], relief="flat", padx=22, pady=18, font=(self.ui_font, 10))
-        self.changelog_text.grid(row=2, column=0, sticky="nsew")
+                      row=1, column=0, columnspan=2, sticky="w", pady=(0, 10))
+        self.changelog_text = _scrollable_text(self.changelog_tab, row=2, wrap="word", bg=COLORS["panel_alt"], fg=COLORS["text"], relief="flat", padx=22, pady=18, font=(self.ui_font, 10))
         self.changelog_text.insert("1.0", changelog_as_text(CHANGELOG, self.language))
         self.changelog_text.configure(state="disabled")
 
@@ -2482,7 +2545,7 @@ class ToneMatchApp:
                 pass
 
     def _toggle_spectrum_monitor(self, require_reference: bool = False) -> None:
-        """선택한 장치의 공용 실시간 스펙트럼 또는 레퍼런스 비교를 토글한다."""
+        """선택한 장치의 공용 실시간 스펙트럼 또는 EQ 설정용 비교를 토글한다."""
         if not self._suspend_playback():
             return
         if self._spectrum_is_running():
@@ -3622,7 +3685,7 @@ class ToneMatchApp:
         for button in (self.export_json_button, self.export_html_button, self.copy_button):
             button.configure(state="normal")
 
-    def _render_recipe(self, widget: ScrolledText, recipe: dict) -> None:
+    def _render_recipe(self, widget: tk.Text, recipe: dict) -> None:
         """한 추천 체인의 모델·순서·파라미터·이유를 읽기 쉬운 서식으로 그린다."""
         widget.configure(state="normal")
         widget.delete("1.0", "end")
@@ -3732,7 +3795,6 @@ class ToneMatchApp:
         if not hasattr(self, "copy_button") or not hasattr(self, "notebook"):
             return
         selected_tab = self.notebook.select()
-        self._update_result_header_layout(selected_tab)
         busy = bool(
             (self.worker is not None)
             or (self.record_worker is not None)
@@ -3740,24 +3802,6 @@ class ToneMatchApp:
         )
         has_content = bool(self.result) or selected_tab == str(getattr(self, "changelog_tab", ""))
         self.copy_button.configure(state="normal" if has_content and not busy else "disabled")
-
-    def _update_result_header_layout(self, selected_tab: str) -> None:
-        """코드 보기에서는 톤 레시피 전용 제목·요약을 접고 내보내기와 악보 높이를 보존한다."""
-        if not all(hasattr(self, name) for name in ("result_header", "result_actions", "voicing_tab")):
-            return
-        compact = selected_tab in (str(self.voicing_tab), str(getattr(self, "changelog_tab", "")))
-        if compact:
-            self.analysis_workspace.configure(padding=(8, 2, 8, 0))
-            self.result_title_label.grid_remove()
-            self.result_summary_label.grid_remove()
-            self.result_header.grid_configure(pady=0)
-            self.result_actions.grid_configure(pady=0)
-        else:
-            self.analysis_workspace.configure(padding=(8, 8, 8, 4))
-            self.result_title_label.grid()
-            self.result_summary_label.grid()
-            self.result_header.grid_configure(pady=(0, 9))
-            self.result_actions.grid_configure(pady=(5, 0))
 
     def _default_export_name(self, suffix: str) -> str:
         """입력 파일명을 안전한 기본 내보내기 파일명으로 바꾼다."""

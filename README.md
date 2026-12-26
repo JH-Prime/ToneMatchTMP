@@ -1,4 +1,8 @@
-# ToneMatch TMP 0.1.24 · Continuous chord chart
+# ToneMatch TMP 0.1.25 · Continuous chord chart
+
+The results header and tab row stay in place when switching between recommendations, the chart and user reports. Drag the slim thumb or its side margins on the dark scrollbars.
+
+Open **EQ settings** to compare live input with the analyzed reference. After level matching, + indicates a stronger band and − indicates a weaker one. Adjust EQ manually on your hardware.
 
 If the startup screen still shows v0.1.20, close TMP and run the newer installer once in the existing install folder. The shortcut opens the installed launcher first. From v0.1.24 it shows a checking state followed by the update target when known.
 
@@ -26,7 +30,7 @@ Use **User reports** to review shipped improvements and prepare private feedback
 
 This distribution has no private intake endpoint configured. Copying or saving a report does not submit it. [Privacy](PRIVACY.md)
 
-The window uses a locally installed Pro Control icon when available. The portable executable includes an original pedalboard icon. [Unsigned Windows developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.24)
+The window uses a locally installed Pro Control icon when available. The portable executable includes an original pedalboard icon. [Unsigned Windows developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.25)
 
 ## Previous release records
 

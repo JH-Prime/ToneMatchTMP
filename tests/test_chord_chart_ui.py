@@ -202,6 +202,23 @@ class ChordChartUiTests(unittest.TestCase):
                 application._show_result(chart_result())
                 self.assertFalse(application.chart_canvas.find_withtag("fret_diagram"))
 
+    def test_all_result_tabs_keep_header_and_scrollbar_geometry(self) -> None:
+        """실제 창 검증이 허용된 세션에서 탭 전환과 스크롤바 위치를 확인한다."""
+        with tempfile.TemporaryDirectory() as temporary:
+            with hidden_chart_application(Path(temporary), (1220, 780)) as (root, view):
+                view._show_result(chart_result())
+                bounds = []
+                for tab in (2, view.voicing_tab, view.reference_compare_tab, view.changelog_tab, 0):
+                    view.notebook.select(tab)
+                    root.update()
+                    for label in (view.result_title_label, view.result_summary_label):
+                        self.assertTrue(label.grid_info())
+                    bounds.append(tuple((widget_offset(widget, root), widget.winfo_height())
+                                        for widget in (view.export_json_button, view.notebook)))
+                self.assertEqual(len(set(bounds)), 1)
+                self.assertGreaterEqual(view.chart_scrollbar.winfo_reqwidth(), 14)
+                self.assertEqual(root.state(), "withdrawn")
+
     def test_dense_chart_fits_window_and_items_do_not_overlap_at_high_dpi(self) -> None:
         """최소·중간 창의 120·150% 배율에서 긴 코드명·박·운지를 겹침 없이 스크롤한다."""
         with tempfile.TemporaryDirectory() as temporary:

@@ -477,7 +477,7 @@ class EngineAnalysisTests(unittest.TestCase):
         self.assertNotIn("<guitar>", html_text)
         self.assertIn("&lt;guitar&gt;", html_text)
         self.assertIn("&amp;label=", html_text)
-        self.assertIn("참조 비교", html_text)
+        self.assertIn("EQ 설정 · 참조 비교", html_text)
         self.assertIn("Reference | Current | Δ", html_text)
         self.assertIn("Current와 Δ는 실시간 입력 세션 값", html_text)
         for band in result["reference_spectrum"]["bands"]:
