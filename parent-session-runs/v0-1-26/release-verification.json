@@ -1,0 +1,119 @@
+{
+  "public": {
+    "ok": true,
+    "unauthenticated": true,
+    "actual_downloads_verified": true,
+    "frozen_exe_https_verified_after_publication": true,
+    "checked_at_kst": "2026-12-27T13:01:33.871114+09:00",
+    "url": "https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.26",
+    "published_at": "2026-12-27T04:00:31Z",
+    "tag_commit": "3ceca70e2a9bfd991075033846e741f9ed7d9f1f",
+    "assets": [
+      {
+        "name": "ToneMatchTMP-v0.1.26-ARCHIVE-VERIFICATION.json",
+        "size": 2684,
+        "digest": "sha256:6cbf55c63bf5b14ee8915b32d3087ae7817fb982eee0817508179aa1335d58eb",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.26/ToneMatchTMP-v0.1.26-ARCHIVE-VERIFICATION.json",
+        "downloaded_bytes": 2684,
+        "downloaded_sha256": "sha256:6cbf55c63bf5b14ee8915b32d3087ae7817fb982eee0817508179aa1335d58eb"
+      },
+      {
+        "name": "ToneMatchTMP-v0.1.26-SHA256SUMS.txt",
+        "size": 595,
+        "digest": "sha256:b52704435389bdd444e951e9b6afed85076343f76f9d4da72eb05e2fe10e00cd",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.26/ToneMatchTMP-v0.1.26-SHA256SUMS.txt",
+        "downloaded_bytes": 595,
+        "downloaded_sha256": "sha256:b52704435389bdd444e951e9b6afed85076343f76f9d4da72eb05e2fe10e00cd"
+      },
+      {
+        "name": "ToneMatchTMP-v0.1.26-Windows-x64-Portable-Dev.zip",
+        "size": 359349329,
+        "digest": "sha256:cc0fe04032aac33021c549393fa928c8b354d7050489ee456f5a2153ea341d60",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.26/ToneMatchTMP-v0.1.26-Windows-x64-Portable-Dev.zip",
+        "downloaded_bytes": 359349329,
+        "downloaded_sha256": "sha256:cc0fe04032aac33021c549393fa928c8b354d7050489ee456f5a2153ea341d60"
+      }
+    ]
+  },
+  "preservation": {
+    "old_release_metadata_and_assets_preserved": true,
+    "old_tag_refs_preserved": true,
+    "previous_assets": 91,
+    "prior_releases": 34,
+    "prior_tag_refs": 67
+  },
+  "headless_tests": 707,
+  "deferred_gui_tests": 93,
+  "native_ui_tested": true,
+  "frozen_ui_tested": false,
+  "real_video_download_tested": false,
+  "real_song_accuracy_measured": false,
+  "native_install_tested": false,
+  "audible_output_tested": false,
+  "unsigned": true,
+  "layout_validation": {
+    "scope": "Separate temporary source window, not the frozen EXE. Native notebook bindings, idle and event processing and GDI flush. One PC. No source audio opened or playback.",
+    "metrics": {
+      "workspace": {
+        "v0.1.25": {
+          "n": 30,
+          "median_ms": 553.583,
+          "p95_ms": 705.615,
+          "max_ms": 714.076
+        },
+        "v0.1.26": {
+          "n": 30,
+          "median_ms": 68.239,
+          "p95_ms": 171.808,
+          "max_ms": 188.954
+        },
+        "median_reduction_percent": 87.7
+      },
+      "results": {
+        "v0.1.25": {
+          "n": 70,
+          "median_ms": 374.841,
+          "p95_ms": 632.501,
+          "max_ms": 1094.05
+        },
+        "v0.1.26": {
+          "n": 70,
+          "median_ms": 38.144,
+          "p95_ms": 76.862,
+          "max_ms": 104.208
+        },
+        "median_reduction_percent": 89.8
+      }
+    },
+    "report": "parent-session-runs/v0-1-26/tab-performance.json",
+    "report_sha256": "a91e9a4ada605db1f63f9923c5344194b2488e6f0847f30f95f83bf2604469ba",
+    "stable_y": true,
+    "drag": true,
+    "wheel": true,
+    "track_width": 16,
+    "grip_length": 32
+  },
+  "help_icons": {
+    "bound": 28,
+    "image_pixels": 21,
+    "two_state_native_decode": true,
+    "dpi_inputs": [
+      96,
+      120,
+      144,
+      168,
+      192,
+      240,
+      288
+    ],
+    "png_sha256": "3135b7532e09cdd0c5724a5169feec358903401209f95a8f6ef90ff5cff60ae0"
+  },
+  "installer": {
+    "version": "0.1.26",
+    "files_checked": 4929,
+    "offline_resources": 12,
+    "setup_uploaded": false,
+    "setup_sha256": "0644206a0bed41fea342ddcc265720aa4a0fc1d4860fbba40bc6e69e4b601b00",
+    "setup_bytes": 308271925
+  }
+}
