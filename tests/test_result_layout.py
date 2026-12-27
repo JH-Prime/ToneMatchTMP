@@ -66,11 +66,33 @@ class ResultLayoutTests(unittest.TestCase):
             self.assertNotIn("arrow", repr(layout))
             [(track, opts)] = layout
             [(thumb, shape)] = opts["children"]
-            self.assertTrue(track.endswith(".trough"))
+            self.assertEqual(track, orientation + ".Scrollbar.trough")
+            self.assertNotIn(track, elements)
+            style.configure.assert_any_call(orientation + ".TScrollbar", troughcolor=app.COLORS["panel"],
+                                            bordercolor=app.COLORS["panel"], lightcolor=app.COLORS["panel"],
+                                            darkcolor=app.COLORS["panel"], borderwidth=0)
             self.assertTrue(thumb.endswith(".thumb"))
             self.assertTrue(shape["expand"])
             self.assertEqual(set(dict(elements[thumb].args[3:])), {"active", "pressed", "disabled"})
             self.assertGreater(count, 0)
+
+    def test_thumb_draws_long_runs_without_enlarging_the_minimum_grip(self):
+        for scale in (1, 1.25, 1.5, 2, 3):
+            root = SimpleNamespace(winfo_fpixels=lambda unit: 96 * scale)
+            style = Mock()
+            with patch("app.tk.PhotoImage", side_effect=lambda **kwargs: SimpleNamespace(
+                    width=kwargs["width"], height=kwargs["height"], put=Mock())):
+                app._configure_scrollbars(root, style)
+            self.assertEqual(len(style.element_create.call_args_list), 2)
+            for spec in style.element_create.call_args_list:
+                name, _, normal, *states = spec.args
+                axis, cross = ("height", "width") if "Vertical" in name else ("width", "height")
+                self.assertEqual(spec.kwargs[axis], round(24 * scale))
+                self.assertEqual(spec.kwargs[cross], round(16 * scale))
+                cap = max(spec.kwargs["border"])
+                for image in [normal, *dict(states).values()]:
+                    self.assertEqual(getattr(image, cross), spec.kwargs[cross])
+                    self.assertGreaterEqual(getattr(image, axis) - cap * 2, 96)
 
     def test_thumb_pixels_preserve_hit_area_and_end_caps(self):
         for scale in (1, 1.25, 1.5, 2):

@@ -1,4 +1,6 @@
-# ToneMatch TMP 0.1.25 · Continuous chord chart
+# ToneMatch TMP 0.1.26 · Continuous chord chart
+
+Version 0.1.26 reduces the cost of drawing dark scrollbars during navigation. Click the question mark inside the guitar pick or focus it with Tab and press Enter. Press Esc to dismiss help.
 
 The results header and tab row stay in place when switching between recommendations, the chart and user reports. Drag the slim thumb or its side margins on the dark scrollbars.
 
@@ -30,7 +32,7 @@ Use **User reports** to review shipped improvements and prepare private feedback
 
 This distribution has no private intake endpoint configured. Copying or saving a report does not submit it. [Privacy](PRIVACY.md)
 
-The window uses a locally installed Pro Control icon when available. The portable executable includes an original pedalboard icon. [Unsigned Windows developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.25)
+The window uses a locally installed Pro Control icon when available. The portable executable includes an original pedalboard icon. [Unsigned Windows developer release](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.26)
 
 ## Previous release records
 

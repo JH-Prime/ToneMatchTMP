@@ -1,4 +1,10 @@
-# ToneMatch TMP v0.1.25 · 개발 인수인계 / Developer handoff
+# ToneMatch TMP v0.1.26 · 개발 인수인계 / Developer handoff
+
+- 스크롤바 트랙을 Tk 테마의 단색 요소로 채운다. 작은 이미지 한 장을 전체 트랙에 반복하면 Windows에서 탭 이동 시 다시 그리기 비용이 커진다. 손잡이 가운데는 긴 반복 구간을 사용하고 최소 크기는 별도로 지정한다.
+- The native test uses isolated source windows with no audio. See [timings and conditions](parent-session-runs/v0-1-26/tab-performance.json) for two before and two after runs. Timings include event dispatch, UI draining and a GDI flush. Actual screen presentation was not measured.
+- The [developer generator](parent-session-runs/v0-1-26/render-help-pick.cjs) uses Node and sharp to generate the packaged transparent PNG. Tk selects a normal/active pair at 18–64 pixels with no run-time image processing dependency. Keep the source and frozen resources identical.
+
+## v0.1.25
 
 - 결과 탭 선택은 복사 버튼의 활성 상태를 바꾼다. 공통 제목, 요약, 여백과 저장 버튼의 위치는 탭 선택에 의존하지 않는다. 창 크기와 글자 줄바꿈에 따른 조정은 유지한다.
 - Keep image references on the Tk root through language changes. The themed thumb and trough preserve the Tk class bindings for wheel, drag and paging. Avoid classic text scrollbars in new panels.

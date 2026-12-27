@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 
-APP_VERSION = "0.1.25"
+APP_VERSION = "0.1.26"
 TARGET_FIRMWARE = "1.8.58"
 MODEL_GUIDE_REVISION = "Rev. J (2026-07)"
 BUILD_DATE = "2026-12-27"
@@ -19,6 +19,14 @@ BUILD_DATE = "2026-12-27"
 CHANGELOG: list[dict] = [
     {
         "version": APP_VERSION, "date": BUILD_DATE,
+        "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
+        "changes": ["상단 작업 탭과 결과 탭의 스크롤바 그리기 지연 개선", "화면 배율에 맞춘 기타 피크 모양의 도움말 아이콘"],
+        "changes_en": ["Reduce scrollbar drawing time when switching workspaces and results", "Show a guitar pick help icon matched to the display scale"],
+        "known_issues": ["실제 설치와 재생 검증 보류"],
+        "known_issues_en": ["Live installation and playback remain unverified."],
+    },
+    {
+        "version": "0.1.25", "date": "2026-12-27",
         "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
         "changes": ["코드표와 사용자 리포트로 전환해도 제목과 탭 위치 유지", "앱 전체에 어두운 스크롤바와 민트색 강조 적용", "레퍼런스 비교를 EQ 설정으로 변경하고 대역별 차이 안내"],
         "changes_en": ["Keep the header and tabs in place across result views", "Use dark scrollbars with mint interaction cues", "Rename the comparison tab to EQ settings and clarify band differences"],

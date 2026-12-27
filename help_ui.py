@@ -1,4 +1,5 @@
 """Field-specific, offline help. Every topic contains a Korean and an English pair."""
+from pathlib import Path
 import tkinter as tk
 from tkinter import ttk
 
@@ -114,23 +115,44 @@ HELP = {
 }
 
 
+def _pick_images(root):
+    """현재 배율에 맞는 일반·강조 피크를 확대 없이 한 번만 읽는다."""
+    size = max(18, min(64, round(21 * root.winfo_fpixels("1i") / 96)))
+    cached = getattr(root, "_help_pick_images", None)
+    if cached and cached[0].width() == size:
+        return cached
+    # 한 행에 일반·강조 각 64px, 첫 행은 18px이며 이후 1px씩 커진다.
+    sheet = tk.PhotoImage(master=root, file=str(Path(__file__).with_name("resources") / "help_pick.png"))
+    y = (size - 18) * 64
+    icons = []
+    for x in (0, 64):
+        icon = tk.PhotoImage(master=root, width=size, height=size)
+        root.tk.call(str(icon), "copy", str(sheet), "-from", x, y, x + size, y + size)
+        icons.append(icon)
+    root._help_pick_images = tuple(icons)
+    return root._help_pick_images
+
+
 def configure_help_style(root, style, font):
-    """Windows의 벡터 도움말 글리프를 사용하고 키보드 초점을 색으로 구분한다."""
-    from tkinter import font as tkfont
-    root.help_symbol = "\ue897" if "Segoe MDL2 Assets" in tkfont.families(root) else "?"
-    face = "Segoe MDL2 Assets" if root.help_symbol != "?" else font
+    """피크 이미지를 공유하고 리소스가 손상된 경우에도 도움말을 열 수 있게 한다."""
+    try:
+        normal, active = _pick_images(root)
+        root.help_image = (normal, "pressed", active, "active", active, "focus", active)
+    except tk.TclError:
+        root.help_image = None
     style.layout("Help.TButton", [("Button.padding", {"sticky": "nsew", "children": [
         ("Button.label", {"sticky": "nsew"})]})])
-    style.configure("Help.TButton", anchor="center", foreground="#a2b8cc", padding=(4, 3),
-                    font=(face, 11), borderwidth=0, background="#182430")
+    style.configure("Help.TButton", anchor="center", foreground="#b7f8e6", padding=(3, 2),
+                    font=(font, 11), borderwidth=0, background="#182430")
     style.map("Help.TButton", foreground=[("pressed", "#ffffff"), ("active", "#5ae5be"),
                                           ("focus", "#5ae5be")])
 
 
 def help_button(parent, key, language):
     title, text = HELP[key][0 if language == 'ko' else 1]
-    button = ttk.Button(parent, text=getattr(parent._root(), "help_symbol", "?"), width=2,
-                        style='Help.TButton', takefocus=True, cursor='hand2',
+    images = getattr(parent._root(), "help_image", None)
+    button = ttk.Button(parent, text="?", image=images, style='Help.TButton',
+                        takefocus=True, cursor='hand2',
                         command=lambda: show_help(button, title, text, language))
 
     def activate(_event):

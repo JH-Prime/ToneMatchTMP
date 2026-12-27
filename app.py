@@ -156,15 +156,20 @@ def _configure_scrollbars(root: tk.Tk, style: ttk.Style) -> None:
         return
     scale = min(3.0, max(1.0, root.winfo_fpixels("1i") / 96))
     width, length = round(16 * scale), round(24 * scale)
-    track = tk.PhotoImage(master=root, width=1, height=1)
-    track.put(COLORS["panel"], to=(0, 0, 1, 1))
-    images = [track]
-    style.element_create("Tone.Scrollbar.trough", "image", track, sticky="nsew")
+    # Tk는 작은 이미지를 반복 복사한다. 긴 트랙은 테마가 단색으로 채우게 한다.
+    images = []
     for orientation in ("Vertical", "Horizontal"):
         vertical = orientation == "Vertical"
+        style_name = orientation + ".TScrollbar"
+        panel = COLORS["panel"]
+        style.configure(style_name, troughcolor=panel, bordercolor=panel, lightcolor=panel,
+                        darkcolor=panel, borderwidth=0)
         thumbs = []
         for color in ("#657e91", COLORS["accent"], COLORS["accent_hover"], COLORS["panel"]):
             rows = _thumb_pixels(width, length, color)
+            # 가운데의 반복 단위를 넓혀도 최소 손잡이 길이와 클릭 영역은 그대로 둔다.
+            middle = length // 2
+            rows[middle:middle] = [rows[middle]] * 128
             if not vertical:
                 rows = list(zip(*rows))
             image = tk.PhotoImage(master=root, width=len(rows[0]), height=len(rows))
@@ -176,9 +181,10 @@ def _configure_scrollbars(root: tk.Tk, style: ttk.Style) -> None:
         end = length // 2 - 1
         style.element_create(name, "image", thumbs[0], ("disabled", thumbs[3]),
                              ("pressed", thumbs[2]), ("active", thumbs[1]),
+                             width=width if vertical else length, height=length if vertical else width,
                              border=(0, end, 0, end) if vertical else (end, 0, end, 0), sticky="nsew")
-        style.layout(orientation + ".TScrollbar", [
-            ("Tone.Scrollbar.trough", {"sticky": "nsew", "children": [
+        style.layout(style_name, [
+            (orientation + ".Scrollbar.trough", {"sticky": "nsew", "children": [
                 (name, {"expand": True, "sticky": "nsew"})
             ]})
         ])

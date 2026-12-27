@@ -53,6 +53,30 @@ class ReadingTests(unittest.TestCase):
 
 
 class HelpTests(unittest.TestCase):
+    def test_pick_icons_select_exact_pixels_and_reuse_both_states(self):
+        import help_ui
+        from types import SimpleNamespace
+        with patch("help_ui.tk.PhotoImage") as factory:
+            factory.side_effect = lambda **kw: SimpleNamespace(width=lambda: kw.get("width"))
+            for dpi, expected in ((72, 18), (96, 21), (120, 26), (144, 32), (192, 42), (288, 63), (384, 64)):
+                root = SimpleNamespace(winfo_fpixels=lambda unit: dpi, tk=Mock())
+                icons = help_ui._pick_images(root)
+                self.assertIs(help_ui._pick_images(root), icons)
+                self.assertEqual([icon.width() for icon in icons], [expected, expected])
+                y = 64 * (expected - 18)
+                self.assertEqual([call.args[-4:] for call in root.tk.call.call_args_list],
+                                 [(0, y, expected, y + expected), (64, y, 64 + expected, y + expected)])
+        sheet = help_ui.Path(help_ui.__file__).with_name("resources") / "help_pick.png"
+        import struct
+        self.assertEqual(struct.unpack(">II", sheet.read_bytes()[16:24]), (128, 64 * 47))
+
+    def test_pick_resource_failure_keeps_help_action(self):
+        import help_ui
+        root = Mock()
+        with patch("help_ui._pick_images", side_effect=help_ui.tk.TclError("image")):
+            help_ui.configure_help_style(root, Mock(), "Malgun Gothic")
+        self.assertIsNone(root.help_image)
+
     def test_every_button_works_in_each_language(self):
         for key in ('priority', 'method', 'playback', 'chart', 'edit', 'mixer', 'practice',
                     'cadence', 'feedback', 'tone', 'ui.chart_downbeat', 'ui.input_method'):
