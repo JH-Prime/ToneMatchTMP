@@ -1,4 +1,12 @@
-# ToneMatch TMP 0.1.26 · Continuous chord chart
+# ToneMatch TMP 0.1.27 · Continuous chord chart
+
+## v0.1.27 · Practice with chord blocks
+
+Select a root and a meter, then drag any of the 40 chord qualities from Basic, Extended or Color to a beat. Alternatively click a block, then a slot. Choose a bass for slash chords. Empty slots sustain across bars. Use Rest for silence and right-click to clear. Play and Save use the grid. Paste drafts only take effect after Apply to blocks. The 3/4 and 4/4 pulse is a quarter note. In 6/8 the pulse is a dotted quarter with two groups of three slots. The analysis chart highlights each beat and displays the next change.
+
+In MR, choose a file or permitted link and open the mixer to start separation. The copy button only copies the source and range from the analysis tab. Original comparison follows the mix level and affects monitoring only. Mix exports still use the faders.
+
+Choose **NAM · IR · Capture** for local cabinet response comparisons, 24-bit WAV export with the selected IR and five suggested Neural Capture offsets. Apply these by hand on a similar capture. They are heuristic starting points. IRs stay local. Powered by [TONE3000](https://www.tone3000.com/). Export a 2–30 second isolated instrument WAV to use the website's Audio search. The default distribution has no direct sign-in key. Where configured, direct matching requires authorization and separate upload consent for each search. TONE3000 stores submitted audio. [Terms](https://www.tone3000.com/api/terms) · [Privacy](PRIVACY.md)
 
 Version 0.1.26 reduces the cost of drawing dark scrollbars during navigation. Click the question mark inside the guitar pick or focus it with Tab and press Enter. Press Esc to dismiss help.
 
@@ -63,7 +71,7 @@ generated bars can be edited, saved, transposed and exported like other charts.
 
 ## Practice backing
 
-Open **Practice backing…** to paste or write a 4/4 chord chart. Enter a song title
+Use the optional Paste tab to import existing charts. Enter a song title
 and optional key to prepare a question for ChatGPT or Claude. Submit it in the
 browser and review the returned chart before playing. The app generates the question locally.
 
@@ -220,7 +228,7 @@ Install v0.1.07 manually once: v0.1.06 cannot acquire this feature retroactively
 whole ZIP and launch `ToneMatchTMP-v0.1.07.exe`; retain this executable as the entry point.
 New versions live in installation-specific folders under
 `%LOCALAPPDATA%/ToneMatchTMP/updates`. The updated app reuses the original portable data
-location and its existing writable-directory fallback. No user audio is uploaded.
+location and its existing writable-directory fallback. Startup checks do not send user audio.
 
 Use **Use installed version** to skip a startup update, or launch the original executable with
 `--skip-update` for recovery. Older installed versions are not automatically deleted.

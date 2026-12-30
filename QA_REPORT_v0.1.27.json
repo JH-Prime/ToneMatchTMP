@@ -1,0 +1,114 @@
+{
+  "app_version": "0.1.27",
+  "checked_at": "2026-12-30 19:42:35 KST",
+  "distribution": "unsigned_development",
+  "public_signing_verified": false,
+  "accuracy_study": {
+    "measured_in": "0.1.19",
+    "report": "parent-session-runs/v0-1-19/accuracy-study.json",
+    "report_sha256": "c14f0e70c402c5e0ab31a3627012a57084f47e5375cbfe818fa368d115e2ecd6",
+    "scope": "Unchanged reference bank provenance only. No recordings evaluated in this patch."
+  },
+  "chart": {
+    "continuous": true,
+    "default_meter": 4,
+    "printed_measures_per_page": 16,
+    "evidence_in_chart": false,
+    "lyrics": "user entered by measure in analysis JSON",
+    "tab_staff": "Separate chord heading, adaptive guitar staff and six strings. Single theoretical voicing per chord.",
+    "manual_edit": "Clicked event survives redraw and playback cursor changes. Synthetic gaps have no event. Undo and JSON round trip tested.",
+    "beat_cursor_and_next_chord": "simulated time and canvas, no playback"
+  },
+  "help_topics": 36,
+  "help_languages": [
+    "ko",
+    "en"
+  ],
+  "methods": [
+    "chordino",
+    "chordformer",
+    "madmom",
+    "madmom_chordino"
+  ],
+  "installer_model_cache": {
+    "model_files": 12,
+    "preparation_checks": 22,
+    "source": "isolated offline cache"
+  },
+  "recent_analyses": {
+    "combined_limit": 4,
+    "lifetime_days_from_completion": 30,
+    "applied_edits": true,
+    "concurrent_stale_writes_rejected": true,
+    "requires_audio_relink": true,
+    "manual_files_preserved": true
+  },
+  "separation": {
+    "choice": "automatic",
+    "distributed_runtime": "cpu",
+    "gpu_benchmark_run": false,
+    "workspace": "MR"
+  },
+  "startup": {
+    "checking_and_target_version": true,
+    "skip_and_offline_fallback": "simulated",
+    "old_launcher_needs_replacement": true
+  },
+  "headless": {
+    "ok": true,
+    "tests": 757,
+    "seconds": 139.977,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "gui_creation_guard": true,
+    "native_ui_tested": false,
+    "audio_output_guard": true,
+    "audible_output_tested": false,
+    "receipt_sha256": "220b94e5a7e1911da1420294709af9762cabb3f962a8002a66914f85ac8189bc"
+  },
+  "deferred_gui_tests": 93,
+  "native_ui_tested": false,
+  "audible_output_tested": false,
+  "native_install_tested": false,
+  "real_song_accuracy_measured": false,
+  "real_guitar_effects_measured": false,
+  "hardware_capture_tested": false,
+  "external_audio_upload": false,
+  "live_tone3000_account_tested": false,
+  "practice": {
+    "primary": "click or drag chord blocks",
+    "qualities": 40,
+    "meters": [
+      "3/4",
+      "4/4",
+      "6/8"
+    ],
+    "compound_bpm": "dotted quarter",
+    "implicit_holds": "persisted",
+    "input_tests": "headless, synthesized events"
+  },
+  "stems": {
+    "mixer_solo": true,
+    "original_comparison": "synthetic stereo PCM, peak and energy ceilings with 10 ms crossfade",
+    "mr_copy": "input and range",
+    "link_mixer": "mocked fetch with cache ownership and cancellation",
+    "isolated_guitar": "chordino"
+  },
+  "youtube_input": {
+    "live_transfer": false,
+    "mocked_link_and_cleanup": true
+  },
+  "tone": {
+    "method": "afx",
+    "capture_offsets": "manual heuristic",
+    "private_ir_scan": {
+      "valid": 3896,
+      "skipped": 0,
+      "ranked_exports_on_diagnostic_noise": 5,
+      "format": "PCM_24",
+      "library_distributed": false
+    },
+    "tone2vec": "mocked with opt-in, public application ID not supplied"
+  }
+}

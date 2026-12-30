@@ -1,4 +1,13 @@
-# ToneMatch TMP v0.1.26 · 개발 인수인계 / Developer handoff
+# ToneMatch TMP v0.1.27 · 개발 인수인계 / Developer handoff
+
+## v0.1.27
+The grid owns practice input. A held bar records an implicit first slot separately from the resolved harmony. Changing meter or blocks invalidates playback preparation. Original comparison limits both peak and RMS during monitoring. MR source copy is independent of direct mixer input. An authorized linked source belongs to its mixer unless borrowed from analysis.
+
+개인 IR은 ZIP을 풀지 않고 읽습니다. 사용자 홈의 ToneMatchTMP/IR/library.zip이 있으면 기본 선택을 제안합니다. 실제 기타 녹음의 정답률과 합성 IR 검사는 구분합니다. Neural Capture 보정값은 내장 앰프 매개변수가 아닙니다.
+
+Powered by [TONE3000](https://www.tone3000.com/). The release ships with no API identifier. For a separately registered integration, review [API requirements](https://www.tone3000.com/api) and [terms](https://www.tone3000.com/api/terms), including provider attribution, branding, cross-promotion and applicable approval requirements before rollout. Set only an authorized public application ID in `TONEMATCH_TONE3000_CLIENT_ID` where device authorization is supported. Do not ship private keys. API tests use simulated responses and no user uploads.
+
+## v0.1.26
 
 - 스크롤바 트랙을 Tk 테마의 단색 요소로 채운다. 작은 이미지 한 장을 전체 트랙에 반복하면 Windows에서 탭 이동 시 다시 그리기 비용이 커진다. 손잡이 가운데는 긴 반복 구간을 사용하고 최소 크기는 별도로 지정한다.
 - The native test uses isolated source windows with no audio. See [timings and conditions](parent-session-runs/v0-1-26/tab-performance.json) for two before and two after runs. Timings include event dispatch, UI draining and a GDI flush. Actual screen presentation was not measured.

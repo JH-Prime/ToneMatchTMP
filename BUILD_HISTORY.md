@@ -4,6 +4,10 @@
 
 This append-only record tracks source scope, verification, and artifact hashes. Keep the newest entry first and never rewrite dates or hashes for an artifact that was already shared.
 
+## v0.1.27 · 2026-12-30
+
+연습 반주 40종 블록과 3/4·4/4·6/8, 재생 박자와 다음 코드, MR 탭 입력 복사와 링크 분리, 원본 비교 레벨 제한, Neural Capture 보정, 로컬 IR 비교·적용과 선택형 NAM 검색을 추가했다. [검사 기록](QA_REPORT_v0.1.27.json)
+
 ## v0.1.26 · 2026-12-27
 
 스크롤바 배경의 1픽셀 이미지 반복을 없애고 둥근 손잡이의 반복 영역을 키웠다. 화면 배율에 맞춘 기타 피크 도움말 아이콘을 추가했다. [검사 기록](QA_REPORT_v0.1.26.json) · [탭 전환 실측](parent-session-runs/v0-1-26/tab-performance.json)

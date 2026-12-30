@@ -5,6 +5,12 @@ on the user's PC. Its analysis workflow does not upload the input audio to an an
 service. Recordings, analysis results, settings, and logs are local files. Logs can
 contain file paths and error details; review them before sharing them with maintainers.
 
+## 선택형 NAM 검색과 IR / Optional NAM search and impulse responses
+
+IR 분석과 WAV 저장은 로컬에서 수행합니다. 개인 IR은 자동으로 업로드하거나 배포하지 않습니다. TONE3000 웹 검색용 WAV 저장 역시 로컬 작업입니다. 웹에서 파일을 선택하고 제출하면 해당 서비스에서 처리합니다. 운영자가 공개 클라이언트 ID로 계정 연결을 설정한 경우에만 앱 안에서 로그인할 수 있습니다. 매번 전송에 동의하면 선택한 2~30초의 단일 악기 WAV를 TONE3000에 보내고, 해당 서비스가 녹음을 저장합니다. 본인이 전송할 수 있는 녹음만 사용하세요. 원본 경로와 IR 파일은 보내지 않습니다.
+
+Local IR comparison, rendering and WAV export run on this PC. Sending a WAV through the provider website is a separate manual action. If an operator configures the integration, account authorization and explicit confirmation for each search are required. The selected 2–30 second isolated instrument recording is uploaded and stored by TONE3000. Only submit material you are authorized to share. No IR, original filename or local path is sent. Closing the dialog discards its in-memory access token. See [TONE3000 terms](https://www.tone3000.com/api/terms) and [API storage information](https://www.tone3000.com/api).
+
 ## 선택 기능으로 제공하는 YouTube 링크 분석 / Optional link analysis
 
 분석을 시작하면 입력 주소에서 영상 ID만 가져와 YouTube에 요청합니다. 처음 동의할 때와 도구가 손상된 경우 GitHub에서 yt-dlp와 Deno를 받습니다. 브라우저 쿠키나 계정 정보는 요청하지 않습니다. 음원은 이 PC에서 분석하며 정상 종료 시 임시 음원을 지웁니다. 비정상 종료 시 캐시 폴더에 파일이 남을 수 있습니다. 도구, 동의 기록 및 임시 파일 경로는 README_KO.md를 참조하세요.
