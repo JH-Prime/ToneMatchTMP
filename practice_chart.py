@@ -1,4 +1,4 @@
-"""Validated 4/4 practice charts, project files and offline AI prompts."""
+"""Validated practice charts, project files and offline AI prompts."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -18,8 +18,15 @@ CADENCE_TONICS = ("C", "C#", "Db", "D", "D#", "Eb", "E", "F", "F#", "Gb", "G", "
 MAX_BARS = 128
 MAX_CHART_CHARS = 24_576
 MAX_PROJECT_BYTES = 128 * 1024
-_SCHEMA = "tonematch.practice/v1"
-_DEFAULT_BEATS = ((), (4,), (2, 2), (2, 1, 1), (1, 1, 1, 1))
+_LEGACY_SCHEMA = "tonematch.practice/v1"
+_SCHEMA = "tonematch.practice/v2"
+METERS = ("4/4", "3/4", "6/8")
+# Each slot is a quarter note in 3/4 and 4/4, or an eighth note in 6/8.
+_DEFAULT_BEATS = {
+    3: ((), (3,), (2, 1), (1, 1, 1)),
+    4: ((), (4,), (2, 2), (2, 1, 1), (1, 1, 1, 1)),
+    6: ((), (6,), (3, 3), (2, 2, 2), (2, 1, 2, 1), (2, 1, 1, 1, 1), (1, 1, 1, 1, 1, 1)),
+}
 _SHARPS = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 _FLATS = ("C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B")
 _KEY = re.compile(r"([A-G][#b]?) *(major|minor|maj|min|m)?", re.IGNORECASE)
@@ -28,6 +35,13 @@ _CIRCLE_TONICS = {
     "Major": _FLATS,
     "Minor": ("C", "C#", "D", "Eb", "E", "F", "F#", "G", "G#", "A", "Bb", "B"),
 }
+
+
+def meter_slots(meter: str) -> int:
+    """Return the number of cells in one bar."""
+    if meter not in METERS:
+        raise ValueError("박자표를 확인하세요. / Use 4/4, 3/4 or 6/8.")
+    return int(meter[0])
 
 
 class ChartError(ValueError):
@@ -63,7 +77,7 @@ def normalize_key(key: str) -> str:
 
 @dataclass(frozen=True)
 class Bar:
-    """A section start, if present, and one to four timed chord symbols."""
+    """A section start, if present, and a sequence of timed chord symbols."""
 
     section: str | None
     chords: tuple[str, ...]
@@ -75,20 +89,24 @@ class Bar:
             if not section or any(char in "[]|`" for char in section):
                 raise ValueError("섹션 이름이 잘못되었습니다. / Invalid section name.")
             object.__setattr__(self, "section", section)
-        if (not isinstance(self.chords, tuple) or not 1 <= len(self.chords) <= 4
+        if (not isinstance(self.chords, tuple) or not 1 <= len(self.chords) <= 6
                 or not isinstance(self.beats, tuple) or len(self.beats) != len(self.chords)
-                or any(type(beats) is not int or not 1 <= beats <= 4 for beats in self.beats)
-                or sum(self.beats) != 4):
-            raise ValueError("마디는 양의 정수 박자로 총 4박이어야 합니다. / A bar must total four whole beats.")
+                or any(type(beats) is not int or not 1 <= beats <= 6 for beats in self.beats)
+                or sum(self.beats) not in _DEFAULT_BEATS):
+            raise ValueError("마디는 3·4·6칸을 채워야 합니다. / A bar must fill three, four or six slots.")
         symbols = tuple(symbol if symbol == "-" else parse_symbol(symbol)["symbol"]
                         for symbol in self.chords)
         object.__setattr__(self, "chords", symbols)
 
 
-def _validate_bars(bars: tuple[Bar, ...]) -> None:
+def _validate_bars(bars: tuple[Bar, ...]) -> int:
     if (not isinstance(bars, tuple) or not 1 <= len(bars) <= MAX_BARS
             or not all(isinstance(bar, Bar) for bar in bars)):
         raise ValueError(f"코드표는 1–{MAX_BARS}마디여야 합니다. / A chart needs 1–{MAX_BARS} bars.")
+    slots = sum(bars[0].beats)
+    if any(sum(bar.beats) != slots for bar in bars):
+        raise ValueError("모든 마디에 같은 박자표를 사용하세요. / Use one meter across all bars.")
+    return slots
 
 
 @dataclass(frozen=True)
@@ -102,9 +120,23 @@ class PracticeProject:
     style: str = "Pop"
     count_in: int = 1
     loop: bool = True
+    meter: str = "4/4"
+    # One-based bars that inherit their opening chord from the preceding bar.
+    held_bars: tuple[int, ...] = ()
 
     def __post_init__(self):
-        _validate_bars(self.bars)
+        if _validate_bars(self.bars) != meter_slots(self.meter):
+            raise ValueError("마디 길이와 박자표가 다릅니다. / Bar length differs from meter.")
+        if not isinstance(self.held_bars, tuple):
+            raise ValueError("Invalid held bars.")
+        previous = 0
+        for number in self.held_bars:
+            if type(number) is not int or not previous < number <= len(self.bars):
+                raise ValueError("Invalid held bar number.")
+            inherited = self.bars[number - 2].chords[-1] if number > 1 else "-"
+            if self.bars[number - 1].chords[0] != inherited:
+                raise ValueError("마디 첫 칸의 연결을 확인하세요. / Invalid continuation at bar start.")
+            previous = number
         object.__setattr__(self, "title", _plain_text(self.title, 160, "Title"))
         object.__setattr__(self, "key", normalize_key(self.key))
         # Ordered bounds reject NaN and infinities without converting huge JSON integers.
@@ -114,6 +146,15 @@ class PracticeProject:
             raise ValueError("반주 스타일이 잘못되었습니다. / Invalid accompaniment style.")
         if type(self.count_in) is not int or self.count_in not in (0, 1, 2) or type(self.loop) is not bool:
             raise ValueError("카운트인 또는 반복 설정이 잘못되었습니다. / Invalid count-in or loop setting.")
+
+    @property
+    def slots_per_pulse(self) -> int:
+        """The BPM pulse is a dotted quarter in 6/8 and a quarter otherwise."""
+        return 3 if self.meter == "6/8" else 1
+
+    @property
+    def seconds_per_slot(self) -> float:
+        return 60 / (self.bpm * self.slots_per_pulse)
 
     @property
     def unresolved_bars(self) -> tuple[int, ...]:
@@ -132,8 +173,9 @@ def _cadence_degree(tonic: str, pitch_class: int, letter_steps: int) -> str:
     return notes[pitch_class]
 
 
-def cadence_chart(key: str, *, cycle: bool = False) -> tuple[Bar, ...]:
+def cadence_chart(key: str, *, cycle: bool = False, meter: str = "4/4") -> tuple[Bar, ...]:
     """Build a four-bar jazz cadence or a series through all keys by ascending fourths."""
+    duration = (meter_slots(meter),)
     normalized = normalize_key(key)
     if not normalized:
         raise ValueError("2–5–1의 시작 키를 선택하세요. / Choose a starting key for 2–5–1.")
@@ -147,28 +189,34 @@ def cadence_chart(key: str, *, cycle: bool = False) -> tuple[Bar, ...]:
         second = _cadence_degree(center, (root + 2) % 12, 1)
         fifth = _cadence_degree(center, (root + 7) % 12, 4)
         bars.extend((
-            Bar(f"{_CADENCE_SECTION}{center} {mode}", (second + second_suffix,), (4,)),
-            Bar(None, (fifth + "7",), (4,)),
-            Bar(None, (center + tonic_suffix,), (4,)),
-            Bar(None, (center + tonic_suffix,), (4,)),
+            Bar(f"{_CADENCE_SECTION}{center} {mode}", (second + second_suffix,), duration),
+            Bar(None, (fifth + "7",), duration),
+            Bar(None, (center + tonic_suffix,), duration),
+            Bar(None, (center + tonic_suffix,), duration),
         ))
     return tuple(bars)
 
 
-def _parse_bar(text: str, section: str | None) -> Bar:
-    tokens = text.split()
-    if not 1 <= len(tokens) <= 4:
-        raise ValueError("마디에 코드 또는 쉼표를 1–4개 넣으세요. / Enter one to four chords or rests per bar.")
+def _parse_bar(text: str, section: str | None, slots: int) -> Bar:
+    # Separate new roots, rests and unknowns, preserving slash basses and 6/9.
+    compact = " ".join(text.replace("：", ":").replace("／", "/").split()).replace("/ ", "/")
+    tokens = tuple(part.replace(" ", "") for part in re.split(r" (?=[A-G?-])", compact))
+    if not compact or len(tokens) > slots:
+        raise ValueError(f"마디에 기호 1–{slots}개를 넣으세요. / Enter 1–{slots} chords or rests per bar.")
     if not any(":" in token for token in tokens):
-        return Bar(section, tuple(tokens), _DEFAULT_BEATS[len(tokens)])
+        return Bar(section, tokens, _DEFAULT_BEATS[slots][len(tokens)])
     pairs = [token.rpartition(":") for token in tokens]
-    if any(separator == "" or beats not in ("1", "2", "3", "4") for _, separator, beats in pairs):
-        raise ValueError("마디 안의 박자는 모두 C:2 형식으로 적으세요. / Use whole-beat durations such as C:2 for all chords in this bar.")
-    return Bar(section, tuple(symbol for symbol, _, _ in pairs), tuple(int(beats) for _, _, beats in pairs))
+    if any(not separator or len(beats) != 1 or beats not in "123456" for _, separator, beats in pairs):
+        raise ValueError("마디 안의 길이는 모두 C:2 형식으로 적으세요. / Specify every duration, e.g. C:2.")
+    lengths = tuple(int(beats) for _, _, beats in pairs)
+    if sum(lengths) != slots:
+        raise ValueError(f"한 마디는 {slots}칸이어야 합니다. / A bar must fill {slots} slots.")
+    return Bar(section, tuple(symbol for symbol, _, _ in pairs), lengths)
 
 
-def parse_chart(text: str) -> tuple[Bar, ...]:
+def parse_chart(text: str, meter: str = "4/4") -> tuple[Bar, ...]:
     """Parse pipe-separated bars with optional section headers and one outer fence."""
+    slots = meter_slots(meter)
     if not isinstance(text, str) or len(text) > MAX_CHART_CHARS:
         raise ValueError("코드표가 너무 깁니다. / Chart text is too large.")
     lines = [(number, line.strip()) for number, line in enumerate(text.splitlines(), 1) if line.strip()]
@@ -190,6 +238,7 @@ def parse_chart(text: str) -> tuple[Bar, ...]:
             section_line = line_number
             if not line:
                 continue
+        line = line.replace("｜", "|")
         if line.startswith("|"):
             line = line[1:]
         if line.endswith("|"):
@@ -199,7 +248,7 @@ def parse_chart(text: str) -> tuple[Bar, ...]:
             if number > MAX_BARS:
                 raise ChartError(line_number, number, f"최대 {MAX_BARS}마디 / Maximum {MAX_BARS} bars.")
             try:
-                bars.append(_parse_bar(token, section))
+                bars.append(_parse_bar(token, section, slots))
             except ValueError as error:
                 raise ChartError(line_number, number, str(error)) from error
             section = None
@@ -212,7 +261,7 @@ def parse_chart(text: str) -> tuple[Bar, ...]:
 
 def format_chart(bars: tuple[Bar, ...]) -> str:
     """Format valid chart text while preserving every bar's timing and section."""
-    _validate_bars(bars)
+    slots = _validate_bars(bars)
     lines = []
     row = []
     for bar in bars:
@@ -221,7 +270,7 @@ def format_chart(bars: tuple[Bar, ...]) -> str:
                 lines.append("| " + " | ".join(row) + " |")
                 row.clear()
             lines.append(f"[{bar.section}]")
-        if bar.beats == _DEFAULT_BEATS[len(bar.chords)]:
+        if bar.beats == _DEFAULT_BEATS[slots][len(bar.chords)]:
             row.append(" ".join(bar.chords))
         else:
             row.append(" ".join(f"{symbol}:{beats}" for symbol, beats in zip(bar.chords, bar.beats)))
@@ -278,29 +327,31 @@ def transpose_key(key: str, semitones: int) -> str:
     return f"{notes[(pc + semitones) % 12]} {quality}"
 
 
-def build_prompt(title: str, key: str, language: str = "ko") -> str:
+def build_prompt(title: str, key: str, language: str = "ko", meter: str = "4/4") -> str:
     """Create a local, provider-independent request for a draft chart."""
     title = _plain_text(title, 160, "Title")
     if not title:
         raise ValueError("곡 제목을 입력하세요. / Enter a song title.")
     key = normalize_key(key)
     subject = json.dumps({"title": title, "key": key or None}, ensure_ascii=False)
+    slots = meter_slots(meter)
+    divisions = ", ".join("+".join(map(str, group)) for group in _DEFAULT_BEATS[slots][1:])
     if language == "en":
         return (
-            f"Suggest a 4/4 practice chord chart for this song: {subject}\n"
-            "If the key is null, use the original key if you know it. Use ? for uncertain chords; do not guess.\n"
+            f"Suggest a {meter} practice chord chart for {subject}.\n"
+            "If the key is null, use the original key if you know it. Use ? for uncertain chords and avoid guessing.\n"
             "Return only chords with pipe-separated bars. Put optional section labels like [Verse] at the start of a line.\n"
-            "One to four symbols per bar, e.g. | C | Am7 D7 | Gsus4 G C/E | - |. Use - for rests.\n"
-            "Default beat lengths are 4, 2+2, 2+1+1, or 1+1+1+1. For other divisions, put whole beats after every chord "
-            "in the bar (e.g. | C:1 F:3 |). Use up to 128 bars. Omit lyrics, melody, explanations and song metadata."
+            f"Use 1–{slots} symbols per bar, e.g. | C | Am7 D7 | Gsus4 G C/E | - |. Use - for rests.\n"
+            f"Default slot lengths are {divisions}. For other divisions give each duration in whole slots "
+            f"(e.g. | C:1 F:{slots - 1} |). Use up to 128 bars. Omit lyrics, melody, explanations and song metadata."
         )
     return (
-        f"다음 곡의 4/4 연습용 코드표 초안을 만들어 주세요: {subject}\n"
+        f"{subject} 곡의 {meter} 연습용 코드표 초안을 만들어 주세요.\n"
         "키가 null이면 알고 있는 경우 원곡 키를 사용하세요. 미확정 코드는 ?로 두고 추측하지 마세요.\n"
         "코드표만 출력하고 마디는 |로 나누세요. 섹션은 필요할 때 줄 시작에 [Verse]처럼 적으세요.\n"
-        "한 마디에 기호 1–4개를 사용하세요. 예: | C | Am7 D7 | Gsus4 G C/E | - |. 쉼표는 -입니다.\n"
-        "기본 박자는 4, 2+2, 2+1+1, 1+1+1+1입니다. 다르게 나누려면 마디 안 모든 코드에 정수 박자를 "
-        "붙이세요(예: | C:1 F:3 |). 최대 128마디로, 가사·멜로디·설명·곡 정보는 제외하세요."
+        f"한 마디에 기호 1–{slots}개를 사용하세요. | C | Am7 D7 | Gsus4 G C/E | - |처럼 적으세요. 쉼표는 -입니다.\n"
+        f"기본 칸 수는 {divisions}입니다. 다르게 나누려면 마디 안 모든 코드에 칸 수를 "
+        f"| C:1 F:{slots - 1} |처럼 붙이세요. 최대 128마디로, 가사·멜로디·설명·곡 정보는 제외하세요."
     )
 
 
@@ -309,9 +360,11 @@ def save_project(project: PracticeProject, path: str | Path) -> None:
     if not isinstance(project, PracticeProject):
         raise ValueError("Invalid practice project")
     target = Path(path)
-    payload = {"schema": _SCHEMA, "chart": format_chart(project.bars),
+    payload = {"schema": _SCHEMA, "chart": format_chart(project.bars), "meter": project.meter,
                "title": project.title, "key": project.key, "bpm": project.bpm,
                "style": project.style, "count_in": project.count_in, "loop": project.loop}
+    if project.held_bars:
+        payload["held_bars"] = project.held_bars
     temporary = None
     try:
         with tempfile.NamedTemporaryFile(dir=target.parent, prefix=".practice-", suffix=".json",
@@ -343,7 +396,20 @@ def load_project(path: str | Path) -> PracticeProject:
     except (ValueError, RecursionError) as error:
         raise ValueError("올바른 연습 프로젝트 JSON이 아닙니다. / Invalid practice project JSON.") from error
     fields = ("title", "key", "bpm", "style", "count_in", "loop")
-    if (not isinstance(payload, dict) or set(payload) != {"schema", "chart", *fields}
-            or payload["schema"] != _SCHEMA):
+    if not isinstance(payload, dict):
+        raise ValueError("Invalid project data.")
+    schema = payload.get("schema")
+    expected = {"schema", "chart", *fields}
+    meter, held_bars = "4/4", ()
+    if schema == _SCHEMA:
+        expected.add("meter")
+        meter = payload.get("meter")
+        if "held_bars" in payload:
+            expected.add("held_bars")
+            if not isinstance(payload["held_bars"], list):
+                raise ValueError("Invalid held bars.")
+            held_bars = tuple(payload["held_bars"])
+    if schema not in (_LEGACY_SCHEMA, _SCHEMA) or set(payload) != expected:
         raise ValueError("지원하지 않는 연습 프로젝트입니다. / Unsupported practice project format.")
-    return PracticeProject(parse_chart(payload["chart"]), **{field: payload[field] for field in fields})
+    return PracticeProject(parse_chart(payload["chart"], meter), meter=meter, held_bars=held_bars,
+                           **{field: payload[field] for field in fields})

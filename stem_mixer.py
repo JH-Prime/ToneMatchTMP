@@ -12,6 +12,8 @@ import wave
 
 import numpy as np
 
+import youtube_input
+
 from i18n import tr
 from separator import SEPARATOR_SAMPLE_RATE, SEPARATOR_STEMS, SeparationCancelled, separate_stem_chunks
 from song_chords import ChordAnalysisCancelled, analyze_song_chords
@@ -72,6 +74,8 @@ class StemBank:
         if not self.source.is_file():
             raise ValueError("Mixer source is not a file")
         self._identity = self._source_identity()
+        self.link_url = None
+        self._owns_media = False
         self._segment = None
         self._temporary = tempfile.TemporaryDirectory(prefix="tonematch-mixer-")
         self.directory = Path(self._temporary.name)
@@ -110,7 +114,8 @@ class StemBank:
         """Never reuse a different file, time range or compute request."""
         try:
             return (self._segment == (*_segment_request(start, end), compute)
-                    and self.source == Path(source).resolve(strict=True)
+                    and ((self.link_url is not None and self.link_url == source)
+                         or self.source == Path(source).resolve(strict=True))
                     and self._identity == self._source_identity())
         except (OSError, ValueError, RuntimeError):
             return False
@@ -175,6 +180,13 @@ class StemBank:
         """재생·저장이 끝난 뒤 직접 만든 임시 파일만 회수한다."""
         self._segment = None
         self._temporary.cleanup()
+        if self._owns_media:
+            try:
+                if self.source.exists() and self._identity == self._source_identity():
+                    self.source.unlink()
+            except OSError:
+                pass
+            self._owns_media = False
 
     def guitar_pcm(self, language, progress, cancel_requested):
         """준비된 스테레오 기타를 원래 레벨로 읽어 선택 구간의 Chordino 코드표를 만든다."""
@@ -225,13 +237,14 @@ class StemBank:
         """레벨 사본을 새 WAV에 기록하고 취소·이름 충돌 시 기존 파일을 보호한다."""
         _check_cancelled(cancel_requested, language)
         _, target = _normalized_paths(self.source, destination, language)
-        gains, original = state.snapshot()
+        gains, _ = state.snapshot()
         if stem is not None:
             if stem not in SEPARATOR_STEMS:
                 raise ValueError("Unknown stem")
-            gains, original = tuple(float(name == stem) for name in SEPARATOR_STEMS), False
+            gains = tuple(float(name == stem) for name in SEPARATOR_STEMS)
         frozen = MixState()
-        frozen.update({name: {"gain": gain} for name, gain in zip(SEPARATOR_STEMS, gains)}, original=original)
+        # Original comparison is for monitoring only, even on direct exports.
+        frozen.update({name: {"gain": gain} for name, gain in zip(SEPARATOR_STEMS, gains)})
         descriptor, partial_name = tempfile.mkstemp(prefix=".mix-", suffix=".partial.wav", dir=target.parent)
         os.close(descriptor)
         partial = Path(partial_name)
@@ -254,6 +267,8 @@ class MixReader:
     def __init__(self, bank, state):
         """파일 핸들을 한 재생 작업자에 한정하고 배열은 블록만 할당한다."""
         self.bank, self.state, self.position = bank, state, 0
+        self._original_weight = None
+        self._original_gain = 1.0
         self._resources = ExitStack()
         try:
             self.original = self._resources.enter_context(wave.open(str(bank.original_path)))
@@ -290,32 +305,76 @@ class MixReader:
         """읽기 위치만 검증해 바꾸며 fader 상태는 유지한다."""
         if type(frame) is not int or not 0 <= frame <= self.bank.frames:
             raise ValueError("Mixer position outside audio")
+        # The playback worker also calls setpos before every contiguous block.
+        if self.position != frame:
+            self._original_weight = None
+            self._original_gain = 1.0
         self.position = frame
 
+    def _mix_pcm(self, count, gains):
+        """비교와 재생에 같은 fader와 헤드룸을 사용하고 PCM16 변환 전까지 부동소수점을 유지한다."""
+        mixed = np.zeros((count, 2), np.float64)
+        for stream, gain in zip(self.stems, gains):
+            if not gain:
+                continue
+            stream.seek(self.position * 8)
+            data = stream.read(count * 8)
+            if len(data) != count * 8:
+                raise ValueError("Truncated stem PCM")
+            mixed += np.frombuffer(data, "<f4").reshape(-1, 2) * gain
+        if not np.all(np.isfinite(mixed)):
+            raise ValueError("Invalid mixed samples")
+        return np.rint(np.clip(mixed * self.bank.headroom, -1, 1) * 32767)
+
+    def _comparison(self, mixed, original):
+        """원본의 피크와 RMS를 같은 구간의 믹스 이하로 제한하고 전환을 부드럽게 한다."""
+        count = len(mixed)
+        self.original.setpos(self.position)
+        raw = self.original.readframes(count)
+        if len(raw) != count * 4:
+            raise ValueError("Truncated original PCM")
+        source = np.frombuffer(raw, "<i2").reshape(-1, 2).astype(np.float64)
+        peak = float(np.max(np.abs(mixed)))
+        energy = float(np.sum(mixed * mixed))
+
+        def ceiling(samples):
+            # Same length and channel count, so the ratio of RMS uses just the energies.
+            return min(1.0, peak / max(1.0, float(np.max(np.abs(samples)))),
+                       math.sqrt(energy / max(1.0, float(np.sum(samples * samples)))))
+
+        limit = ceiling(source)
+        # Immediate attenuation, gradual recovery after a quiet passage or a transient.
+        if limit > self._original_gain:
+            fraction = np.minimum(1.0, np.arange(1, count + 1) / (self.bank.sample_rate * .25))
+            gains = self._original_gain + (limit - self._original_gain) * fraction
+            source *= gains[:, None]
+            self._original_gain = float(gains[-1])
+        else:
+            source *= limit
+            self._original_gain = limit
+        if self._original_weight == original:
+            return source
+        step = np.arange(1, count + 1) / (self.bank.sample_rate * .01)
+        weight = np.clip(self._original_weight + (step if original else -step), 0, 1)
+        self._original_weight = float(weight[-1])
+        blend = mixed + (source - mixed) * weight[:, None]
+        # A changing blend can combine the loud halves of two different blocks.
+        return blend * ceiling(blend)
+
     def readframes(self, count):
-        """동일 시점의 분리음을 더하고 모든 채널에 같은 헤드룸을 적용한다."""
+        """믹스 또는 같은 위치에서 음량을 맞춘 모니터 비교 신호를 읽는다."""
         if type(count) is not int or count < 0:
             raise ValueError("Invalid mixer block size")
         count = min(count, self.bank.frames - self.position)
+        if not count:
+            return b""
         gains, original = self.state.snapshot()
-        if original:
-            self.original.setpos(self.position)
-            raw = self.original.readframes(count)
-            if len(raw) != count * 4:
-                raise ValueError("Truncated original PCM")
-        else:
-            mixed = np.zeros((count, 2), np.float64)
-            for stream, gain in zip(self.stems, gains):
-                if not gain:
-                    continue
-                stream.seek(self.position * 8)
-                data = stream.read(count * 8)
-                if len(data) != count * 8:
-                    raise ValueError("Truncated stem PCM")
-                mixed += np.frombuffer(data, "<f4").reshape(-1, 2) * gain
-            if not np.all(np.isfinite(mixed)):
-                raise ValueError("Invalid mixed samples")
-            raw = np.rint(np.clip(mixed * self.bank.headroom, -1, 1) * 32767).astype("<i2").tobytes()
+        mixed = self._mix_pcm(count, gains)
+        if self._original_weight is None:
+            self._original_weight = float(original)
+        if original or self._original_weight:
+            mixed = self._comparison(mixed, original)
+        raw = mixed.astype("<i2").tobytes()
         self.position += count
         return raw
 
@@ -380,16 +439,47 @@ class MixerSession:
         self.bank, self.state = bank, state
         self.progress = 100.0
 
-    def prepare(self, source, start=0, end=0, *, compute="auto", language="ko"):
-        """이전 자원을 회수하고 새 로컬 구간을 한 번만 분리한다."""
+    def prepare(self, source, start=0, end=0, *, compute="auto", language="ko",
+                link_tools=None, link_approved=False, cached_media=None):
+        """Resolve a permitted link on the worker only after the same consent as MR."""
         self.poll()
         if self.busy:
             raise RuntimeError("Mixer is busy")
+        link = None
+        if youtube_input.is_link(str(source)):
+            link, seconds = youtube_input.parse_link(str(source), language)
+            start = start or seconds
+            if cached_media is None and link_tools is None:
+                raise ValueError(tr("link.bad", language))
+        _segment_request(start, end)
+
+        def separate(cancel, progress):
+            media = None
+            try:
+                path = source
+                if link:
+                    if cached_media is not None:
+                        path = cached_media
+                    else:
+                        media = youtube_input.fetch_audio(link, link_tools, link_approved, cancel, progress, language)
+                        path = media
+                _check_cancelled(cancel, language)
+                bank = StemBank.prepare(path, start, end, compute=compute, language=language,
+                                        progress=progress, cancel_requested=cancel)
+                bank.link_url = link
+                bank._owns_media = media is not None
+                media = None
+                return bank
+            except youtube_input.LinkError as exc:
+                _check_cancelled(cancel, language)
+                raise ValueError(str(exc)) from None
+            finally:
+                if media is not None:
+                    media.unlink(missing_ok=True)
+
         self.clear()
         self.state = MixState()
-        self._start("prepare", lambda cancel, progress: StemBank.prepare(
-            source, start, end, compute=compute, language=language,
-            progress=progress, cancel_requested=cancel))
+        self._start("prepare", separate)
 
     def export(self, destination, *, stem=None, language="ko"):
         """저장 시점 레벨을 고정하고 내보내기를 백그라운드에서 실행한다."""

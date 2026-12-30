@@ -119,6 +119,26 @@ class ChartInteractionTests(unittest.TestCase):
         view.playback_controls = Mock()
         view._reset_chart_reader()
 
+    def test_beat_advances_during_a_held_chord_and_rewinds(self):
+        view = self.view
+        view._scroll_to_bar = Mock()
+        view._follow_playback(.8, True)
+        self.assertEqual(view.active_cell, (1, 1))
+        self.assertIn("Dm7", view.chart_cue.set.call_args.args[0])
+        self.assertIn("F#m7b5/C#", view.chart_cue.set.call_args.args[0])
+        view._follow_playback(1.0, True)
+        self.assertEqual(view.active_cell, (1, 2))
+        view._scroll_to_bar.assert_called_once_with(1)
+        view.chart_canvas.itemconfigure.assert_called_with("beat_1_2", fill="#116a61", outline="#82ffdc", width=2)
+        view._follow_playback(2.0, False)
+        self.assertEqual(view.active_cell, (2, 0))
+        view._follow_playback(.1, False)
+        self.assertEqual(view.active_cell, (1, 0))
+        view._follow_playback(33, False)
+        self.assertIsNone(view.active_cell)
+        view.chart_cue.set.assert_called_with("")
+        view._scroll_to_bar.assert_called_once_with(1)
+
     def test_second_change_seeks_and_opens_editor(self):
         view = self.view
         view.chart_canvas.gettags.return_value = ('chart_bar_1', 'chart_bar_1_segment_1', 'seek_0.75')

@@ -3,6 +3,7 @@
 from pathlib import Path
 import tkinter as tk
 from help_ui import help_button
+import youtube_input
 from tkinter import ttk, filedialog
 
 from chord_chart import uncertainty_description
@@ -14,11 +15,12 @@ from voicing import pitch_class_names
 class MixerWindow(tk.Toplevel):
     """6개 추정 분리음의 레벨·모니터·WAV 저장을 명시적으로 조작한다."""
 
-    def __init__(self, parent, session, request, language, colors, can_start):
+    def __init__(self, parent, session, request, language, colors, can_start, *, link_options=None):
         """창을 여는 것만으로 추론하거나 오디오 장치를 열지 않는다."""
         super().__init__(parent)
         self.session, self.request, self.language = session, request, language
         self.can_start = can_start
+        self.link_options = link_options
         self.title(tr("mixer.title", language))
         self.geometry("760x540")
         self.minsize(640, 400)
@@ -39,7 +41,8 @@ class MixerWindow(tk.Toplevel):
         canvas.bind("<Configure>", lambda event: canvas.itemconfigure(item, width=event.width))
         self.canvas = canvas
         source, start, end, _compute = request
-        label = f"{Path(source).name}  |  {start:g}–{end:g}s" if source else tr("error.stem_choose_source", language)
+        name = "YouTube" if youtube_input.is_link(source) else Path(source).name
+        label = f"{name}  |  {start:g}–{end:g}s" if source else tr("error.stem_choose_source", language)
         ttk.Label(content, text=label, style="Alt.TLabel", wraplength=620).grid(
             row=0, column=0, columnspan=6, sticky="w")
         ttk.Label(content, text=tr("mixer.notice", language), style="Alt.TLabel",
@@ -127,13 +130,18 @@ class MixerWindow(tk.Toplevel):
         self.refresh()
 
     def prepare(self):
-        """명시적인 버튼으로만 선택한 로컬 구간을 분리한다."""
+        """명시적인 버튼으로만 선택한 파일 또는 허용된 링크의 구간을 분리한다."""
         if not self.can_start():
             self.status_var.set(tr("dialog.wait_for_task", self.language))
             return
         try:
             source, start, end, compute = self.request
-            self.session.prepare(source, start, end, compute=compute, language=self.language)
+            options = {}
+            if youtube_input.is_link(source):
+                options = self.link_options(source) if self.link_options else None
+                if options is None:
+                    return
+            self.session.prepare(source, start, end, compute=compute, language=self.language, **options)
             for variables in self.channels.values():
                 variables["gain"].set(1)
                 variables["mute"].set(False)
@@ -256,6 +264,7 @@ class MixerWindow(tk.Toplevel):
         ready = self.session.bank is not None and not self.session.busy
         source, start, end, compute = self.request
         matching = ready and self.session.bank.matches(source, start, end, compute)
+        ready = matching
         self.prepare_button.configure(state="disabled" if self.session.busy or matching else "normal",
                                       text=tr("mixer.prepared" if matching else "mixer.prepare", self.language))
         self.cancel_button.configure(state="normal" if self.session.operation else "disabled")
@@ -266,9 +275,9 @@ class MixerWindow(tk.Toplevel):
             widget.configure(state="normal" if ready else "disabled")
         self.stop_button.configure(state="normal" if self.session.player else "disabled")
         self.progress.configure(value=self.session.progress)
-        if self.session.bank:
+        if matching:
             bank = self.session.bank
-            self.ready_var.set(tr("mixer.ready", self.language, file=bank.source.name,
+            self.ready_var.set(tr("mixer.ready", self.language, file="YouTube" if bank.link_url else bank.source.name,
                                   start=bank.start_seconds, end=bank.start_seconds + bank.frames / bank.sample_rate,
                                   gain=bank.headroom * 100))
         else:

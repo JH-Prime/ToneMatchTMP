@@ -8,7 +8,7 @@ from practice_ui import PracticeWindow, _PracticeSession
 
 
 def project(bpm=110):
-    return SimpleNamespace(bars=(), bpm=bpm, count_in=1, style='Pop', loop=True)
+    return SimpleNamespace(bars=(), bpm=bpm, count_in=1, style='Pop', loop=True, meter='4/4')
 
 
 class PracticeSessionTests(TestCase):

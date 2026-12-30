@@ -164,7 +164,7 @@ def draw_beat_grid(canvas, width, y, chart, bars, tonic, shift, language, family
             x = 46 + slot * pitch
             onset = bar["grid_start_seconds"] + slot * seconds
             present = onset + seconds > bar["start_seconds"] + 1e-8 and onset < bar["end_seconds"] - 1e-8
-            tags = ((tag, "chart_bar", f"cells_{number}", f"seek_{max(onset, bar['start_seconds'])}")
+            tags = ((tag, "chart_bar", f"cells_{number}", f"beat_{number}_{slot}", f"seek_{max(onset, bar['start_seconds'])}")
                     if present else ("outside",))
             box = canvas.create_rectangle(x, y, x + pitch - 4, bottom, tags=tags,
                                           outline="#54697e" if present else "", width=1 if present else 0,

@@ -8,10 +8,10 @@
 from __future__ import annotations
 
 
-APP_VERSION = "0.1.26"
+APP_VERSION = "0.1.27"
 TARGET_FIRMWARE = "1.8.58"
 MODEL_GUIDE_REVISION = "Rev. J (2026-07)"
-BUILD_DATE = "2026-12-27"
+BUILD_DATE = "2026-12-30"
 
 
 # 앱 내부의 변경 기록 화면과 배포 문서가 함께 사용하는 단일 원본이다.
@@ -19,6 +19,16 @@ BUILD_DATE = "2026-12-27"
 CHANGELOG: list[dict] = [
     {
         "version": APP_VERSION, "date": BUILD_DATE,
+        "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
+        "changes": ["연습 반주에 코드 블록과 3/4·4/4·6/8 박자 지원", "재생 중 현재 박과 다음 코드 안내",
+                    "로컬 IR 비교와 WAV 적용, Neural Capture 시작 보정값과 선택형 NAM 검색", "원본 비교 음량 제한과 MR 입력 복사·링크 믹서 개선"],
+        "changes_en": ["Place chord blocks in 3/4, 4/4 and 6/8", "Follow each beat and see the next chord",
+                       "Compare and apply local IRs, get Neural Capture offsets and prepare a NAM search", "Match monitor levels and reuse permitted MR links in the mixer"],
+        "known_issues": ["실제 화면·재생·설치 및 외부 계정 연결 미검증"],
+        "known_issues_en": ["UI, playback, installation and live account integration remain unverified."],
+    },
+    {
+        "version": "0.1.26", "date": "2026-12-27",
         "status": "미서명 개발자 프리릴리스", "status_en": "Unsigned developer prerelease",
         "changes": ["상단 작업 탭과 결과 탭의 스크롤바 그리기 지연 개선", "화면 배율에 맞춘 기타 피크 모양의 도움말 아이콘"],
         "changes_en": ["Reduce scrollbar drawing time when switching workspaces and results", "Show a guitar pick help icon matched to the display scale"],

@@ -606,6 +606,8 @@ class ToneMatchApp:
         help_button(tools, "feedback", self.language).grid(row=0, column=5, padx=(4, 0))
         self.recent_button = ttk.Menubutton(tools, text=tr("recent.open", self.language))
         self.recent_button.grid(row=2, column=1, sticky="e", pady=(5, 0))
+        ttk.Button(tools, text="NAM · IR · 캡처" if self.language == "ko" else "NAM · IR · Capture",
+                   command=self._open_tone_match).grid(row=2, column=3, columnspan=2, sticky="e", pady=(5, 0))
         self.recent_menu = tk.Menu(self.recent_button, tearoff=False, postcommand=self._recent_menu_items,
                                    font=(self.ui_font, 10), background=COLORS["panel_alt"],
                                    foreground=COLORS["text"], activebackground="#225d55",
@@ -947,13 +949,18 @@ class ToneMatchApp:
             controls.grid_remove()
         viewport = ttk.Frame(self.chart_tab, style="Alt.TFrame")
         viewport.grid(row=2, column=0, sticky="nsew")
-        viewport.rowconfigure(0, weight=1)
+        viewport.rowconfigure(1, weight=1)
         viewport.columnconfigure(0, weight=1)
+        self.chart_cue = tk.StringVar(self.root)
+        self.cue_strip = ttk.Label(viewport, textvariable=self.chart_cue, anchor="center", width=1,
+                                   font=(self.ui_font, 12, "bold"), foreground="#b4fae4",
+                                   background="#102e35", padding=(5, 5))
+        self.cue_strip.grid(row=0, column=0, columnspan=2, sticky="ew")
         self.chart_canvas = tk.Canvas(viewport, bg="#182536", width=1, height=1, highlightthickness=0)
-        self.chart_canvas.grid(row=0, column=0, sticky="nsew")
+        self.chart_canvas.grid(row=1, column=0, sticky="nsew")
         scrollbar = ttk.Scrollbar(viewport, orient="vertical", command=self.chart_canvas.yview)
         self.chart_scrollbar = scrollbar
-        scrollbar.grid(row=0, column=1, sticky="ns")
+        scrollbar.grid(row=1, column=1, sticky="ns")
         self.chart_canvas.configure(yscrollcommand=scrollbar.set)
         self.playback_controls = PlaybackControls(self.chart_tab, self.playback, self.language,
                                                   can_play=self._can_play_audio, follow=self._follow_playback,
@@ -1125,6 +1132,12 @@ class ToneMatchApp:
         pages = self.chart_data.get("pages", [])
         self.chart_labels = {}
         self.highlighted_bars = set()
+        if hasattr(self, "cue_strip"):
+            if pages:
+                self.cue_strip.grid()
+                self.cue_strip.configure(wraplength=max(90, page_width - 12))
+            else:
+                self.cue_strip.grid_remove()
         if not pages:
             self._update_edit_controls()
             canvas.create_text(16, 22, text=tr("ui.voicing_empty", self.language), width=page_width - 32,
@@ -1299,6 +1312,16 @@ class ToneMatchApp:
         practice_ready = practice.suspend() if practice else True
         return playback_ready and mixer_ready and practice_ready
 
+    def _open_tone_match(self):
+        from tone_match_ui import open_tone_match
+        result = self.result or {}
+        path, start, end = None, 0.0, 0.0
+        # Never default to the original mix, even when analysis used a separated guitar.
+        if result.get("input_profile", {}).get("mix_mode") == "isolated" and self.playback.source:
+            path, start, end = self.playback.source
+        features = result.get("features") if result.get("analysis_kind") != "chords" else None
+        open_tone_match(self.root, self.language, path=path, start=start, end=end, features=features)
+
     def _open_practice(self):
         """연습 프로젝트를 독립 창에서 열고 이미 열린 창의 편집을 보존한다."""
         from practice_ui import PracticeWindow
@@ -1325,24 +1348,57 @@ class ToneMatchApp:
         return (self._can_play_audio(allow_practice=True) and self.playback.suspend()
                 and self.mixer.suspend())
 
-    def _open_mixer(self):
-        """코드표와 별도 창에서 악기별 레벨과 WAV 저장을 제공한다."""
-        view = getattr(self, 'mixer_window', None)
-        if view and view.winfo_exists():
-            view.lift()
-            return view
-        if not self._can_play_audio():
-            return None
+    def _mixer_request(self):
+        source = self.stem_source_var.get().strip().strip('"')
+        linked = 0
+        if youtube_input.is_link(source):
+            source, linked = youtube_input.parse_link(source, self.language)
+        elif not source or not Path(source).is_file():
+            raise ValueError(tr("error.stem_choose_source", self.language))
         try:
-            request = (self.stem_source_var.get().strip().strip('"'),
-                       float(self.stem_start_var.get().strip() or '0'),
-                       float(self.stem_end_var.get().strip() or '0'),
-                       "auto")
+            start = float(self.stem_start_var.get().strip() or 0) or linked
+            end = float(self.stem_end_var.get().strip() or 0)
         except ValueError:
-            messagebox.showwarning(APP_NAME, tr('error.time_number', self.language))
+            raise ValueError(tr("error.time_number", self.language)) from None
+        if not math.isfinite(start) or not math.isfinite(end) or min(start, end) < 0:
+            raise ValueError(tr("error.time_positive", self.language))
+        if end and end <= start:
+            raise ValueError(tr("error.end_after_start", self.language))
+        if end and end - start < 3:
+            raise ValueError(tr("error.minimum_segment", self.language))
+        return source, start, end, "auto"
+
+    def _mixer_link_options(self, source):
+        # Called only when the player deliberately requests separation.
+        link, media = getattr(self, "_completed_link", (None, None))
+        if source == link and media and media.is_file():
+            return {"cached_media": media}
+        approved = self._confirm_link_tools()
+        if approved is None:
+            return None
+        return {"link_tools": self._link_tools_root(), "link_approved": approved}
+
+    def _open_mixer(self):
+        """Use the MR source and range. Opening the window never downloads or separates."""
+        try:
+            request = self._mixer_request()
+        except (ValueError, youtube_input.LinkError) as exc:
+            messagebox.showwarning(APP_NAME, str(exc))
+            return None
+        view = getattr(self, "mixer_window", None)
+        if view and view.winfo_exists():
+            if view.request == request:
+                view.lift()
+                return view
+            if not self._can_play_audio():
+                messagebox.showinfo(APP_NAME, tr("dialog.wait_for_task", self.language))
+                return None
+            view.close()
+        if not self._can_play_audio():
+            messagebox.showinfo(APP_NAME, tr("dialog.wait_for_task", self.language))
             return None
         self.mixer_window = MixerWindow(self.root, self.mixer, request, self.language, COLORS,
-                                       self._can_start_mixer)
+                                       self._can_start_mixer, link_options=self._mixer_link_options)
         return self.mixer_window
 
     def _can_start_mixer(self):
@@ -1365,6 +1421,7 @@ class ToneMatchApp:
         if hasattr(self, 'chart_reader'):
             self.playing_chart_bar = None
             self._display_cue(self.chart_reader.at(position))
+            self._beat_cursor(position)
         if self.playback_controls.loop_var.get():
             self.playback_controls.change_loop()
         self._highlight_chart_bars()
@@ -1390,11 +1447,13 @@ class ToneMatchApp:
             self.selected_segment = 0
         self.highlighted_bars = set()
         self.active_cue = None
+        self.active_cell = None
         self.chart_labels = {}
         seconds = self.playback.position
         if self.playback.player:
             seconds = self.playback.player.snapshot().get("position", seconds)
         self._display_cue(self.chart_reader.at(seconds))
+        self._beat_cursor(seconds)
 
     def _mark_cue(self, cue, active):
         if cue is None:
@@ -1409,6 +1468,34 @@ class ToneMatchApp:
         self._mark_cue(self.active_cue, False)
         self.active_cue = cue
         self._mark_cue(cue, True)
+        if hasattr(self, "chart_cue"):
+            text = cue.caption(self.chart_data["priority"], self.language, self._shape_shift()) if cue else ""
+            self.chart_cue.set(text)
+
+    def _paint_active_cell(self):
+        if getattr(self, "active_cell", None):
+            number, slot = self.active_cell
+            self.chart_canvas.itemconfigure(f"beat_{number}_{slot}", fill="#116a61", outline="#82ffdc", width=2)
+
+    def _beat_cursor(self, seconds):
+        cue = self.active_cue
+        cell = None
+        if cue:
+            bar = self.chart_bars[cue.bar]
+            relative = (seconds - bar["grid_start_seconds"]) / self.chart_data["seconds_per_beat"]
+            slot = min(self.chart_data["beats_per_bar"] - 1, max(0, math.floor(relative + 1e-8)))
+            cell = cue.bar, slot
+        old = self.active_cell
+        if old == cell:
+            return
+        if old:
+            number, slot = old
+            selected = self.selected_chart_bar and self.selected_chart_bar["number"] == number
+            self.chart_canvas.itemconfigure(f"beat_{number}_{slot}",
+                                            fill="#184943" if self.playing_chart_bar == number else "#2b3b4f",
+                                            outline="#72e8cb" if selected else "#54697e", width=2 if selected else 1)
+        self.active_cell = cell
+        self._paint_active_cell()
 
     def _follow_playback(self, seconds: float, follow_page: bool) -> None:
         """Use the excerpt clock for both the current chord and the highlighted measure."""
@@ -1422,6 +1509,7 @@ class ToneMatchApp:
         self.playing_chart_bar = bar
         if changed:
             self._highlight_chart_bars()
+        self._beat_cursor(seconds)
         if follow_page and cue and (changed or resume):
             self._scroll_to_bar(bar)
 
@@ -1429,8 +1517,12 @@ class ToneMatchApp:
         canvas = self.chart_canvas
         box = canvas.bbox(f"chart_bar_{bar}")
         top = canvas.canvasy(0)
-        if box and (box[1] < top or box[3] > top + canvas.winfo_height()):
-            canvas.yview_moveto(max(0, box[1] - 6) / self.chart_height)
+        if not box:
+            return
+        height = canvas.winfo_height()
+        margin = min(height * .25, box[3] - box[1] + 6)
+        if box[1] < top or box[3] > top + height - margin:
+            canvas.yview_moveto(max(0, box[1] - margin) / self.chart_height)
 
     def _update_edit_controls(self):
         """선택 마디와 박을 표시하며 분석 결과가 없으면 편집을 비활성화한다."""
@@ -1461,6 +1553,7 @@ class ToneMatchApp:
                                  outline="#72e8cb" if chosen else "#54697e", width=2 if chosen else 1)
         self.highlighted_bars = current
         self._mark_cue(self.active_cue, True)
+        self._paint_active_cell()
         self._update_edit_controls()
 
     def _render_chord_chart(self, analysis: dict) -> None:
@@ -1766,7 +1859,7 @@ class ToneMatchApp:
         self.stem_source_button = ttk.Button(source, text=tr("ui.choose_file", self.language), command=self._choose_stem_source)
         self.stem_source_button.grid(row=1, column=1)
         links = ttk.Frame(source, style="Alt.TFrame")
-        links.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(6, 0))
+        links.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(6, 0))
         self.stem_link_button = ttk.Button(links, text=tr("link.paste", self.language),
                                            command=lambda: self._paste_link(stem=True))
         self.stem_link_button.pack(side="left")
@@ -1774,9 +1867,11 @@ class ToneMatchApp:
         ttk.Label(links, text=tr("link.notice", self.language), background=COLORS["panel_alt"],
                   foreground=COLORS["muted"]).pack(side="left")
         self.stem_use_analysis_button = ttk.Button(source, text=tr("ui.stem_use_analysis_source", self.language), command=self._use_analysis_source_for_stem)
-        self.stem_use_analysis_button.grid(row=2, column=1, sticky="ew", pady=(5, 0))
+        self.stem_use_analysis_button.grid(row=4, column=0, columnspan=2, sticky="w", pady=(6, 0))
+        ttk.Label(source, text=tr("ui.stem_copy_help", self.language), style="Alt.TLabel",
+                  wraplength=390).grid(row=5, column=0, columnspan=2, sticky="w", pady=(2, 5))
         mixer_actions = ttk.Frame(source, style="Alt.TFrame")
-        mixer_actions.grid(row=2, column=0, sticky="ew", pady=(5, 0), padx=(0, 6))
+        mixer_actions.grid(row=6, column=0, columnspan=2, sticky="ew", pady=(5, 0))
         mixer_actions.columnconfigure(0, weight=1)
         self.mixer_open_button = ttk.Button(mixer_actions, text=tr("mixer.open", self.language), command=self._open_mixer)
         self.mixer_open_button.grid(row=0, column=0, sticky="ew")
@@ -3093,22 +3188,25 @@ class ToneMatchApp:
             self._set_stem_source(path)
 
     def _use_analysis_source_for_stem(self) -> None:
-        """사용자가 현재 지정한 원본만 악기 제거로 연결한다."""
+        """Copy the analysis tab source and range only on a deliberate click."""
+        if self._stem_is_running():
+            return
         path = self.file_var.get().strip().strip('"')
+        linked_start = 0
         if youtube_input.is_link(path):
             try:
-                url, seconds = youtube_input.parse_link(path, self.language)
+                path, linked_start = youtube_input.parse_link(path, self.language)
             except youtube_input.LinkError as exc:
                 messagebox.showwarning(APP_NAME, str(exc))
                 return
-            self._set_stem_source(url)
-            self.stem_start_var.set(str(seconds or self.start_var.get() or 0))
-            self.stem_end_var.set(self.end_var.get())
+        elif not path or not Path(path).is_file():
+            self._set_stem_status("status.analysis_copy_empty")
             return
-        if not path or not Path(path).is_file():
-            messagebox.showwarning(APP_NAME, tr("error.stem_choose_source", self.language))
-            return
-        self._set_stem_source(path)
+        start = self.start_var.get().strip() or "0"
+        if linked_start and start in ("0", "0.0"):
+            start = str(linked_start)
+        self._set_stem_source(path, start=start, end=self.end_var.get().strip() or "0")
+        self._set_stem_status("status.analysis_copied")
 
     def _choose_stem_destination(self) -> None:
         """개별 stem이 아닌 최종 혼합 WAV의 새 저장 경로를 선택한다."""
@@ -3207,7 +3305,12 @@ class ToneMatchApp:
 
         if youtube_input.is_link(request["source"]):
             linked, audio = getattr(self, "_completed_link", (None, None))
-            if linked == request["source"] and audio and audio.is_file():
+            bank = self.mixer.bank
+            if (bank and getattr(bank, "link_url", None) == request["source"]
+                    and bank.matches(request["source"], request["start_seconds"],
+                                     request["end_seconds"], request["compute_preference"])):
+                request["source"] = str(bank.source)
+            elif linked == request["source"] and audio and audio.is_file():
                 request["source"] = str(audio)
             else:
                 approved = self._confirm_link_tools()
@@ -3462,7 +3565,11 @@ class ToneMatchApp:
         if view and view.winfo_exists():
             view.close()
         self.mixer.adopt(bank, selected)
-        self._set_stem_source(str(bank.source), start=bank.start_seconds, end=end)
+        link, media = getattr(self, "_completed_link", (None, None))
+        if link and media == bank.source:
+            bank.link_url = link
+        self._set_stem_source(link if link and media == bank.source else str(bank.source),
+                              start=bank.start_seconds, end=end)
         self._set_stem_status("status.stem_prepared")
 
     def _analysis_worker(self, request: dict) -> None:
@@ -3696,6 +3803,17 @@ class ToneMatchApp:
         widget.configure(state="normal")
         widget.delete("1.0", "end")
         widget.insert("end", f"{recipe['name']}\n", "heading")
+        if self.result.get('device_id') == 'quad_cortex' and self.result.get('features'):
+            from tone_match import capture_adjustments
+            knobs = capture_adjustments(self.result['features'])
+            title = ('Neural Capture · 비슷한 캡처의 시작 보정값 (dB)' if self.language == 'ko'
+                     else 'Neural Capture · starting offsets for a similar capture (dB)')
+            widget.insert('end', title + '\n', 'block')
+            widget.insert('end', '   ·   '.join(f'{name} {value:+.1f}' for name, value in knobs.items()) + '\n',
+                          'parameter')
+            hint = ('중립에서 시작해 음량을 맞추세요. 내장 앰프와 별도로 적용합니다.' if self.language == 'ko'
+                    else 'Start at neutral and match loudness by ear. Use these only on a Capture.')
+            widget.insert('end', hint + '\n', 'reason')
         match = self.result.get('tone_match', {})
         message = tone_afx.summary(match, self.language)
         if message:

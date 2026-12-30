@@ -11,9 +11,10 @@ from tkinter import filedialog, messagebox, ttk
 import webbrowser
 
 from playback import WavPlayer
+from practice_blocks import BlockEditor, Grid, beat_at
 from practice_audio import MixSettings, PARTS, render_practice
 from practice_chart import (
-    CADENCE_TONICS, MAX_CHART_CHARS, STYLES, PracticeProject, build_prompt, cadence_chart, format_chart, load_project,
+    CADENCE_TONICS, MAX_CHART_CHARS, STYLES, PracticeProject, build_prompt, cadence_chart, load_project,
     parse_chart, save_project, transpose_chart, transpose_key,
 )
 
@@ -41,7 +42,7 @@ class _PracticeSession:
 
     @staticmethod
     def _render_key(project):
-        return project.bars, project.bpm, project.style, project.count_in
+        return project.bars, project.bpm, project.style, project.count_in, project.meter
 
     @property
     def busy(self):
@@ -220,7 +221,7 @@ class PracticeWindow:
         window.protocol('WM_DELETE_WINDOW', self.close)
         window.bind('<Escape>', lambda _event: self.close())
         self._build()
-        self._preview()
+        self._changed()
         self._refresh()
 
     def _text(self, ko, en):
@@ -289,48 +290,35 @@ class PracticeWindow:
         return frame, widget
 
     def _build_chart_tab(self):
-        tab = self.chart_tab = ttk.Frame(self.tabs, padding=8, style='Alt.TFrame')
-        self.tabs.add(tab, text=self._text('코드표', 'Chord chart'))
+        tab = self.chart_tab = ttk.Frame(self.tabs, padding=7, style='Alt.TFrame')
+        self.tabs.add(tab, text=self._text('코드 블록', 'Chord blocks'))
         tab.columnconfigure(0, weight=1)
-        tab.rowconfigure(1, weight=1)
-        tab.rowconfigure(3, weight=1)
-        self._label(tab, self._text('코드표를 붙여넣거나 수정하세요. | 로 마디를 나눕니다.',
-                                   'Paste or edit the chord chart. Separate bars with |.')).grid(row=0, sticky='w')
-        editor, self.chart = self._text_box(tab, 6)
-        editor.grid(row=1, sticky='nsew', pady=(5, 7))
-        self.chart.insert('1.0', '[A]\n| C | Am7 | Dm7 G7 | C/E |')
-        self.chart.edit_modified(False)
-        self.chart.bind('<<Modified>>', self._chart_changed)
-
+        tab.rowconfigure(0, weight=1)
+        self.blocks = BlockEditor(tab, self)
+        self.blocks.grid(row=0, sticky='nsew')
         controls = ttk.Frame(tab, style='Alt.TFrame')
-        controls.grid(row=2, sticky='ew', pady=(0, 6))
+        controls.grid(row=1, sticky='ew', pady=(6, 0))
         for label, action in (
-            (self._text('미리보기', 'Preview'), self._preview),
-            (self._text('−1 반음', '−1 semitone'), lambda: self._transpose(-1)),
-            (self._text('+1 반음', '+1 semitone'), lambda: self._transpose(1)),
-            (self._text('저장…', 'Save…'), self._save),
-            (self._text('불러오기…', 'Open…'), self._open),
+            (self._text('＋ 마디', '+ Bar'), self.blocks.append),
+            (self._text('마디 삭제', 'Delete bar'), self.blocks.remove),
+            (self._text('− 반음', '− 1'), lambda: self._transpose(-1)),
+            (self._text('＋ 반음', '+ 1'), lambda: self._transpose(1)),
+            (self._text('저장', 'Save'), self._save),
+            (self._text('열기', 'Open'), self._open),
         ):
-            self._button(controls, label, action).pack(side='left', padx=(0, 4))
-
+            self.blocks._button(controls, label, action)
         help_button(controls, 'transpose', self.language).pack(side='left')
-        table_frame = ttk.Frame(tab, style='Alt.TFrame')
-        table_frame.grid(row=3, sticky='nsew')
-        self.table = ttk.Treeview(table_frame, columns=('number', 'section', 'chords'), show='headings', height=6)
-        for name, title, width, stretch in (
-            ('number', self._text('마디', 'Bar'), 47, False),
-            ('section', self._text('구간', 'Section'), 122, False),
-            ('chords', self._text('코드와 박자', 'Chords and beats'), 235, True),
-        ):
-            self.table.heading(name, text=title)
-            self.table.column(name, width=width, stretch=stretch)
-        self.table.tag_configure('playing', background=self.colors['accent'], foreground=self.colors['bg'])
-        self.table.pack(side='left', fill='both', expand=True)
-        scroll = ttk.Scrollbar(table_frame, orient='vertical', command=self.table.yview)
-        scroll.pack(side='right', fill='y')
-        self.table.configure(yscrollcommand=scroll.set)
-        self.table.bind('<Double-1>', self._seek_bar)
-        self.table.bind('<Return>', self._seek_bar)
+        paste = ttk.Frame(self.tabs, padding=8, style='Alt.TFrame')
+        self.tabs.add(paste, text=self._text('붙여넣기', 'Paste'))
+        paste.columnconfigure(0, weight=1)
+        paste.rowconfigure(1, weight=1)
+        self._label(paste, self._text('코드표를 붙여넣고 블록으로 바꾸세요. | 로 마디를 구분합니다.',
+                                      'Paste a chart and convert it to blocks. Separate bars with |.')).grid(sticky='w')
+        editor, self.chart = self._text_box(paste, 6)
+        editor.grid(row=1, sticky='nsew', pady=8)
+        self._button(paste, self._text('블록에 적용', 'Apply to blocks'), self._preview).grid(row=2, sticky='w')
+        self._label(paste, self._text('재생과 저장은 코드 블록을 사용합니다.',
+                                      'Playback and saving use the blocks.')).grid(row=3, sticky='w', pady=4)
 
     def _build_cadence_tab(self):
         tab = ttk.Frame(self.tabs, padding=12, style='Alt.TFrame')
@@ -372,11 +360,12 @@ class PracticeWindow:
         def apply():
             mode = 'Minor' if self.cadence_minor.get() else 'Major'
             key = f'{self.cadence_tonic.get()} {mode}'
-            bars = cadence_chart(key, cycle=self.cadence_cycle.get())
+            meter = self.blocks.grid_data.meter if hasattr(self, "blocks") else "4/4"
+            bars = cadence_chart(key, cycle=self.cadence_cycle.get(), meter=meter)
             generated = PracticeProject(bars, title=self.title.get(), key=key, bpm=float(self.bpm.get()),
                                         style=self.style.get(), count_in=int(self.count_in.get()),
-                                        loop=self.loop.get())
-            if self.chart.compare('end-1c', '>', '1.0') and not messagebox.askyesno(
+                                        loop=self.loop.get(), meter=meter)
+            if not messagebox.askyesno(
                 self._text('2–5–1 코드표', '2–5–1 chord chart'),
                 self._text('현재 코드표를 2–5–1 코드표로 바꿀까요?',
                            'Replace the current chart with the 2–5–1 chart?'),
@@ -421,7 +410,8 @@ class PracticeWindow:
         self._label(side, self._text('반주 스타일', 'Style')).grid(row=0, column=0, sticky='w', padx=(0, 7))
         ttk.Combobox(side, values=STYLES, textvariable=self.style, state='readonly', width=15,
                      font=(self.font, 10)).grid(row=0, column=1, columnspan=3, sticky='ew', pady=3)
-        self._label(side, 'BPM').grid(row=1, column=0, sticky='w')
+        self.tempo_label = self._label(side, 'BPM')
+        self.tempo_label.grid(row=1, column=0, sticky='w')
         ttk.Entry(side, textvariable=self.bpm, width=8, font=(self.font, 10)).grid(row=1, column=1, sticky='w')
         self._label(side, self._text('카운트인', 'Count-in')).grid(row=2, column=0, sticky='w')
         ttk.Combobox(side, values=('0', '1', '2'), textvariable=self.count_in, state='readonly', width=4,
@@ -474,22 +464,28 @@ class PracticeWindow:
     def _changed(self, *_args):
         if not self._applying:
             self._session.cancel()
-            self._message = self._text('편집한 코드표를 확인하세요.', 'Review the edited chart.')
+            self.blocks.follow(None)
+            self._session.error = ''
+            self._message = self._text(f'{len(self.blocks.grid_data.rows)}마디 · 재생을 눌러 시작하세요.',
+                                       f'{len(self.blocks.grid_data.rows)} bars · Press Play to begin.')
+            self._tempo_unit()
 
-    def _chart_changed(self, _event):
-        if self.chart.edit_modified():
-            self.chart.edit_modified(False)
-            self._changed()
+    def _tempo_unit(self):
+        compound = self.blocks.grid_data.meter == "6/8"
+        self.tempo_label.configure(text=self._text('점4분음표 BPM', 'Dotted ♩ BPM') if compound else 'BPM')
+
+    def _project(self, bars, meter, held=()):
+        return PracticeProject(bars, title=self.title.get(), key=self.key.get(), bpm=float(self.bpm.get()),
+                               style=self.style.get(), count_in=int(self.count_in.get()), loop=self.loop.get(),
+                               meter=meter, held_bars=held)
 
     def _read_project(self):
-        # Check the actual text boundary before copying it out of the editor.
+        # Only explicit import reads the paste box. A draft never changes playback.
         if self.chart.compare('end-1c', '>', f'1.0 + {MAX_CHART_CHARS} chars'):
             raise ValueError(self._text('코드표가 너무 깁니다.', 'The chart is too long.'))
         raw = self.chart.get('1.0', 'end-1c')
-        bpm = float(self.bpm.get())
-        count_in = int(self.count_in.get())
-        return PracticeProject(parse_chart(raw), title=self.title.get(), key=self.key.get(),
-                               bpm=bpm, style=self.style.get(), count_in=count_in, loop=self.loop.get())
+        meter = self.blocks.grid_data.meter if hasattr(self, 'blocks') else "4/4"
+        return self._project(parse_chart(raw, meter=meter), meter)
 
     def _show_project(self, project, *, restore_editor=False):
         if restore_editor:
@@ -499,37 +495,34 @@ class PracticeWindow:
                                         (self.bpm, f'{project.bpm:g}'), (self.style, project.style),
                                         (self.count_in, str(project.count_in)), (self.loop, project.loop)):
                     variable.set(value)
-                self.chart.delete('1.0', 'end')
-                self.chart.insert('1.0', format_chart(project.bars))
-                self.chart.edit_reset()
-                self.chart.edit_modified(False)
+                self.blocks.history.clear()
+                self.blocks.cursor = (0, 0)
+                self.blocks.follow(None)
+                self.blocks.change(Grid.from_project(project), remember=False)
+                self.blocks.board.yview_moveto(0)
+                self._tempo_unit()
             finally:
                 self._applying = False
         self.project, self._current_bar = project, None
         self._message = self._text(f'{len(project.bars)}마디', f'{len(project.bars)} bars')
-        previous = self.table.get_children()
-        if previous:
-            self.table.delete(*previous)
-        section = ''
-        for index, bar in enumerate(project.bars, 1):
-            section = bar.section or section
-            chords = '  ·  '.join(f'{name} × {beats}' for name, beats in zip(bar.chords, bar.beats))
-            self.table.insert('', 'end', iid=str(index), values=(index, section, chords))
         if project.unresolved_bars:
             bars = ', '.join(map(str, project.unresolved_bars))
-            self._message += self._text(f'  |  미확정 마디: {bars}', f'  |  Unresolved bars: {bars}')
+            self._message += self._text(f'  |  미확정 마디 {bars}', f'  |  Unresolved bars {bars}')
         self._session.notice, self._session.error = '', ''
 
-    def _commit(self, *, require_resolved=False, refresh=False):
-        project = self._read_project()
-        changed = project != self.project
-        if changed:
+    def _commit(self, *, require_resolved=False):
+        data = self.blocks.grid_data
+        bars, held = data.timed()
+        project = self._project(bars, data.meter, held)
+        if project != self.project:
             self._session.cancel()
-        if refresh or changed:
             self._show_project(project)
-        if require_resolved and project.unresolved_bars:
-            raise ValueError(self._text('재생 전에 미확정 코드(?)를 수정하세요.',
-                                        'Resolve unknown chords (?) before playing or exporting.'))
+        if require_resolved:
+            if project.unresolved_bars:
+                raise ValueError(self._text('미확정 코드(?)를 블록으로 바꿔 주세요.',
+                                            'Replace unresolved chords (?) before playing.'))
+            if not any(chord != '-' for bar in bars for chord in bar.chords):
+                raise ValueError(self._text('연주할 칸에 코드 블록을 놓으세요.', 'Place a chord block on a beat.'))
         return project
 
     def _report(self, action):
@@ -540,7 +533,12 @@ class PracticeWindow:
             self._message = str(exc)
 
     def _preview(self):
-        self._report(lambda: self._commit(refresh=True))
+        def apply():
+            project = self._read_project()
+            self.blocks.change(Grid.from_project(project))
+            self._show_project(project)
+            self.tabs.select(self.chart_tab)
+        self._report(apply)
 
     def _transpose(self, step):
         def apply():
@@ -554,7 +552,8 @@ class PracticeWindow:
 
     def _prompt(self, *, copy=False, provider=None):
         def prepare():
-            question = build_prompt(self.title.get(), self.key.get(), language=self.language)
+            question = build_prompt(self.title.get(), self.key.get(), language=self.language,
+                                    meter=self.blocks.grid_data.meter)
             self.prompt.configure(state='normal')
             self.prompt.delete('1.0', 'end')
             self.prompt.insert('1.0', question)
@@ -585,6 +584,11 @@ class PracticeWindow:
         if path:
             def read():
                 project = load_project(Path(path))
+                if any(any(r.slots) for r in self.blocks.grid_data.rows) and not messagebox.askyesno(
+                    self._text('열기', 'Open'), self._text('현재 블록을 교체할까요?', 'Replace the current blocks?'),
+                    parent=self.window,
+                ):
+                    return
                 self._session.cancel()
                 self._show_project(project, restore_editor=True)
                 self.tabs.select(self.chart_tab)
@@ -614,12 +618,11 @@ class PracticeWindow:
         if path:
             self._report(lambda: self._session.export(project, Path(path), part=part))
 
-    def _seek_bar(self, _event):
+    def _seek_bar(self, row):
         player, audio = self._session.player, self._session.audio
-        selection = self.table.selection()
-        if (player and audio and selection and self.project and
+        if (player and audio and self.project and row < len(audio.bar_starts) and
                 self._session._key == self._session._render_key(self.project) and not self._session._retiring):
-            self._report(lambda: player.seek(audio.bar_starts[int(selection[0]) - 1] / audio.rate))
+            self._report(lambda: player.seek(audio.bar_starts[row] / audio.rate))
 
     def _update_cursor(self, snapshot):
         current = None
@@ -629,14 +632,12 @@ class PracticeWindow:
             frame = round(snapshot['position'] * audio.rate)
             current = bisect_right(audio.bar_starts, frame)
             label = self._text(f'{current}마디', f'Bar {current}') if current else self._text('카운트인', 'Count-in')
-        if current != self._current_bar:
-            previous = str(self._current_bar)
-            if self.table.exists(previous):
-                self.table.item(previous, tags=())
-            self._current_bar = current
-            if current and self.table.exists(str(current)):
-                self.table.item(str(current), tags=('playing',))
-                self.table.see(str(current))
+        playing = None
+        if current and self.project and not self._session._retiring:
+            starts = audio.bar_starts
+            end = starts[current] if current < len(starts) else audio.frames
+            playing = current - 1, beat_at(frame, starts[current - 1], end, self.blocks.slots)
+        self.blocks.follow(playing)
         self.position.set(label)
 
     def _refresh(self):

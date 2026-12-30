@@ -1,7 +1,7 @@
 """로컬 연습 반주 합성, 정렬된 PCM 믹싱, 장치 없는 WAV/MP3 저장."""
 
 from contextlib import ExitStack, contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import math
 import os
 from pathlib import Path
@@ -14,7 +14,7 @@ import wave
 import numpy as np
 
 from chord_edits import parse_symbol
-from practice_chart import PracticeProject
+from practice_chart import PracticeProject, meter_slots
 from stem_removal import _commit_new_output, _ffmpeg_path, _stop_process
 
 
@@ -91,6 +91,32 @@ _GROOVES = {
 }
 
 
+def _groove_for(style, meter):
+    """Use the original voicing, timbre and dynamics with meter-specific hits."""
+    base = _GROOVES[style]
+    if meter == "4/4":
+        return base
+    if meter == "3/4":
+        # One strong bass drum and two lighter backbeats in simple triple time.
+        def first_three(pattern):
+            return tuple(beat for beat in pattern if beat < 3)
+
+        return replace(base, kick=(0,), snare=(1, 2), cymbal=first_three(base.cymbal),
+                       bass=first_three(base.bass), comp=first_three(base.comp))
+    # Compound time uses two pulses, each subdivided into three eighth slots.
+    # The snare marks the second pulse. Keep syncopation specific to each style.
+    bass, comp = {
+        "Rock": ((0, 1, 2, 3, 4, 5), (0, 2, 3, 5)),
+        "Pop": ((0, 2, 3, 5), (0, 1, 3, 4)),
+        "Ballad": ((0, 3), (0, 3)),
+        "Funk": ((0, 1.5, 2, 3, 4.5), (0, 1.5, 2.5, 4, 5.5)),
+        "Blues Shuffle": ((0, 2, 3, 5), (0, 2, 3, 5)),
+        "Bossa Nova": ((0, 2.5, 3, 5.5), (0, 2, 4, 5)),
+        "Jazz Swing": ((0, 1, 2, 3, 4, 5), (0, 2, 5)),
+    }[style]
+    return replace(base, kick=(0,), snare=(3,), cymbal=(0, 1, 2, 3, 4, 5), bass=bass, comp=comp)
+
+
 def _check_cancelled(cancel_requested):
     if cancel_requested is not None and cancel_requested():
         raise PracticeCancelled("Practice audio processing was cancelled.")
@@ -156,12 +182,12 @@ def _slots(pattern, start_beat, end_beat, gate):
         yield first, first + (limit - first) * gate
 
 
-def _music_bar(tracks, at, one_shots, groove, harmony):
+def _music_bar(tracks, at, one_shots, groove, harmony, pulse_slots):
     drum, bass, chord, _ = tracks
     for pattern, hit in ((groove.kick, "kick"), (groove.snare, "stick" if groove.percussion == "rim" else "snare"),
                          (groove.cymbal, "ride" if groove.percussion == "ride" else "hat")):
         for beat in pattern:
-            _add_hit(drum, at(beat), one_shots[hit], groove.drum_level * (1 if beat % 1 == 0 else .72))
+            _add_hit(drum, at(beat), one_shots[hit], groove.drum_level * (1 if beat % pulse_slots == 0 else .72))
     for start, end, parsed in harmony:
         if parsed is None:
             continue
@@ -326,17 +352,19 @@ def render_practice(project, cancel_requested=None):
     _check_cancelled(cancel_requested)
     if project.style not in _GROOVES:
         raise ValueError("Unsupported practice style.")
-    groove = _GROOVES[project.style]
-    frames_per_beat = 60 * RATE / project.bpm
+    groove = _groove_for(project.style, project.meter)
+    slots = meter_slots(project.meter)
+    pulse_slots = project.slots_per_pulse
 
-    def frame(beat):
-        return round(beat * frames_per_beat)
+    def frame(slot):
+        # Round once at each absolute boundary, including fractional BPM.
+        return round(slot * 60 * RATE / (project.bpm * pulse_slots))
 
     end_bar = project.count_in + len(project.bars)
-    frames = frame(end_bar * 4)
+    frames = frame(end_bar * slots)
     if not 0 < frames <= MAX_FRAMES:
         raise ValueError("Practice arrangement exceeds the render duration limit.")
-    bar_starts = tuple(frame(bar * 4) for bar in range(project.count_in, end_bar))
+    bar_starts = tuple(frame(bar * slots) for bar in range(project.count_in, end_bar))
     if not bar_starts:
         raise ValueError("The practice chart is empty.")
     for number, bar in enumerate(project.bars, 1):
@@ -353,15 +381,20 @@ def render_practice(project, cancel_requested=None):
             streams = tuple(stack.enter_context(path.open("wb")) for path in audio._paths)
             for index in range(end_bar):
                 _check_cancelled(cancel_requested)
-                beat_origin = index * 4
+                beat_origin = index * slots
                 first = frame(beat_origin)
 
                 def at(beat):
                     return frame(beat_origin + beat) - first
 
-                tracks = np.zeros((len(PARTS), at(4)), dtype=np.float32)
-                for beat in range(4):
-                    _add_hit(tracks[3], at(beat), one_shots["downbeat" if beat == 0 else "beat"])
+                tracks = np.zeros((len(PARTS), at(slots)), dtype=np.float32)
+                for slot in range(slots):
+                    if slot == 0:
+                        _add_hit(tracks[3], at(slot), one_shots["downbeat"])
+                    elif slot % pulse_slots == 0:
+                        _add_hit(tracks[3], at(slot), one_shots["beat"])
+                    else:
+                        _add_hit(tracks[3], at(slot), one_shots["beat"], .60)
                 if index >= project.count_in:
                     chart_bar = project.bars[index - project.count_in]
                     accumulated = 0
@@ -370,7 +403,7 @@ def render_practice(project, cancel_requested=None):
                         harmony.append((accumulated, accumulated + beats,
                                         None if symbol == "-" else parse_symbol(symbol)))
                         accumulated += beats
-                    _music_bar(tracks, at, one_shots, groove, harmony)
+                    _music_bar(tracks, at, one_shots, groove, harmony, pulse_slots)
                 for stream, track, peak in zip(streams, tracks, _PEAKS):
                     stream.write(_pcm16(np.clip(track, -peak, peak)))
         _check_cancelled(cancel_requested)

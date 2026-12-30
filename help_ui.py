@@ -74,14 +74,14 @@ HELP = {
         ('분석 결과 저장', '수정한 코드와 마디 설정을 다시 열려면 JSON으로 저장하세요. 브라우저에서 결과를 읽으려면 HTML을 선택하세요. 공유 전 파일 이름과 경로가 들어 있는지 확인하세요.'),
         ('Save results', 'Save JSON to reopen edits and timing settings. Choose HTML to read a report in a browser. Check for filenames and paths before sharing.')),
     'mixer': (
-        ('악기별 믹서', '입력을 고르고 분리를 준비하세요. 솔로로 한 파트를 듣거나 뮤트로 연습할 파트를 끕니다.\n\n각 악기 옆 WAV는 개별 저장, 믹스 WAV 저장은 조절한 반주 저장입니다.'),
-        ('Stem mixer', 'Choose input and prepare the stems. Solo one part to hear it alone or mute the part you want to play.\n\nUse WAV beside a part for a single stem and Save mix WAV for the adjusted backing.')),
+        ('악기별 믹서', 'MR 탭에 직접 파일이나 허용된 링크를 넣고 믹서에서 악기 분리 시작을 누르세요. 다른 탭의 입력을 쓸 때만 입력 복사를 누릅니다. 원본 비교는 현재 믹스에 맞춰 음량을 낮추며 저장에는 영향을 주지 않습니다. 솔로로 한 파트를 듣거나 뮤트로 연습할 파트를 끕니다.\n\n각 악기 옆 WAV는 개별 저장, 믹스 WAV 저장은 조절한 반주 저장입니다.'),
+        ('Stem mixer', 'Choose a file or permitted link in MR, then start separation in the mixer. Copy only to reuse the other tab. Original comparison follows the mix level for listening only. Solo one part to hear it alone or mute the part you want to play.\n\nUse WAV beside a part for a single stem and Save mix WAV for the adjusted backing.')),
     'guitar': (
         ('분리한 기타 분석', '분리 준비가 끝나면 기타 분석을 누르세요. WAV를 따로 저장하지 않고 기타 파트만 Chordino로 확인합니다. 원래 전체 곡 코드표는 유지됩니다.'),
         ('Isolated guitar', 'Prepare the stems and run guitar analysis to check the guitar part with Chordino. No WAV export is needed. The full song chart stays intact.')),
     'practice': (
-        ('연습 반주', '코드표에 | Dm7 | G7 | Cmaj7 | 처럼 마디를 나눠 입력하세요. 미리보기에서 코드를 확인한 뒤 반주 스타일과 빠르기를 고르고 재생하세요.'),
-        ('Practice backing', 'Type bars such as | Dm7 | G7 | Cmaj7 | in the chart. Check the preview, choose a style and tempo, then play.')),
+        ('연습 반주', '근음과 박자를 고르고 코드 블록을 칸에 끌어 놓거나 블록과 칸을 차례로 누르세요. 베이스를 고르면 분수코드가 됩니다. 빈 칸은 앞 코드를 이어 가며 쉼 블록은 연주를 쉽니다. 우클릭으로 지우고 마디 번호로 이동하세요. 6/8은 점4분음표 기준입니다. 붙여넣기는 블록에 적용을 눌러야 반영됩니다.'),
+        ('Practice backing', 'Pick the root and meter, then drag a chord or click a block and a beat. Choose Bass for slash chords. Empty slots hold the previous chord. Rest stops it. Right-click to clear. Click a bar number to seek. 6/8 uses dotted-quarter BPM. To import text choose Apply to blocks.')),
     'cadence': (
         ('2–5–1 연습', '시작 키와 장조 또는 단조를 고르세요. 한 키에서 반복하거나 4도씩 이동하는 12키 순환을 선택하세요.\n\n코드표에 적용한 뒤 느린 BPM부터 연습하세요.'),
         ('Practising ii–V–I', 'Choose the starting key and major or minor. Stay in one key or cycle through all twelve in fourths.\n\nApply the progression to the chart and start at a slow tempo.')),

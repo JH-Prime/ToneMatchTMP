@@ -12,6 +12,7 @@ SOURCE_NAMES = (
     "quad_cortex.py", "qc_catalog_ui.py", "tools/import_quad_cortex.py", "tools/verify_qc_chords.py",
     "song_chords.py", "window_icon.py", "feedback.py", "feedback_ui.py", "feedback_service/broker.py", "chord_methods.py", "chord_assets.py", "tone_afx.py", "chord_madmom.py", "chord_chordino.py", "chord_former.py", "playback.py", "playback_ui.py", "chord_edits.py", "recent_results.py", "chord_edit_ui.py",
     "stem_mixer.py", "stem_mixer_ui.py", "chart_pdf.py", "music_diagnostics.py",
+    "practice_blocks.py", "tone_match.py", "tone_match_ui.py", "nam_match.py", "nam_ui.py",
     "practice_chart.py", "practice_audio.py", "practice_ui.py",
     "tests/test_song_chords.py", "tests/test_playback.py", "tests/test_playback_ui.py",
     "tests/test_chord_edits.py", "tests/test_recent_results.py", "tests/test_chord_edit_ui.py", "tests/test_stem_mixer.py",
@@ -96,7 +97,7 @@ def generate(project_root: Path, output: Path) -> None:
         f"# ToneMatch TMP {version} 함수 설명서",
         "",
         "이 문서는 배포 소스의 모든 함수와 한국어 docstring을 자동으로 모은 색인입니다.",
-        "앱의 `개발자 옵션`에서는 처리 순서 블록을 클릭해 같은 함수의 실제 소스와 원본 줄 번호를 볼 수 있습니다.",
+        "파일 이름과 줄 번호를 기준으로 해당 버전의 소스를 확인할 수 있습니다.",
         "",
     ]
     total = 0
