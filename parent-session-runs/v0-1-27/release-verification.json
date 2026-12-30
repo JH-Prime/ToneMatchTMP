@@ -1,0 +1,61 @@
+{
+  "public": {
+    "ok": true,
+    "unauthenticated": true,
+    "actual_downloads_verified": true,
+    "frozen_exe_https_verified_after_publication": true,
+    "checked_at_kst": "2026-12-30T20:04:20.908708+09:00",
+    "url": "https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.27",
+    "published_at": "2026-12-30T11:03:25Z",
+    "tag_commit": "d9c49378c6c9be0f2377ea448b28282032ac5e7b",
+    "assets": [
+      {
+        "name": "ToneMatchTMP-v0.1.27-ARCHIVE-VERIFICATION.json",
+        "size": 2683,
+        "digest": "sha256:4ad5bac5b70999c24ab490aadb50a71d01d67a41bcc1d099eb48274676a0fc6f",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.27/ToneMatchTMP-v0.1.27-ARCHIVE-VERIFICATION.json",
+        "downloaded_bytes": 2683,
+        "downloaded_sha256": "sha256:4ad5bac5b70999c24ab490aadb50a71d01d67a41bcc1d099eb48274676a0fc6f"
+      },
+      {
+        "name": "ToneMatchTMP-v0.1.27-SHA256SUMS.txt",
+        "size": 595,
+        "digest": "sha256:fcfa45e19da2a4065c4b747af27b388cfdc349529de9ad988161a3a9ade50d24",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.27/ToneMatchTMP-v0.1.27-SHA256SUMS.txt",
+        "downloaded_bytes": 595,
+        "downloaded_sha256": "sha256:fcfa45e19da2a4065c4b747af27b388cfdc349529de9ad988161a3a9ade50d24"
+      },
+      {
+        "name": "ToneMatchTMP-v0.1.27-Windows-x64-Portable-Dev.zip",
+        "size": 359510958,
+        "digest": "sha256:a95078abab89a5fca6aaa4a2027f86d5523dbc89cd04e7c1cb15cc6327ab4518",
+        "browser_download_url": "https://github.com/JH-Prime/ToneMatchTMP/releases/download/v0.1.27/ToneMatchTMP-v0.1.27-Windows-x64-Portable-Dev.zip",
+        "downloaded_bytes": 359510958,
+        "downloaded_sha256": "sha256:a95078abab89a5fca6aaa4a2027f86d5523dbc89cd04e7c1cb15cc6327ab4518"
+      }
+    ]
+  },
+  "preservation": {
+    "old_release_metadata_and_assets_preserved": true,
+    "old_tag_refs_preserved": true,
+    "previous_assets": 94,
+    "prior_releases": 35,
+    "prior_tag_refs": 69
+  },
+  "headless_tests": 757,
+  "deferred_gui_tests": 93,
+  "native_ui_tested": false,
+  "native_install_tested": false,
+  "audible_output_tested": false,
+  "unsigned": true,
+  "installer": {
+    "version": "0.1.27",
+    "files_checked": 4934,
+    "offline_resources": 12,
+    "setup_uploaded": false,
+    "setup_sha256": "31d64d7a9a051a457afd83626d1c250052dc94cff87bcfeb30e626a63e221182",
+    "setup_bytes": 308399223,
+    "installed_app_exe_sha256": "e020a67d0dac92da4ce3e41ca0ea109f65b14296f201c5664f9ef54e674b49ac",
+    "execution_level_app_and_setup": "asInvoker"
+  }
+}

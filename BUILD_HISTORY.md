@@ -8,6 +8,13 @@ This append-only record tracks source scope, verification, and artifact hashes. 
 
 연습 반주 40종 블록과 3/4·4/4·6/8, 재생 박자와 다음 코드, MR 탭 입력 복사와 링크 분리, 원본 비교 레벨 제한, Neural Capture 보정, 로컬 IR 비교·적용과 선택형 NAM 검색을 추가했다. [검사 기록](QA_REPORT_v0.1.27.json)
 
+[개발자 프리릴리스](https://github.com/JH-Prime/ToneMatchTMP/releases/tag/v0.1.27) · [공개 파일 검증](parent-session-runs/v0-1-27/release-verification.json)
+
+- 무창·무재생 검사 757개 통과, GUI 검사 93개 보류. 합성 신호로 믹서와 IR 출력을 검증했다. 실제 화면, 설치, 청취, 실곡 정확도, 외부 음원 전송, 하드웨어 검증은 진행하지 않았다.
+- 공개 파일 3개를 로그인 없이 다시 내려받아 SHA-256을 대조하고 EXE의 HTTPS 버전 확인과 업데이트 캐시 복구·재사용을 검사했다. 이전 릴리스 35개와 기존 파일 94개를 보존했다.
+- 미서명 개발자 ZIP SHA-256 `a95078abab89a5fca6aaa4a2027f86d5523dbc89cd04e7c1cb15cc6327ab4518`
+- 로컬 전용 미서명 설치 마법사 SHA-256 `31d64d7a9a051a457afd83626d1c250052dc94cff87bcfeb30e626a63e221182`. 파일 4,934개와 모델 캐시 12개를 대조했다. 설치본과 앱의 권한 요청은 모두 `asInvoker`이다. SmartScreen 경고가 표시될 수 있다.
+
 ## v0.1.26 · 2026-12-27
 
 스크롤바 배경의 1픽셀 이미지 반복을 없애고 둥근 손잡이의 반복 영역을 키웠다. 화면 배율에 맞춘 기타 피크 도움말 아이콘을 추가했다. [검사 기록](QA_REPORT_v0.1.26.json) · [탭 전환 실측](parent-session-runs/v0-1-26/tab-performance.json)
