@@ -48,9 +48,9 @@ cd "$stage/ffmpeg-8.1.4"
   --extra-cflags="-I$stage/local/include" --extra-ldflags="-L$stage/local/lib" \
   --enable-libmp3lame --enable-protocol=file,pipe,fd \
   --enable-filter=aresample,aformat,anull,atrim,apad,pan,volume,asetpts,abuffer,abuffersink \
-  --enable-muxer=wav,mp3,s16le,f32le,null --enable-encoder=pcm_s16le,pcm_f32le,libmp3lame \
+  --enable-muxer=wav,mp3,pcm_s16le,pcm_f32le,null --enable-encoder=pcm_s16le,pcm_f32le,libmp3lame \
   --enable-parser=aac,aac_latm,flac,mpegaudio,opus,vorbis,ac3 \
-  --enable-demuxer=wav,aiff,mov,mp3,flac,aac,ogg,matroska,asf,avi,mpc,mpc8,wavpack,caf,ac3,mpegts,mpegps,flv,s16le,f32le \
+  --enable-demuxer=wav,aiff,mov,mp3,flac,aac,ogg,matroska,asf,avi,mpc,mpc8,wavpack,caf,ac3,mpegts,mpegps,flv,pcm_s16le,pcm_f32le \
   --enable-decoder='pcm_*,aac,aac_latm,ac3,eac3,alac,flac,mp1,mp2,mp3,mp3float,opus,vorbis,wmav1,wmav2,wmapro,wmalossless,wavpack,adpcm_*,mpc7,mpc8' \
   || { tail -60 ffbuild/config.log; exit 1; }
 make -j3 ffmpeg > /dev/null
