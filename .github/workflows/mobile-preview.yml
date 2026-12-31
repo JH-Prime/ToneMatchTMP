@@ -13,17 +13,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-24.04
-            target: android
-            sdk: linux/flutter_linux_3.50.4-stable.tar.xz
-            sha: 42e2c5ae1fb14b1653570b17d5f7b30d11cc3fb412d03e695ef8150bb8abf468
-          - os: macos-26
-            target: ios
-            sdk: macos/flutter_macos_arm64_3.50.4-stable.zip
-            sha: 1a2b7f8d79929ac65234d9e779f88be6f7ef94b1244abd694637c371ed72f8ed
+        target: ${{ fromJSON(contains(github.event.head_commit.message, '[ios-only]') && '["ios"]' || '["android","ios"]') }}
     name: ${{ matrix.target }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.target == 'ios' && 'macos-26-intel' || 'ubuntu-24.04' }}
     timeout-minutes: 40
     defaults:
       run:
@@ -39,8 +31,8 @@ jobs:
           persist-credentials: false
       - name: Verify and unpack Flutter 3.50.4
         env:
-          SDK: ${{ matrix.sdk }}
-          SHA: ${{ matrix.sha }}
+          SDK: ${{ matrix.target == 'ios' && 'macos/flutter_macos_3.50.4-stable.zip' || 'linux/flutter_linux_3.50.4-stable.tar.xz' }}
+          SHA: ${{ matrix.target == 'ios' && 'e8bda45ddb055a6358e5d466f98390a713e52de3703980fd248e9660be03a539' || '42e2c5ae1fb14b1653570b17d5f7b30d11cc3fb412d03e695ef8150bb8abf468' }}
         run: |
           cd "$RUNNER_TEMP"
           curl --fail --location --show-error --silent --retry 3 "https://storage.googleapis.com/flutter_infra_release/releases/stable/$SDK" -o flutter-sdk
