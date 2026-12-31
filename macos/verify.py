@@ -57,6 +57,8 @@ def check_bundle(folder):
     binary = contents / "MacOS" / NAME
     resources = contents / "Frameworks" / "resources"
     ffmpeg = resources / "ffmpeg"
+    portaudio = tuple(contents.rglob("libportaudio.dylib"))
+    require(portaudio and all(p.is_file() for p in portaudio), "Missing Mac PortAudio library")
     for target in (binary, ffmpeg, resources / "tonematch_dsp.dylib"):
         check_executable(target)
     run("codesign", "--verify", "--deep", "--strict", bundle)
@@ -74,6 +76,7 @@ def check_bundle(folder):
         for key in ("VIRTUAL_ENV", "PYTHONPATH", "PYTHONHOME", "NUMBA_CACHE_DIR", "DYLD_LIBRARY_PATH"):
             env.pop(key, None)
         proc = subprocess.run([binary, "--self-test-output", report], cwd=home, env=env, timeout=480)
+        require(report.is_file(), f"Self-test did not write a report (exit {proc.returncode})")
         result = json.loads(report.read_text(encoding="utf-8"))
         if proc.returncode or not result.get("ok"):
             print(json.dumps(result, ensure_ascii=False)[:6000])

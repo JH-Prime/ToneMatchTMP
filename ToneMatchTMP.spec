@@ -153,6 +153,15 @@ a = Analysis(
     noarchive=False,
     optimize=1,
 )
+if MAC:
+    # Universal sounddevice wheels also ship Windows PortAudio DLLs.
+    # The upstream hook runs during Analysis, after collect_all above.
+    def mac_entries(entries):
+        return [entry for entry in entries if not entry[0].lower().endswith((".exe", ".dll"))]
+
+    a.binaries = mac_entries(a.binaries)
+    a.datas = mac_entries(a.datas)
+
 pyz = PYZ(a.pure)
 
 exe = EXE(
