@@ -34,7 +34,7 @@ def run(*args, **kwargs):
 
 def check_executable(binary):
     require(binary.is_file() and os.access(binary, os.X_OK), f"Not executable: {binary.name}")
-    run("lipo", "-verify_arch", "arm64", binary)
+    run("lipo", binary, "-verify_arch", "arm64")
     libs = subprocess.check_output(["otool", "-L", binary], text=True).splitlines()[1:]
     for dep in libs:
         require(dep.strip().startswith(("@", "/System/", "/usr/lib/")), f"Unbundled dependency: {dep}")
