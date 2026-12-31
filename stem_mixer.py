@@ -14,6 +14,7 @@ import numpy as np
 
 import youtube_input
 
+from chord_methods import DEFAULT_METHOD
 from i18n import tr
 from separator import SEPARATOR_SAMPLE_RATE, SEPARATOR_STEMS, SeparationCancelled, separate_stem_chunks
 from song_chords import ChordAnalysisCancelled, analyze_song_chords
@@ -189,7 +190,7 @@ class StemBank:
             self._owns_media = False
 
     def guitar_pcm(self, language, progress, cancel_requested):
-        """준비된 스테레오 기타를 원래 레벨로 읽어 선택 구간의 Chordino 코드표를 만든다."""
+        """준비된 스테레오 기타를 원래 레벨로 읽어 선택 구간의 코드표를 만든다."""
         from scipy.signal import firwin, resample_poly
 
         _check_cancelled(cancel_requested, language)
@@ -223,11 +224,11 @@ class StemBank:
         return samples, rate
 
     def analyze_guitar(self, *, language="ko", progress=None, cancel_requested=None):
-        """분리된 기타를 Chordino로 분석하고 원본 구간 시작점을 기록한다."""
+        """분리된 기타를 기본 엔진으로 분석하고 원본 구간 시작점을 기록한다."""
         samples, rate = self.guitar_pcm(language, progress, cancel_requested)
         message = tr("mixer.analyzing_guitar", language)
         result = analyze_song_chords(
-            samples, rate, method="chordino", cancel_requested=cancel_requested,
+            samples, rate, method=DEFAULT_METHOD, cancel_requested=cancel_requested,
             progress=(lambda fraction: progress(10 + 90 * fraction, message)) if progress else None)
         _check_cancelled(cancel_requested, language)
         result.update(analysis_source="guitar_stem", source_start_seconds=self.start_seconds)

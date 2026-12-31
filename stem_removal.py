@@ -159,10 +159,11 @@ def _segment_request(start_seconds: float, end_seconds: float) -> tuple[float, f
 def _ffmpeg_path() -> Path:
     """소스·PyInstaller 실행에서 앱에 포함된 FFmpeg만 찾아 반환한다."""
     root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    name = "ffmpeg" if sys.platform == "darwin" else "ffmpeg.exe"
     candidates = (
-        root / "resources" / "ffmpeg.exe",
-        root / "ffmpeg.exe",
-        Path(__file__).resolve().parent / "resources" / "ffmpeg.exe",
+        root / "resources" / name,
+        root / name,
+        Path(__file__).resolve().parent / "resources" / name,
     )
     for candidate in candidates:
         if candidate.is_file():

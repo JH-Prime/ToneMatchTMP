@@ -1,4 +1,4 @@
-"""Native Windows package identity and writable state, with no GUI dependencies.
+"""Native Windows package identity and writable app state, with no GUI dependencies.
 
 Only APPMODEL_ERROR_NO_PACKAGE permits the portable updater on Windows. An
 identity lookup failure keeps the app usable in per-user storage and disables
@@ -74,13 +74,15 @@ def package_identity() -> PackageIdentity:
 
 
 def managed_data_root() -> Path | None:
-    """Use package LocalState, or safe per-user data if identity is unknown.
+    """Use per-user app storage for macOS, Windows packages and unknown identity.
 
     None preserves the application's existing portable data policy. This helper
     only chooses a location; normal application startup creates it when needed.
     """
     identity = package_identity()
     if identity.status == 'unpackaged':
+        if sys.platform == 'darwin':
+            return Path.home() / 'Library' / 'Application Support' / 'ToneMatchTMP'
         return None
     local = Path(os.environ.get('LOCALAPPDATA', ''))
     if not local.is_absolute():

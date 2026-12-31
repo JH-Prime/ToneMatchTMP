@@ -1,5 +1,6 @@
 """Field-specific, offline help. Every topic contains a Korean and an English pair."""
 from pathlib import Path
+import sys
 import tkinter as tk
 from tkinter import ttk
 
@@ -113,6 +114,29 @@ HELP = {
         ('분리 가속', '장치 확인 후 사용할 수 있는 처리 방식을 고르세요. 그래픽 장치 사용에 문제가 생기면 CPU로 다시 시도하세요.'),
         ('Isolation acceleration', 'Check available processing devices. If graphics acceleration fails, try separation again on the CPU.')),
 }
+
+
+if sys.platform == "darwin":
+    HELP.update({
+        'youtube': (
+            ('파일 선택', '이 macOS 버전에서는 Mac에 저장된 오디오나 영상 파일을 선택하세요.'),
+            ('Choose a file', 'Select an audio or video file saved on your Mac.')),
+        'method': (
+            ('코드 분석 방식 고르기', '근음 확인에는 ChordFormer를, 장·단화음 확인에는 madmom을 추천합니다. 처음 분석할 때 모델을 내려받습니다.'),
+            ('Choosing a method', 'Use ChordFormer to check roots and madmom for major or minor chords. The first analysis downloads the model.')),
+        'ui.input_method': (
+            ('입력 방법', 'Mac에 저장된 파일을 고르세요. 직접 연주를 분석하려면 녹음 입력을 고르고 마이크나 오디오 인터페이스를 확인하세요.'),
+            ('Input method', 'Choose a local file. To record a performance, select the recording input and check your microphone or audio interface.')),
+        'mixer': (
+            ('악기별 믹서', 'MR 탭에서 파일을 선택하고 믹서에서 악기 분리를 시작하세요. 다른 탭의 파일을 쓸 때만 입력을 복사합니다. 원본 비교는 현재 믹스에 맞춰 음량을 낮추며 저장에는 영향을 주지 않습니다. 솔로나 뮤트로 연습할 파트를 조절하세요. 각 악기 옆 WAV는 개별 저장, 믹스 WAV 저장은 조절한 반주 저장입니다.'),
+            ('Stem mixer', 'Choose a file in MR and start separation in the mixer. Copy input only to reuse the other tab’s file. Solo or mute parts as needed. Original comparison follows the mix level without changing exports. Use WAV beside a part for a single stem and Save mix WAV for the adjusted backing.')),
+        'guitar': (
+            ('분리한 기타 분석', '분리 후 기타 분석을 누르면 WAV를 따로 저장하지 않고 ChordFormer로 기타 파트를 분석합니다. 전체 곡 코드표는 유지됩니다.'),
+            ('Isolated guitar', 'Prepare stems and run ChordFormer on the guitar part without exporting a WAV. This keeps the original full song chart.')),
+        'remove': (
+            ('MR 만들기', '파일을 선택하고 MR에서 뺄 악기를 고르세요. 해당 악기를 줄인 반주 WAV를 저장합니다. 분리 후 소리가 일부 남을 수 있습니다.'),
+            ('Make MR', 'Choose a local file and select the instruments to reduce in the backing WAV. Some sound can remain after separation.')),
+    })
 
 
 def _pick_images(root):

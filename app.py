@@ -14,6 +14,7 @@ import multiprocessing
 import os
 import platform
 import queue
+import subprocess
 import sys
 import tempfile
 import threading
@@ -264,6 +265,27 @@ def _runtime_data_root() -> Path:
         return fallback
 
 
+def _audio_filetypes(language: str):
+    """Pass a list of independent extensions to the native file dialog."""
+    return ((tr("dialog.audio_files", language), tuple(SUPPORTED_AUDIO_PATTERN.split())),
+            (tr("dialog.all_files", language), "*" if sys.platform == "darwin" else "*.*"))
+
+
+def _open_saved_pdf(path: str) -> None:
+    """Open the exported file with the configured local document viewer."""
+    if sys.platform == "darwin":
+        subprocess.run(["/usr/bin/open", str(Path(path).resolve())], check=True, timeout=5)
+    else:
+        os.startfile(path)
+
+
+def _wheel_steps(delta: int) -> int:
+    """Aqua reports small trackpad deltas rather than multiples of 120."""
+    if sys.platform == "darwin":
+        return -1 if delta > 0 else 1 if delta < 0 else 0
+    return int(-delta / 120)
+
+
 def _input_method_label(code: str, language: str) -> str:
     """입력 방법의 안정적인 코드에 대응하는 언어별 화면 라벨을 만든다."""
     return tr(f"input.{code}", language)
@@ -389,6 +411,8 @@ class ToneMatchApp:
     @property
     def ui_font(self) -> str:
         """현재 언어에 맞춰 사용자가 지정한 기본 UI 글꼴을 반환한다."""
+        if sys.platform == "darwin":
+            return "Helvetica Neue" if self.language == "en" else "Apple SD Gothic Neo"
         return "Arial Narrow" if self.language == "en" else "Malgun Gothic"
 
     def _load_settings(self) -> None:
@@ -567,9 +591,23 @@ class ToneMatchApp:
         self.root.unbind_all("<MouseWheel>")
 
     def _scroll_left_panel(self, event: tk.Event) -> None:
-        """Windows 마우스 휠 회전량을 입력 카드의 세로 이동 단위로 변환한다."""
+        """마우스 휠 회전량을 입력 카드의 세로 이동 단위로 변환한다."""
         if hasattr(self, "left_canvas") and self.left_canvas.winfo_exists():
-            self.left_canvas.yview_scroll(int(-event.delta / 120), "units")
+            self.left_canvas.yview_scroll(_wheel_steps(event.delta), "units")
+
+    def _link_controls(self, parent, *, stem=False):
+        """Only present URL controls where the pinned tools can run."""
+        if sys.platform == "darwin":
+            return None
+        row = ttk.Frame(parent, style="Alt.TFrame" if stem else "Panel.TFrame")
+        row.grid(row=2 if stem else 1, column=0, columnspan=2, sticky="ew", pady=(6 if stem else 4, 0))
+        button = ttk.Button(row, text=tr("link.paste", self.language), command=lambda: self._paste_link(stem=stem))
+        button.pack(side="left")
+        help_button(row, "youtube", self.language).pack(side="left", padx=4)
+        options = (dict(background=COLORS["panel_alt"], foreground=COLORS["muted"]) if stem
+                   else dict(style="Muted.TLabel", wraplength=145))
+        ttk.Label(row, text=tr("link.notice", self.language), **options).pack(side="left")
+        return button
 
     def _build_ui(self) -> None:
         """입력·결과·개발자·변경 기록과 하단 상태를 현재 언어로 구성한다."""
@@ -709,13 +747,7 @@ class ToneMatchApp:
         self.file_entry.grid(row=0, column=0, sticky="ew", padx=(0, 6))
         self.choose_file_button = ttk.Button(file_row, text=tr("ui.choose_file", self.language), command=self._choose_audio)
         self.choose_file_button.grid(row=0, column=1)
-        link_row = ttk.Frame(file_row, style="Panel.TFrame")
-        link_row.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(4, 0))
-        self.link_button = ttk.Button(link_row, text=tr("link.paste", self.language), command=self._paste_link)
-        self.link_button.pack(side="left")
-        help_button(link_row, "youtube", self.language).pack(side="left", padx=4)
-        ttk.Label(link_row, text=tr("link.notice", self.language), style="Muted.TLabel",
-                  wraplength=145).pack(side="left")
+        self.link_button = self._link_controls(file_row)
 
         recording = ttk.Frame(left, style="Panel.TFrame")
         recording.grid(row=5, column=0, sticky="ew")
@@ -1791,7 +1823,7 @@ class ToneMatchApp:
 
     def _scroll_harmony_reference(self, event: tk.Event) -> str:
         """사전 페이지의 세로 위치만 바꾸고 콤보박스 선택은 휠로 변경하지 않는다."""
-        self.harmony_canvas.yview_scroll(int(-event.delta / 120), "units")
+        self.harmony_canvas.yview_scroll(_wheel_steps(event.delta), "units")
         return "break"
 
     def _track_options(self, frame, variables):
@@ -1858,14 +1890,7 @@ class ToneMatchApp:
         self.stem_source_entry.grid(row=1, column=0, sticky="ew", padx=(0, 6))
         self.stem_source_button = ttk.Button(source, text=tr("ui.choose_file", self.language), command=self._choose_stem_source)
         self.stem_source_button.grid(row=1, column=1)
-        links = ttk.Frame(source, style="Alt.TFrame")
-        links.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(6, 0))
-        self.stem_link_button = ttk.Button(links, text=tr("link.paste", self.language),
-                                           command=lambda: self._paste_link(stem=True))
-        self.stem_link_button.pack(side="left")
-        help_button(links, "youtube", self.language).pack(side="left", padx=4)
-        ttk.Label(links, text=tr("link.notice", self.language), background=COLORS["panel_alt"],
-                  foreground=COLORS["muted"]).pack(side="left")
+        self.stem_link_button = self._link_controls(source, stem=True)
         self.stem_use_analysis_button = ttk.Button(source, text=tr("ui.stem_use_analysis_source", self.language), command=self._use_analysis_source_for_stem)
         self.stem_use_analysis_button.grid(row=4, column=0, columnspan=2, sticky="w", pady=(6, 0))
         ttk.Label(source, text=tr("ui.stem_copy_help", self.language), style="Alt.TLabel",
@@ -1953,7 +1978,6 @@ class ToneMatchApp:
         self.stem_control_widgets = [
             self.stem_source_entry,
             self.stem_source_button,
-            self.stem_link_button,
             self.stem_use_analysis_button,
             self.stem_destination_entry,
             self.stem_destination_button,
@@ -1961,6 +1985,8 @@ class ToneMatchApp:
             self.stem_end_entry,
             *self.stem_checkbuttons,
         ]
+        if self.stem_link_button is not None:
+            self.stem_control_widgets.append(self.stem_link_button)
         self._refresh_stem_localization()
         self._update_stem_availability()
 
@@ -1999,9 +2025,9 @@ class ToneMatchApp:
         self.stem_status_text.yview_moveto(0.0)
 
     def _scroll_stem_tab(self, event: tk.Event) -> str:
-        """악기 제거 탭 위의 Windows 마우스 휠을 해당 캔버스에만 적용한다."""
+        """악기 제거 탭 위의 마우스 휠을 해당 캔버스에만 적용한다."""
         if hasattr(self, "stem_canvas") and self.stem_canvas.winfo_exists():
-            self.stem_canvas.yview_scroll(int(-event.delta / 120), "units")
+            self.stem_canvas.yview_scroll(_wheel_steps(event.delta), "units")
         return "break"
 
     def _open_feedback(self):
@@ -2961,7 +2987,8 @@ class ToneMatchApp:
             widget.configure(state=state)
         self.file_entry.configure(state="readonly" if recording else "normal")
         self.choose_file_button.configure(state="disabled" if recording else "normal")
-        self.link_button.configure(state="disabled" if recording else "normal")
+        if self.link_button is not None:
+            self.link_button.configure(state="disabled" if recording else "normal")
         self.start_entry.configure(state="disabled" if recording else "normal")
         self.end_entry.configure(state="disabled" if recording else "normal")
         if not is_supported_device(self.device_id):
@@ -2977,7 +3004,7 @@ class ToneMatchApp:
         self._update_analysis_availability()
 
     def _refresh_capture_devices(self, silent: bool = False) -> None:
-        """Windows 오디오 장치를 다시 열거하고 기존 선택이 가능하면 유지한다."""
+        """오디오 장치를 다시 열거하고 기존 선택이 가능하면 유지한다."""
         try:
             devices = list_capture_devices()
         except RecordingError as exc:
@@ -3182,7 +3209,7 @@ class ToneMatchApp:
 
     def _choose_stem_source(self) -> None:
         """악기 제거 전용 로컬 오디오·영상 입력을 파일 선택기로 받는다."""
-        filetypes = ((tr("dialog.audio_files", self.language), SUPPORTED_AUDIO_PATTERN), (tr("dialog.all_files", self.language), "*.*"))
+        filetypes = _audio_filetypes(self.language)
         path = filedialog.askopenfilename(title=tr("dialog.choose_stem_source_title", self.language), filetypes=filetypes)
         if path:
             self._set_stem_source(path)
@@ -3414,7 +3441,7 @@ class ToneMatchApp:
 
     def _choose_audio(self) -> None:
         """파일 선택 창에서 오디오 또는 영상 경로를 받아 입력 상태를 갱신한다."""
-        filetypes = ((tr("dialog.audio_files", self.language), SUPPORTED_AUDIO_PATTERN), (tr("dialog.all_files", self.language), "*.*"))
+        filetypes = _audio_filetypes(self.language)
         path = filedialog.askopenfilename(title=tr("dialog.choose_audio_title", self.language), filetypes=filetypes)
         if path:
             self.file_var.set(path)
@@ -3439,6 +3466,9 @@ class ToneMatchApp:
 
     def _confirm_link_tools(self):
         """도구를 처음 준비할 때만 동의를 구하고 취소 여부를 반환한다."""
+        if sys.platform == "darwin":
+            messagebox.showwarning(APP_NAME, tr("link.bad", self.language), parent=self.root)
+            return None
         if youtube_input.consent_recorded(self._link_tools_root()):
             return False
         if messagebox.askokcancel(tr("link.paste", self.language), tr("link.consent", self.language),
@@ -3697,8 +3727,8 @@ class ToneMatchApp:
                     self.status_var.set(tr("pdf.saved", self.language, path=event[1]["path"]))
                     if event[2]:
                         try:
-                            os.startfile(event[1]["path"])
-                        except OSError as exc:
+                            _open_saved_pdf(event[1]["path"])
+                        except (OSError, subprocess.SubprocessError) as exc:
                             messagebox.showerror(APP_NAME, tr("dialog.save_failed", self.language, error=exc))
                 elif event[0] == "pdf_error":
                     self.pdf_worker = None
@@ -3883,7 +3913,7 @@ class ToneMatchApp:
             self.device_description_label.pack(anchor='w', pady=(4, 0))
         enabled = (chord_only or is_supported_device(self.device_id)) and not busy
         self.analyze_button.configure(state="normal" if enabled else "disabled")
-        if hasattr(self, "link_button"):
+        if getattr(self, "link_button", None) is not None:
             self.link_button.configure(state="disabled" if busy or self.input_method_code == "record" else "normal")
         self.language_combo.configure(state="disabled" if busy else "readonly")
         for button in self.purpose_buttons + self.chord_priority_buttons:

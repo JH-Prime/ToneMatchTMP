@@ -1,7 +1,8 @@
-"""Windows 오디오 장치와 PC 재생음(WASAPI loopback)을 WAV로 녹음한다."""
+"""오디오 입력과 Windows에서 지원하는 PC 재생음을 WAV로 녹음한다."""
 
 from __future__ import annotations
 
+import sys
 import threading
 import wave
 from dataclasses import dataclass
@@ -37,7 +38,7 @@ def list_capture_devices() -> list[CaptureDevice]:
     try:
         import soundcard as sc
 
-        microphones = sc.all_microphones(include_loopback=True)
+        microphones = sc.all_microphones(include_loopback=sys.platform != "darwin")
     except Exception as exc:
         raise RecordingError(str(exc)) from exc
     devices: list[CaptureDevice] = []
@@ -80,6 +81,32 @@ def _normalize_capture_block(block: np.ndarray) -> np.ndarray:
     return np.ascontiguousarray(normalized, dtype=np.float32)
 
 
+def _capture_microphone(device_id: str, language: str):
+    """CoreAudio 숫자 ID는 이름 부분 일치 없이 선택한 장치와 정확히 대조한다."""
+    try:
+        import soundcard as sc
+
+        if sys.platform == "darwin":
+            devices = sc.all_microphones(include_loopback=False)
+            microphone = next((mic for mic in devices if str(mic.id) == device_id), None)
+        else:
+            microphone = sc.get_microphone(device_id, include_loopback=True)
+    except IndexError as exc:
+        raise RecordingError(tr("error.record_device_missing", language)) from exc
+    except Exception as exc:
+        raise RecordingError(tr("error.record_device", language, detail=exc)) from exc
+    if microphone is None:
+        raise RecordingError(tr("error.record_device_missing", language))
+    return microphone
+
+
+def _capture_stream(microphone, sample_rate: int, block_frames: int):
+    """CoreAudio는 장치 기본 버퍼를 유지하고 record()에서 필요한 프레임만 읽는다."""
+    if sys.platform == "darwin":
+        return microphone.recorder(samplerate=sample_rate, channels=min(2, microphone.channels))
+    return microphone.recorder(samplerate=sample_rate, channels=2, blocksize=block_frames)
+
+
 def monitor_capture_device(
     device_id: str,
     stop_event: threading.Event,
@@ -94,23 +121,10 @@ def monitor_capture_device(
         return
     if sample_rate <= 0 or block_frames <= 0:
         raise ValueError("sample_rate and block_frames must be positive")
-    try:
-        import soundcard as sc
-
-        microphone = sc.get_microphone(device_id, include_loopback=True)
-    except IndexError as exc:
-        raise RecordingError(tr("error.record_device_missing", language)) from exc
-    except Exception as exc:
-        raise RecordingError(tr("error.record_device", language, detail=exc)) from exc
-    if microphone is None:
-        raise RecordingError(tr("error.record_device_missing", language))
+    microphone = _capture_microphone(device_id, language)
 
     try:
-        with microphone.recorder(
-            samplerate=sample_rate,
-            channels=2,
-            blocksize=block_frames,
-        ) as recorder:
+        with _capture_stream(microphone, sample_rate, block_frames) as recorder:
             while not stop_event.is_set():
                 block = _normalize_capture_block(recorder.record(numframes=block_frames))
                 # record()가 기다리는 동안 들어온 중지 요청 뒤에는 낡은 화면을 보내지 않는다.
@@ -134,16 +148,7 @@ def record_device_to_wav(
 ) -> float:
     """선택 장치를 중지 요청 또는 제한 시간까지 PCM16 스테레오 WAV로 녹음한다."""
     duration_limit = max(3.0, min(float(maximum_seconds), float(MAX_RECORD_SECONDS)))
-    try:
-        import soundcard as sc
-
-        microphone = sc.get_microphone(device_id, include_loopback=True)
-    except IndexError as exc:
-        raise RecordingError(tr("error.record_device_missing", language)) from exc
-    except Exception as exc:
-        raise RecordingError(tr("error.record_device", language, detail=exc)) from exc
-    if microphone is None:
-        raise RecordingError(tr("error.record_device_missing", language))
+    microphone = _capture_microphone(device_id, language)
 
     destination_path = Path(destination_wav)
     written_frames = 0
@@ -156,11 +161,7 @@ def record_device_to_wav(
                 output.setnchannels(2)
                 output.setsampwidth(2)
                 output.setframerate(RECORD_SAMPLE_RATE)
-                with microphone.recorder(
-                    samplerate=RECORD_SAMPLE_RATE,
-                    channels=2,
-                    blocksize=RECORD_BLOCK_FRAMES,
-                ) as recorder:
+                with _capture_stream(microphone, RECORD_SAMPLE_RATE, RECORD_BLOCK_FRAMES) as recorder:
                     while not stop_event.is_set() and written_frames < int(duration_limit * RECORD_SAMPLE_RATE):
                         remaining = int(duration_limit * RECORD_SAMPLE_RATE) - written_frames
                         frame_count = min(RECORD_BLOCK_FRAMES, remaining)

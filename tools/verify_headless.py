@@ -24,7 +24,7 @@ def cases(suite):
             yield test
 
 
-def verify():
+def verify(pattern="test*.py"):
     selected, deferred = [], []
     guards = ('tkinter.Tk.__init__', 'tkinter.Toplevel.__init__', 'sounddevice.OutputStream',
               'sounddevice.RawOutputStream', 'sounddevice.Stream', 'sounddevice.RawStream',
@@ -32,7 +32,7 @@ def verify():
     with ExitStack() as stack:
         for name in guards:
             stack.enter_context(patch(name, side_effect=AssertionError(f'{name} forbidden in headless verification')))
-        suite = unittest.defaultTestLoader.discover(str(ROOT / 'tests'))
+        suite = unittest.defaultTestLoader.discover(str(ROOT / 'tests'), pattern=pattern)
         for test in cases(suite):
             module = test.id().split('.')[0]
             (deferred if module.endswith('_ui') or module in GUI_MODULES else selected).append(test)

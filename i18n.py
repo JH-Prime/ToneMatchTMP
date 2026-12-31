@@ -4,8 +4,12 @@ from __future__ import annotations
 
 import math
 import re
+import sys
+
+from chord_methods import DEFAULT_METHOD, method_label
 
 
+_GUITAR_ENGINE = method_label(DEFAULT_METHOD)
 LANGUAGE_LABELS = {"ko": "한국어", "en": "English"}
 
 
@@ -26,7 +30,6 @@ _METHOD_USES = {
 
 def chord_method_choice(method, language):
     """드롭다운 안에서 분석 방식 옆에 용도를 짧게 표시한다."""
-    from chord_methods import method_label
     use = _METHOD_USES[method][0 if language == "ko" else 1]
     return f"{method_label(method, language)}  ·  {use}"
 
@@ -63,11 +66,11 @@ TEXT: dict[str, dict[str, str]] = {
     "mixer.open": {"ko": "이 입력으로 악기별 믹서 열기…", "en": "Open mixer with this input…"},
     "mixer.notice": {"ko": "한 번 분리한 6개 추정음을 재사용합니다. 악기 누출이 있을 수 있으며 piano는 모든 건반을 뜻하지 않습니다. 개별 WAV는 fader와 무관한 원래 상대 레벨에 공통 헤드룸을 적용합니다. 0=끝까지, 최대 20분.", "en": "Reuse six estimated stems after one separation. Leakage may remain; piano does not mean all keyboards. Individual WAVs use original relative levels with shared headroom, regardless of faders. End 0 means up to 20 minutes."},
     "mixer.prepare": {"ko": "악기 분리 시작", "en": "Start separation"},
-    "mixer.analyze_guitar": {"ko": "분리 기타 Chordino 분석", "en": "Analyze guitar stem (Chordino)"},
-    "mixer.analyzing_guitar": {"ko": "분리한 기타의 코드를 Chordino로 분석 중…", "en": "Analyzing the separated guitar with Chordino…"},
-    "mixer.show_guitar": {"ko": "기타 Chordino 코드표 보기", "en": "Show guitar Chordino chart"},
+    "mixer.analyze_guitar": {"ko": f"분리 기타 {_GUITAR_ENGINE} 분석", "en": f"Analyze guitar stem ({_GUITAR_ENGINE})"},
+    "mixer.analyzing_guitar": {"ko": f"분리한 기타의 코드를 {_GUITAR_ENGINE}로 분석 중…", "en": f"Analyzing the separated guitar with {_GUITAR_ENGINE}…"},
+    "mixer.show_guitar": {"ko": f"기타 {_GUITAR_ENGINE} 코드표 보기", "en": f"Show guitar {_GUITAR_ENGINE} chart"},
     "mixer.guitar_time": {"ko": "원본 구간 (초)", "en": "Source interval (s)"},
-    "mixer.guitar_chord": {"ko": "분리 기타 코드 (Chordino)", "en": "Guitar stem chord (Chordino)"},
+    "mixer.guitar_chord": {"ko": f"분리 기타 코드 ({_GUITAR_ENGINE})", "en": f"Guitar stem chord ({_GUITAR_ENGINE})"},
     "mixer.invalid_guitar_pcm": {"ko": "분리 기타 PCM을 읽을 수 없습니다. 믹서에서 다시 분리해 주세요.", "en": "Invalid guitar stem PCM. Prepare the mixer stems again."},
     "mixer.mute": {"ko": "음소거", "en": "Mute"},
     "mixer.solo": {"ko": "솔로", "en": "Solo"},
@@ -376,6 +379,7 @@ TEXT: dict[str, dict[str, str]] = {
     "input.local": {"ko": "오디오·영상 파일 또는 YouTube 링크", "en": "Local file or YouTube link"},
     "link.paste": {"ko": "YouTube 링크 붙여넣기", "en": "Paste YouTube link"},
     "link.notice": {"ko": "저장·분석 허용 영상만", "en": "Authorized videos only"},
+    "error.mac_links": {"ko": "이 macOS 버전에서는 링크를 지원하지 않습니다. Mac에 저장된 오디오나 영상 파일을 선택하세요.", "en": "This macOS build does not support links. Choose an audio or video file on your Mac."},
     "link.bad": {"ko": "YouTube 동영상 주소 하나를 복사해 주세요.", "en": "Copy one YouTube video link."},
     "link.ready": {"ko": "시작 시간을 확인하고 분석을 누르세요.", "en": "Check the start time and select Analyze."},
     "link.consent": {
@@ -530,6 +534,19 @@ TEXT: dict[str, dict[str, str]] = {
 }
 
 
+if sys.platform == "darwin":
+    TEXT.update({
+        "input.local": {"ko": "오디오·영상 파일", "en": "Local audio or video file"},
+        "ui.stem_source": {"ko": "오디오·영상 파일", "en": "Local audio or video file"},
+        "ui.stem_copy_help": {"ko": "다른 탭의 파일과 구간만 복사합니다. 이미 파일을 선택했다면 바로 믹서를 여세요.", "en": "Copies the file and range from the other tab. If a file is already selected, open the mixer directly."},
+        "status.analysis_copy_empty": {"ko": "복사할 파일이 없습니다. 현재 MR 탭의 파일은 그대로 믹서에서 사용할 수 있습니다.", "en": "No file to copy. You can still use the current MR file in the mixer."},
+        "status.analysis_copied": {"ko": "파일과 구간을 복사했습니다. 악기별 믹서에서 분리를 시작하세요.", "en": "File and range copied. Open the mixer to separate tracks."},
+        "error.stem_choose_source": {"ko": "MR을 만들 오디오나 영상 파일을 선택하세요.", "en": "Choose an audio or video file for your MR."},
+        "link.bad": TEXT["error.mac_links"],
+        "ui.record_notice": {"ko": "마이크나 오디오 인터페이스를 선택하고 macOS에서 마이크 접근을 허용하세요.", "en": "Choose a microphone or audio interface and allow microphone access in macOS."},
+    })
+
+
 CHOICE_KEYS: dict[str, tuple[str, ...]] = {
     "pickup": ("strat_bridge", "strat_neck", "tele_bridge", "p90", "humbucker_bridge", "humbucker_neck", "unknown"),
     "mix": ("auto", "isolated"),
@@ -579,7 +596,6 @@ def chord_display_labels(event: dict, priority: str, language: str) -> tuple[str
 
 def engine_evidence_line(event: dict, language: str) -> str:
     """구간마다 실제로 사용한 엔진별 후보와 최종 기호의 출처를 설명한다."""
-    from chord_methods import method_label
     evidence = event.get('evidence') or {}
     labels = evidence.get('engine_labels') or {}
     if not labels:
@@ -599,7 +615,6 @@ def voicing_context_lines(analysis: dict, language: str = "ko") -> list[str]:
         source = "provided_audio"
     lines = [tr(f"ui.voicing_source_{source}", language)]
     from song_chords import chord_method_id
-    from chord_methods import method_label
     method = chord_method_id(analysis)
     label = method_label(method, language) if method != 'legacy' else tr('analysis.legacy_method', language)
     lines.append(tr('analysis.method_used', language, method=label) + ' · '

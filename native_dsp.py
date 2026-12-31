@@ -15,7 +15,7 @@ from spectrum import SpectrumFrame, SpectrumSmoother, analyze_spectrum_frame
 
 
 NATIVE_ABI_VERSION = 2
-NATIVE_LIBRARY_NAME = "tonematch_dsp.dll"
+NATIVE_LIBRARY_NAME = "tonematch_dsp.dylib" if sys.platform == "darwin" else "tonematch_dsp.dll"
 MAX_FRAMES_PER_PUSH = 10_000_000
 MAX_STREAM_FRAMES = (1 << 64) - 1
 _DOUBLE_POINTER = ctypes.POINTER(ctypes.c_double)

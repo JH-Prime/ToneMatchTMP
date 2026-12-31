@@ -9,9 +9,11 @@ PyTorch와 Demucs는 단일 파일 압축 해제 방식보다 onedir에서 첫 �
 
 from pathlib import Path
 import ssl
+import sys
 from PyInstaller.utils.hooks import collect_all, copy_metadata
 
 
+MAC = sys.platform == "darwin"
 APP_VERSION = "0.1.27"
 APP_BASENAME = f"ToneMatchTMP-v{APP_VERSION}"
 
@@ -136,7 +138,8 @@ for distribution_name in (
 a = Analysis(
     ["app.py"],
     pathex=[],
-    binaries=[("resources/ffmpeg.exe", "resources"), ("resources/tonematch_dsp.dll", "resources")] + extra_binaries,
+    binaries=([("resources/ffmpeg", "resources"), ("resources/tonematch_dsp.dylib", "resources")]
+              if MAC else [("resources/ffmpeg.exe", "resources"), ("resources/tonematch_dsp.dll", "resources")]) + extra_binaries,
     datas=source_files + notice_files + [("resources/fonts", "resources/fonts"),
         ("resources/tonematch.ico", "resources"),
         ("resources/help_pick.png", "resources"),
@@ -165,11 +168,11 @@ exe = EXE(
     console=False,
     disable_windowed_traceback=False,
     argv_emulation=False,
-    target_arch=None,
+    target_arch="arm64" if MAC else None,
     codesign_identity=None,
     entitlements_file=None,
-    icon="resources/tonematch.ico",
-    version="version_info.txt",
+    icon="build/macos/ToneMatchTMP.icns" if MAC else "resources/tonematch.ico",
+    version=None if MAC else "version_info.txt",
 )
 
 coll = COLLECT(
@@ -181,3 +184,20 @@ coll = COLLECT(
     upx_exclude=[],
     name=APP_BASENAME,
 )
+
+if MAC:
+    app = BUNDLE(
+        coll,
+        name="ToneMatch TMP.app",
+        icon="build/macos/ToneMatchTMP.icns",
+        bundle_identifier="io.github.jh-prime.tonematchtmp",
+        version=APP_VERSION,
+        info_plist={
+            "CFBundleDisplayName": "ToneMatch TMP",
+            "CFBundleShortVersionString": APP_VERSION,
+            "CFBundleVersion": "1.27.1",
+            "LSMinimumSystemVersion": "14.0",
+            "NSHighResolutionCapable": True,
+            "NSMicrophoneUsageDescription": "녹음을 시작할 때 선택한 오디오 입력을 사용합니다. ToneMatch TMP uses the selected audio input when you start a recording.",
+        },
+    )

@@ -1,13 +1,16 @@
 """Select and align independent chord estimators on the original input timeline."""
 
 import math
+import sys
 from bisect import bisect_right
 from functools import lru_cache
 
 
 # Saved results and offline regression fixtures also use the historical IDs below.
-DEFAULT_METHOD = 'chordino'
-ACTIVE_METHODS = (DEFAULT_METHOD, 'chordformer', 'madmom', 'madmom_chordino')
+# The bundled Chordino host and plugin require Windows. Keep historical result IDs readable.
+ACTIVE_METHODS = (('chordformer', 'madmom') if sys.platform == 'darwin' else
+                  ('chordino', 'chordformer', 'madmom', 'madmom_chordino'))
+DEFAULT_METHOD = ACTIVE_METHODS[0]
 METHODS = ('cqt', 'fft', 'madmom', 'chordino', 'tmp_madmom', 'tmp_chordino', 'madmom_chordino', 'all_three',
            'chordformer', 'chordformer_combo')
 PRIORITIES = ('chord', 'root')

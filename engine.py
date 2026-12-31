@@ -102,7 +102,7 @@ def bundled_path(name: str) -> Path:
 
 def ffmpeg_path() -> Path:
     """앱과 함께 배포된 FFmpeg 실행 파일 경로를 반환한다."""
-    return bundled_path("ffmpeg.exe")
+    return bundled_path("ffmpeg" if sys.platform == "darwin" else "ffmpeg.exe")
 
 
 def _hidden_process_flags() -> int:

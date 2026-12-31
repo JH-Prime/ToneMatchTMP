@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import time
 from urllib.parse import parse_qs, urlsplit
@@ -33,8 +34,15 @@ def _message(lang, ko, en):
     return ko if lang == "ko" else en
 
 
+def _require_link_support(lang):
+    if sys.platform == "darwin":
+        from i18n import tr
+        raise LinkError(tr("error.mac_links", lang))
+
+
 def parse_link(text, lang="ko"):
     """Normalize the video ID and optional starting second. Drop all other URL data."""
+    _require_link_support(lang)
     bad = LinkError(_message(lang, "YouTube 동영상 한 개의 주소와 시작 시간을 확인하세요.",
                              "Check the link and start time for one YouTube video."))
     if len(text) > 2048 or re.search(r"[\s\\\x00-\x1f\x7f]", text):
@@ -110,6 +118,7 @@ def _fetch(asset, target, cancel, lang):
 
 def prepare_tools(root, approved, cancel, lang):
     """Pin both archive and executable. Never run a partial or unverified download."""
+    _require_link_support(lang)
     if not approved and not consent_recorded(root):
         raise LinkError(_message(lang, "링크 분석 도구 사용에 먼저 동의하세요.", "Confirm the link tools first."))
     _check(cancel, lang)

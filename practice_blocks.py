@@ -1,5 +1,6 @@
 """Beat slots for the practice editor. None sustains, '-' starts a rest."""
 from dataclasses import dataclass, replace
+import sys
 import tkinter as tk
 from tkinter import ttk
 
@@ -176,6 +177,10 @@ class BlockEditor(ttk.Frame):
         self.board.bind("<Return>", lambda e: self._place(self.cursor, self.symbol))
         self.board.bind("<Delete>", lambda e: self._place(self.cursor, None))
         self.board.bind("<Control-z>", lambda e: self.undo())
+        if sys.platform == "darwin":
+            self.board.bind("<Button-2>", lambda e: self._click(e, erase=True))
+            self.board.bind("<Control-Button-1>", lambda e: self._click(e, erase=True))
+            self.board.bind("<Command-z>", lambda e: self.undo())
         for key, dx, dy in (("Left",-1,0),("Right",1,0),("Up",0,-1),("Down",0,1)):
             self.board.bind("<" + key + ">", lambda e, x=dx, y=dy: self._step(x,y))
         self.hint = owner._label(self)
