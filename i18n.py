@@ -13,6 +13,13 @@ _GUITAR_ENGINE = method_label(DEFAULT_METHOD)
 LANGUAGE_LABELS = {"ko": "한국어", "en": "English"}
 
 
+def ui_font_family(language: str) -> str:
+    """Keep the app and secondary windows on the same platform fonts."""
+    if sys.platform == "darwin":
+        return "Helvetica Neue" if language == "en" else "Apple SD Gothic Neo"
+    return "Arial Narrow" if language == "en" else "Malgun Gothic"
+
+
 # Only the selector includes usage guidance. Reports and saved methods retain canonical names.
 _METHOD_USES = {
     "cqt": ("음높이 비교", "Pitch detail"),

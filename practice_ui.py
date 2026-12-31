@@ -6,10 +6,11 @@ from pathlib import Path
 from queue import Queue
 import threading
 import tkinter as tk
-from help_ui import help_button
 from tkinter import filedialog, messagebox, ttk
 import webbrowser
 
+from help_ui import help_button
+from i18n import ui_font_family
 from playback import WavPlayer
 from practice_blocks import BlockEditor, Grid, beat_at
 from practice_audio import MixSettings, PARTS, render_practice
@@ -238,7 +239,7 @@ class PracticeWindow:
 
     def _build(self):
         window = self.window
-        self.font = self._text('Malgun Gothic', 'Arial Narrow')
+        self.font = ui_font_family(self.language)
         window.columnconfigure(0, weight=1)
         window.rowconfigure(0, weight=1)
         body = ttk.Frame(window, padding=12, style='Alt.TFrame')

@@ -10,7 +10,7 @@ concurrency:
 jobs:
   bundle:
     if: github.repository == 'JH-Prime/ToneMatchTMP' && !github.event.repository.private
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
     env:
       PYTHONUTF8: '1'

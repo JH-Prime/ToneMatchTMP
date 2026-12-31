@@ -4,6 +4,8 @@ import sys
 import tkinter as tk
 from tkinter import ttk
 
+from i18n import ui_font_family
+
 HELP = {
     'youtube': (
         ('YouTube 링크 분석', 'YouTube와 권리자가 다운로드·분석을 허용한 영상만 이용하세요. 주소를 복사해 링크 붙여넣기를 누른 뒤 분석을 시작하세요. 브라우저나 녹음이 필요 없습니다. 링크에 시작 시각이 있으면 반영하며 직접 바꿀 수 있습니다. 처음에는 GitHub에서 도구를 받고 검증합니다. 공개 영상도 서비스 제한으로 실패할 수 있습니다. 최대 256 MiB이며 임시 음원은 정상 종료 시 삭제합니다.'),
@@ -199,7 +201,7 @@ def show_help(button, title, text, language):
     popup.title(title)
     popup.transient(owner)
     popup.configure(bg='#13212c')
-    font = 'Malgun Gothic' if language == 'ko' else 'Arial Narrow'
+    font = ui_font_family(language)
     width = min(420, popup.winfo_screenwidth() - 80)
     tk.Label(popup, text=title, font=(font, 13, 'bold'), bg='#13212c', fg='#76ead1',
              wraplength=width, justify='left').pack(anchor='w', padx=18, pady=(16, 6))

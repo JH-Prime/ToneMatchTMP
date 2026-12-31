@@ -8,6 +8,7 @@ import threading
 import tkinter as tk
 from tkinter import filedialog, ttk
 
+from i18n import ui_font_family
 import tone_match as tone
 
 
@@ -123,7 +124,7 @@ class _ToneDialog:
         win.protocol("WM_DELETE_WINDOW", self._close)
         win.bind("<Escape>", self._close)
         win.bind("<Destroy>", self._destroyed, add="+")
-        self.font = self._t("Malgun Gothic", "Arial Narrow")
+        self.font = ui_font_family(self.language)
         self.controls = []
         self.start = tk.StringVar(win, f"{start or 0:g}")
         self.end = tk.StringVar(win, f"{end or 0:g}")

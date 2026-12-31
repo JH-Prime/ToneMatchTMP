@@ -14,6 +14,17 @@ import update_startup
 
 
 class MacAppTests(TestCase):
+    def test_frozen_ca_fallback_preserves_configured_trust(self):
+        with patch.object(sys, "platform", "darwin"), patch.object(sys, "frozen", True, create=True), \
+                patch.dict(os.environ), patch("ssl.get_default_verify_paths", return_value=Mock(cafile=None)):
+            os.environ.pop("SSL_CERT_DIR", None)
+            os.environ.pop("SSL_CERT_FILE", None)
+            package_runtime.configure_runtime_cache()
+            self.assertTrue(Path(os.environ["SSL_CERT_FILE"]).is_file())
+            os.environ["SSL_CERT_FILE"] = "explicit.pem"
+            package_runtime.configure_runtime_cache()
+            self.assertEqual(os.environ["SSL_CERT_FILE"], "explicit.pem")
+
     def test_state_and_model_cache_stay_outside_bundle(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(sys, "platform", "darwin"), \
                 patch.object(sys, "frozen", True, create=True), patch.object(Path, "home", return_value=Path(tmp)), \

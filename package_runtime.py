@@ -94,6 +94,14 @@ def managed_data_root() -> Path | None:
 
 def configure_runtime_cache() -> None:
     """Call before NumPy/librosa/Numba imports to avoid installed-file writes."""
+    if sys.platform == 'darwin' and getattr(sys, 'frozen', False):
+        # A frozen Python may retain the builder's OpenSSL certificate paths.
+        # Keep explicitly configured trust stores and any usable system bundle.
+        import ssl
+        if ('SSL_CERT_FILE' not in os.environ and 'SSL_CERT_DIR' not in os.environ
+                and not ssl.get_default_verify_paths().cafile):
+            import certifi
+            os.environ['SSL_CERT_FILE'] = certifi.where()
     data_root = managed_data_root()
     if data_root is not None:
         os.environ['NUMBA_CACHE_DIR'] = str(data_root / 'cache' / 'numba')

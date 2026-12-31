@@ -4,7 +4,7 @@ import tkinter as tk
 from help_ui import help_button
 from tkinter import ttk, messagebox
 
-from i18n import tr
+from i18n import tr, ui_font_family
 
 
 class PlaybackControls(ttk.Frame):
@@ -16,7 +16,7 @@ class PlaybackControls(ttk.Frame):
         self.session, self.language = session, language
         self.can_play, self.follow, self.selected_bar = can_play, follow, selected_bar
         self.columnconfigure(2, weight=1)
-        ui_font = 'Arial Narrow' if language == 'en' else 'Malgun Gothic'
+        ui_font = ui_font_family(language)
         self.play_button = ttk.Button(self, command=self.toggle, width=6, style='Chart.TButton')
         self.play_button.grid(row=0, column=0)
         ttk.Button(self, text=tr('play.stop', language), command=self.stop, width=5,

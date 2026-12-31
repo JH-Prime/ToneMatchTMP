@@ -82,7 +82,7 @@ from engine import (
     relocalize_result,
     save_json,
 )
-from i18n import (LANGUAGE_LABELS, chord_method_choice, choice_code, choice_label, choice_values, language_code, tr)
+from i18n import (LANGUAGE_LABELS, ui_font_family, chord_method_choice, choice_code, choice_label, choice_values, language_code, tr)
 from harmony_reference import (
     chord_options, scale_options, diatonic_options,
     get_chord_reference, get_scale_reference, get_diatonic_reference,
@@ -411,9 +411,7 @@ class ToneMatchApp:
     @property
     def ui_font(self) -> str:
         """현재 언어에 맞춰 사용자가 지정한 기본 UI 글꼴을 반환한다."""
-        if sys.platform == "darwin":
-            return "Helvetica Neue" if self.language == "en" else "Apple SD Gothic Neo"
-        return "Arial Narrow" if self.language == "en" else "Malgun Gothic"
+        return ui_font_family(self.language)
 
     def _load_settings(self) -> None:
         """이전 실행의 언어·장치·코드 분석 설정을 읽되 손상된 파일은 무시한다."""
@@ -4374,6 +4372,10 @@ def run_self_test(output_path: str | Path) -> int:
         feedback_ok = _self_test_feedback()
         from auto_update import offline_self_test
         auto_update_status = offline_self_test()
+        if sys.platform == "darwin" and getattr(sys, "frozen", False):
+            import ssl
+            if not ssl.create_default_context().get_ca_certs():
+                raise RuntimeError("No HTTPS trust anchors found for model downloads")
         payload = {
             "ok": len(result.get("recipes", [])) == 3 and debug_sources_ok and stem_removal_source_ok and stem_diagnostics_source_ok and harmony_reference_source_ok and chord_chart_source_ok and guitar_shapes_source_ok and english.get("language") == "en" and bool(separator_status.get("available")) and reference_compare_ok and native_dsp_status["smoke_ok"] and chord_voicing_status["ok"] and harmony_reference_status["ok"] and chord_chart_status["ok"] and music_workflow_status["ok"] and auto_update_status["ok"] and practice_status["ok"] and feedback_ok,
             "feedback_draft_and_icon": feedback_ok,
